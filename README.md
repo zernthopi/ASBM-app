@@ -1,6 +1,12 @@
 # Appli ASBM
 
-Appli du club de baby-foot ASBM (Marseille), à installer sur l'écran d'accueil du téléphone : soirées et clés de la salle, présences avec affluence prévue, tâches, salon, vie du club et outils du bureau. Aucun paiement dans l'appli.
+Appli du club de baby-foot ASBM (Marseille), à installer sur l'écran d'accueil du téléphone. Aucun paiement dans l'appli.
+
+- **Soirées** : agenda, créneau avec horloges arrivée/départ et courbe d'affluence, clés (ouverture, renfort, fermeture, « j'ouvre maintenant »), séances exceptionnelles, notifications.
+- **Vie du club** : tâches libres, signalements avec photo, salon par canaux, évènements et tournois (jauge, bénévoles, déplacements), entraide, bilan d'AG.
+- **Bureau** : trésorerie (caisse, banque, avances, journal), licences et versements partiels, buvette et stock, membres et accès.
+- **Plus** : cours techniques, boîte à idées.
+- **RGPD** : purge automatique, export et suppression de son compte.
 
 **Démarrage rapide : voir [docs/SUITE.md](docs/SUITE.md)** (publication, mode démo, suite du développement).
 
@@ -58,6 +64,10 @@ Ensuite, chaque modification fusionnée sur `main` déploie la base (migrations 
    select vault.create_secret('<même valeur que SECRET_CRON>', 'secret_cron');
    ```
 5. Database › Extensions : vérifier que `pg_cron` et `pg_net` sont activées (sinon les activer, puis relancer le déploiement).
+6. Le même `SECRET_CRON` sert à la fonction `maintenance` (effacement nocturne des photos purgées).
+
+Photos : le déploiement crée le bucket privé `photos` (signalements, tickets de caisse), limité à 3 Mo par fichier ;
+les photos sont réduites sur le téléphone avant l'envoi.
 
 ### 5. Premier président
 Dans Supabase › SQL Editor (une seule fois) :

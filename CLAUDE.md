@@ -33,7 +33,10 @@ PGURL=postgresql://postgres@localhost:54329/postgres scripts/db/test-local.sh   
 - [x] Socle : config, rôles et droits, membres, journal, séances, présences, ouvertures, invités, connexion par code, accueil, installation, CI/CD, réveil
 - [x] Soirées : Agenda, Créneau (horloges, courbe), clés, séances exceptionnelles, mode démo, tests Playwright
 - [x] Notifications push : abonnements, préférences, file d'envoi, salle ouverte, alertes de clés (veille / jour même)
-- [ ] Vie du club : tâches, signalements, salon, évènements, tournois, bilan AG
-- [ ] Bureau : trésorerie, licences, buvette, membres
-- [ ] Plus : cours, déplacements, idées, partenaires
-- [ ] RGPD : purge nocturne, export et suppression de compte
+- [x] Vie du club : tâches, signalements (photos), salon (canaux, mentions), évènements et tournois (jauge, bénévoles, déplacement), entraide, bilan AG
+- [x] Bureau : trésorerie (journal immuable, caisse, dépôts, avances), licences (versements partiels, relances), buvette (vente, stock, inventaire), membres (accès, délégation, invitations, code du club)
+- [x] Plus : cours techniques, boîte à idées
+- [x] RGPD : purge nocturne, statistiques anonymes, export et suppression de compte, page « Tes données »
+
+Tests : 116 pgTAP (droits, argent, RGPD), 12 Vitest, 11 parcours Playwright (mode démo).
+Pistes : classements FFBF, annulation de séance avec notification, rappel des bénévoles (evenements.rappel_benevoles_jours_avant), rappel des tâches (taches.rappel_tache_prise_heures_avant) — les réglages existent déjà dans la config.

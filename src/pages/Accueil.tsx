@@ -87,7 +87,7 @@ export default function Accueil() {
           )
           const p = pic(points)
           const moi = s.presences.find((x) => x.membre_id === membre?.id)
-          const ouvreur = s.ouvertures.filter((o) => o.type === 'ouverture').sort((a, b) => a.heure.localeCompare(b.heure))[0]
+          const ouvreur = s.ouvertures.filter((o) => o.type !== 'fermeture').sort((a, b) => a.heure.localeCompare(b.heure))[0]
           const [, mois, jour] = s.date.split('-')
           return (
             <Link key={s.id} to={`/seance/${s.id}`} className="carte" style={{ textDecoration: 'none', color: 'inherit' }}>
@@ -96,7 +96,7 @@ export default function Accueil() {
                   <strong>{jour}</strong>{mois}
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 700, textTransform: 'capitalize' }}>{dateLongue(s.date)}</div>
+                  <div style={{ fontWeight: 700 }}>{dateLongue(s.date).replace(/^./, (c) => c.toUpperCase())}</div>
                   <div className="discret">
                     {s.annulee ? 'Annulée' : `${enTexte(enMinutes(hhmm(s.debut)))} – ${enTexte(enMinutes(hhmm(s.fin)))}`}
                     {s.exceptionnelle && ' · séance exceptionnelle'}

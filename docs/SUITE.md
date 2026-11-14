@@ -27,16 +27,18 @@ npx vitest run      # calculs
 npx playwright install chromium && npx playwright test   # parcours
 ```
 
-## 4. Continuer le développement avec Claude Code
-Claude Code lit `CLAUDE.md` et les skills de `.claude/skills/` automatiquement.
-Fait : socle, module Soirées, notifications push. À faire, un module à la fois (une demande de fusion chacun) :
+## 4. Mettre en service progressivement
+Toute l'appli est écrite. Dans `asbm.config.yaml`, la section `modules:` permet de n'ouvrir au club
+qu'une partie à la fois (ex. d'abord `soirees`, puis `vie_du_club`, puis `bureau` et `plus`) :
+passer une ligne à `false` masque les écrans correspondants, sans rien effacer.
 
-| Ordre | Demande à copier dans Claude Code |
-|---|---|
-| 1 | « Code le module Vie du club : écrans Tâches, Signaler, Salon (canaux de la config, temps réel, mentions → notifications), Évènements avec bénévoles et jauge, Tournoi, Entraide/covoiturage et Bilan d'AG, d'après docs/maquettes et le skill asbm-club-app. Migrations + RLS + tests pgTAP + tests Playwright en mode démo (ajoute les données fictives dans src/demo/client-demo.ts). Active le module dans asbm.config.yaml seulement à la fin. » |
-| 2 | « Code le module Bureau : Trésorerie, Licences (versements partiels), Buvette (vente, ajout au stock → mouvement de trésorerie dans la même fonction RPC), Membres (6 accréditations, délégation compta, invitation via la fonction inviter, code du club en QR). Montants en centimes, mouvements jamais supprimés. Puis lance le skill app-rights-money-review. » |
-| 3 | « Code le module Plus : Cours techniques, Déplacements (covoiturage, hébergement, restaurant), Boîte à idées, Partenaires. » |
-| 4 | « Ajoute le RGPD : purge nocturne selon rgpd.conservation, export de mes données et suppression de mon compte depuis l'écran Club, mention d'information à l'inscription. » |
-| 5 | « Fais une revue complète avec le skill app-rights-money-review par un agent séparé, puis corrige. » |
+Ordre conseillé :
+1. Bêta avec le bureau et les porteurs de clés (2 semaines de soirées).
+2. Tout le club : Soirées.
+3. Vie du club, puis Bureau (après une revue des droits et de la caisse avec le skill `app-rights-money-review`).
 
-Après chaque module : vérifier sur ton téléphone avec le mode démo, puis fusionner.
+## 5. Continuer avec Claude Code
+Claude Code lit `CLAUDE.md` et les skills de `.claude/skills/` automatiquement. Exemples de demandes :
+- « Ajoute le rappel des bénévoles 3 jours avant un évènement (réglage evenements.rappel_benevoles_jours_avant). »
+- « Ajoute le rappel des tâches prises (taches.rappel_tache_prise_heures_avant). »
+- « Fais une revue complète avec le skill app-rights-money-review, puis corrige. »
