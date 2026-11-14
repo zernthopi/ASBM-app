@@ -45,6 +45,8 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}   # clé publique, protégée par la RLS
           VITE_VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+          # tant que Supabase n'est pas branché, l'appli publiée tourne en mode démo (données fictives)
+          VITE_DEMO: ${{ vars.SUPABASE_URL == '' && '1' || '' }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }

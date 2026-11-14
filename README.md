@@ -2,6 +2,8 @@
 
 Appli du club de baby-foot ASBM (Marseille), à installer sur l'écran d'accueil du téléphone : soirées et clés de la salle, présences avec affluence prévue, tâches, salon, vie du club et outils du bureau. Aucun paiement dans l'appli.
 
+**Démarrage rapide : voir [docs/SUITE.md](docs/SUITE.md)** (publication, mode démo, suite du développement).
+
 ## Modifier les réglages du club
 Tout est dans [`asbm.config.yaml`](asbm.config.yaml) : droits par accréditation, horaires, affluence, tarifs, notifications, durées de conservation, modules visibles.
 1. Ouvrir le fichier sur GitHub, cliquer sur le crayon, modifier.
