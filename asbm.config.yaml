@@ -58,6 +58,7 @@ droits:
   signalements.creer:         [president, bureau, cle_salle, licencie, adherent]
   signalements.valider:       [president, bureau]
   idees.proposer:             [president, bureau, cle_salle, licencie, adherent]
+  idees.repondre:             [president, bureau]
   cours.inscrire:             [president, bureau, cle_salle, licencie, adherent]
   cours.creer:                [president, bureau]
   evenements.creer:           [president, bureau]
@@ -127,6 +128,8 @@ taches:
     - { id: nettoyage,  libelle: "Nettoyage" }
     - { id: babies,     libelle: "Déplacer les babies" }
     - { id: fermeture,  libelle: "Fermeture / poubelles" }
+    - { id: bricolage,  libelle: "Bricolage / réparation" }
+    - { id: achats,     libelle: "Achats buvette" }
   rappel_tache_prise_heures_avant: 3
 
 signalements:
@@ -146,6 +149,13 @@ salon:
 evenements:
   rappel_benevoles_jours_avant: 3
 
+cours:
+  niveaux: [debutant, intermediaire, confirme]
+  places_par_defaut: 8
+
+entraide:
+  annonces_conservees_jours: 30
+
 # ---------------------------------------------------------------------
 # Argent (aucun paiement dans l'appli : enregistrement seulement)
 # ---------------------------------------------------------------------
@@ -158,7 +168,7 @@ tarifs:                        # en euros, par saison
   versements_partiels_max: 3
 moyens_paiement: [especes, cheque, virement]
 comptes: [caisse, banque]
-categories_mouvements: [licences, buvette, achats_stock, tournois, materiel, subventions, divers]
+categories_mouvements: [licences, buvette, achats_stock, tournois, materiel, subventions, transferts, remboursements, divers]
 contenu_caisse_types: [formulaire_licence, cheque, certificat_medical, autre]
 buvette:
   alerte_stock_bas: 5
@@ -178,6 +188,8 @@ notifications:
     salon_tout:          []
     tache_rappel:        [tous]
     signalement_nouveau: [president, bureau]
+    evenement_nouveau:   [tous]
+    licence_relance:     [tous]
   silence: { de: "23:00", a: "08:00" }
 
 # ---------------------------------------------------------------------

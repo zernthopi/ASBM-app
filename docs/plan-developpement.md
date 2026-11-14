@@ -29,7 +29,7 @@ Alternatives écartées : appli toute faite (Spond, SportEasy : pas de clés ni 
 
 ## Fichier de configuration (`asbm.config.yaml`)
 Tous les paramètres d'accès et variables d'ajustement sont dans un seul fichier YAML à la racine du dépôt, commenté en français :
-- accréditations, délégation « compta » et **matrice des 28 droits** (qui peut prendre une clé, écrire dans le salon, voir la trésorerie…) ;
+- accréditations, délégation « compta » et **matrice des 29 droits** (qui peut prendre une clé, écrire dans le salon, voir la trésorerie…) ;
 - séances régulières, fermetures, plage et pas des horloges, échelle d'affluence, poids du « peut-être » ;
 - clés : nombre d'ouvreurs, heure de l'alerte (veille 12 h), relance du jour ;
 - invités (3 séances d'essai), catégories de tâches, canaux du salon et leurs droits, gravités des signalements ;

@@ -66,6 +66,8 @@ export const ConfigSchema = z
       messages_conserves_jours: z.number().int().min(1),
     }),
     evenements: z.object({ rappel_benevoles_jours_avant: z.number().int().min(0) }),
+    cours: z.object({ niveaux: z.array(id).min(1), places_par_defaut: z.number().int().min(1) }),
+    entraide: z.object({ annonces_conservees_jours: z.number().int().min(1) }),
     tarifs: z.object({
       licences: z.array(z.object({ id, libelle: z.string(), prix: z.number().min(0).nullable() })).min(1),
       adhesion_salle: z.number().min(0).nullable(),
