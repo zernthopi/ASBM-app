@@ -177,3 +177,10 @@ label { font-weight: 700; font-size: 15px; }
 .info-cle.a-prendre { background: var(--ambre); color: var(--ambre-texte); }
 .titre-semaine { margin: 8px 0 0; font-size: 15px; color: var(--doux); }
 .enregistre { font-size: 12px; color: var(--doux); min-height: 16px; }
+
+/* Interrupteurs */
+.interrupteur { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: 400; border-top: 1px solid #e1ebf3; }
+.interrupteur input { appearance: none; width: 46px; height: 28px; border-radius: 14px; background: var(--trait); position: relative; cursor: pointer; flex: none; transition: background .15s; }
+.interrupteur input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--blanc); transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.interrupteur input:checked { background: var(--bleu); }
+.interrupteur input:checked::after { left: 21px; }

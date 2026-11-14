@@ -42,7 +42,22 @@ Settings › Secrets and variables › Actions :
 
 Ensuite, chaque modification fusionnée sur `main` déploie la base (migrations + config) puis l'appli.
 
-### 4. Premier président
+### 4. Notifications push
+1. Générer les clés (une fois, sur ton ordinateur) : `npx @pushforge/builder generate-vapid-keys`.
+   Garde la clé privée (JSON) pour toi : elle ne va jamais dans le dépôt.
+2. GitHub › Variables : `VAPID_PUBLIC_KEY` = clé publique.
+3. Supabase › Edge Functions › Secrets :
+   - `VAPID_PRIVATE_JWK` = clé privée (JSON complet)
+   - `VAPID_CONTACT` = `mailto:` + e-mail du club
+   - `SECRET_CRON` = une longue valeur aléatoire (ex. `openssl rand -hex 32`)
+4. Supabase › SQL Editor (une fois) :
+   ```sql
+   select vault.create_secret('https://<ref>.supabase.co', 'url_projet');
+   select vault.create_secret('<même valeur que SECRET_CRON>', 'secret_cron');
+   ```
+5. Database › Extensions : vérifier que `pg_cron` et `pg_net` sont activées (sinon les activer, puis relancer le déploiement).
+
+### 5. Premier président
 Dans Supabase › SQL Editor (une seule fois) :
 ```sql
 insert into public.membres (prenom, nom, email, role) values ('Prénom', 'Nom', 'adresse@exemple.fr', 'president');

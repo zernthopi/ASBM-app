@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import ReglagesNotifications from '../components/ReglagesNotifications.tsx'
 import { config } from '../lib/config.ts'
 import { useSession } from '../lib/session.tsx'
 
@@ -16,6 +17,7 @@ export default function Club() {
           <h2 className="dsp">Mon compte</h2>
           <p style={{ margin: 0 }}>{membre?.prenom} {membre?.nom} · {role}</p>
         </section>
+        <ReglagesNotifications />
         <section className="carte">
           <Link to="/installer">Installer l'appli sur mon téléphone</Link>
         </section>

@@ -25,3 +25,7 @@ otp_expiry = 900
 [auth.email.template.magic_link]
 subject = "Ton code de connexion ASBM"
 content_path = "./supabase/templates/code.html"
+
+# Appelée par pg_cron avec un secret partagé (pas de jeton utilisateur)
+[functions.envoyer-push]
+verify_jwt = false

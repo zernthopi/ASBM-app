@@ -39,6 +39,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,png,svg,woff,woff2}'],
         navigateFallback: `${base}index.html`,
         runtimeCaching: [],
+        importScripts: ['sw-push.js'], // notifications (public/sw-push.js)
       },
     }),
   ],

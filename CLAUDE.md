@@ -19,6 +19,7 @@ React 18 + TypeScript strict + Vite 5 + vite-plugin-pwa · Supabase (Auth par co
 ## Vérifier avant de livrer
 ```
 npm run config && npm run typecheck && npx vitest run && npm run build
+CHROME_PATH=/usr/bin/google-chrome npx playwright test   # parcours en mode démo
 PGURL=postgresql://postgres@localhost:54329/postgres scripts/db/test-local.sh   # ou : supabase db start && supabase test db
 ```
 
@@ -30,7 +31,8 @@ PGURL=postgresql://postgres@localhost:54329/postgres scripts/db/test-local.sh   
 
 ## Avancement
 - [x] Socle : config, rôles et droits, membres, journal, séances, présences, ouvertures, invités, connexion par code, accueil, installation, CI/CD, réveil
-- [ ] Soirées : Agenda, Créneau (horloges, courbe), clés, séances exceptionnelles, notifications push
+- [x] Soirées : Agenda, Créneau (horloges, courbe), clés, séances exceptionnelles, mode démo, tests Playwright
+- [x] Notifications push : abonnements, préférences, file d'envoi, salle ouverte, alertes de clés (veille / jour même)
 - [ ] Vie du club : tâches, signalements, salon, évènements, tournois, bilan AG
 - [ ] Bureau : trésorerie, licences, buvette, membres
 - [ ] Plus : cours, déplacements, idées, partenaires

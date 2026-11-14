@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { HashRouter, Route, Routes } from 'react-router-dom'
+import { rafraichirPush } from './lib/push.ts'
 import BarreNav from './components/BarreNav.tsx'
 import MiseAJour from './components/MiseAJour.tsx'
 import { supabaseConfigure } from './lib/supabase.ts'
@@ -14,6 +16,9 @@ import Installer from './pages/Installer.tsx'
 
 function Contenu() {
   const { chargement, session, membre, deconnecter } = useSession()
+  useEffect(() => {
+    if (membre) void rafraichirPush()
+  }, [membre])
   if (!supabaseConfigure)
     return (
       <div className="contenu">
