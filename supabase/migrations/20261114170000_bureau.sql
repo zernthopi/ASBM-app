@@ -279,7 +279,8 @@ begin
   if v_nb >= v_max then raise exception 'Déjà % versements : le maximum est atteint.', v_max using errcode = 'P0001'; end if;
   select prenom || ' ' || nom into v_nom from public.membres where id = a.membre_id;
   v_mvt := public._ecrire_mouvement(p_montant, 'entree', case when p_moyen = 'virement' then 'banque' else 'caisse' end, p_moyen,
-    'licences', 'Licence ' || a.type || ' ' || a.saison || ' – ' || v_nom);
+    'licences', coalesce((select l ->> 'libelle' from jsonb_array_elements(public.param('tarifs') -> 'licences') l where l ->> 'id' = a.type),
+      'Adhésion salle') || ' ' || a.saison || ' – ' || v_nom);
   insert into public.versements (adhesion_id, montant_centimes, moyen, date, mouvement_id, cree_par)
   values (a.id, p_montant, p_moyen, public.maintenant_paris()::date, v_mvt, public.mon_membre_id()) returning id into v_id;
   if p_moyen = 'cheque' then

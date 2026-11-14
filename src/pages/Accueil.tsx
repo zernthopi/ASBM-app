@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { config } from '../lib/config.ts'
+import { config, moduleActif } from '../lib/config.ts'
+import { dateCourte } from '../lib/format.ts'
 import { courbeAffluence, couleurAffluence, pic } from '../lib/affluence.ts'
 import { aujourdhuiParis, dateLongue, enMinutes, enTexte } from '../lib/heures.ts'
 import { estInstallee, estIOS } from '../lib/installation.ts'
@@ -39,6 +40,16 @@ export default function Accueil() {
       })
   }, [])
 
+  const [mesTaches, setMesTaches] = useState<{ id: number; titre: string }[]>([])
+  const [evenement, setEvenement] = useState<{ id: number; titre: string; date: string } | null>(null)
+  useEffect(() => {
+    if (!moduleActif('vie_du_club') || !membre) return
+    void supabase.from('taches').select('id, titre').eq('statut', 'prise').eq('pris_par', membre.id).limit(5)
+      .then(({ data }) => setMesTaches((data ?? []) as { id: number; titre: string }[]))
+    void supabase.from('evenements').select('id, titre, date').gte('date', aujourdhuiParis()).eq('annule', false).order('date').limit(1)
+      .then(({ data }) => setEvenement(((data ?? []) as { id: number; titre: string; date: string }[])[0] ?? null))
+  }, [membre])
+
   const { pas_minutes, poids_peut_etre, echelle } = config.affluence
   const max = echelle[echelle.length - 1]!.personnes
 
@@ -52,6 +63,18 @@ export default function Accueil() {
         {estIOS() && !estInstallee() && (
           <Link to="/installer" className="alerte" style={{ textDecoration: 'none' }}>
             Ajoute l'appli à ton écran d'accueil pour recevoir les notifications →
+          </Link>
+        )}
+        {evenement && (
+          <Link to={`/evenement/${evenement.id}`} className="lien-carte" style={{ background: 'var(--ciel)', borderColor: 'var(--ciel)' }}>
+            <span><span className="dsp" style={{ display: 'block', fontSize: 15 }}>{dateCourte(evenement.date)}</span>
+              <span className="dsp" style={{ fontSize: 22 }}>{evenement.titre}</span></span>
+          </Link>
+        )}
+        {mesTaches.length > 0 && (
+          <Link to="/taches" className="lien-carte">
+            <span>Mes tâches en cours · {mesTaches.length}
+              <span className="discret" style={{ display: 'block', fontWeight: 400 }}>{mesTaches.map((t) => t.titre).join(' · ')}</span></span>
           </Link>
         )}
         {erreur && <p className="erreur">{erreur}</p>}

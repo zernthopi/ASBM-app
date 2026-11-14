@@ -139,6 +139,7 @@ export default function Bienvenue() {
         )}
 
         {erreur && <p className="erreur" role="alert">{erreur}</p>}
+        <a href="#/confidentialite" className="discret" style={{ fontSize: 13 }}>Tes données : ce que l'appli garde et pourquoi</a>
       </div>
     </main>
   )

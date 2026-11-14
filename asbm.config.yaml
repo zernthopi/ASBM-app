@@ -14,9 +14,9 @@ version: 1
 # Modules visibles dans l'appli (activés au fil des essais)
 modules:
   soirees: true          # accueil, agenda, créneau, clés, séances exceptionnelles
-  vie_du_club: false     # tâches, signalements, salon, évènements, tournois, bilan AG
-  bureau: false          # trésorerie, licences, buvette
-  plus: false            # cours, déplacements, idées, partenaires
+  vie_du_club: true      # tâches, signalements, salon, évènements, tournois, entraide, bilan AG
+  bureau: true           # trésorerie, licences, buvette, membres
+  plus: true             # cours techniques, boîte à idées
 
 club:
   nom: "ASBM – Association Sportive de Baby-foot de Marseille"

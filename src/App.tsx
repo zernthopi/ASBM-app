@@ -13,6 +13,21 @@ import Bienvenue from './pages/Bienvenue.tsx'
 import Bientot from './pages/Bientot.tsx'
 import Club from './pages/Club.tsx'
 import Installer from './pages/Installer.tsx'
+import Taches from './pages/Taches.tsx'
+import Signaler from './pages/Signaler.tsx'
+import Salon from './pages/Salon.tsx'
+import Evenements from './pages/Evenements.tsx'
+import Evenement from './pages/Evenement.tsx'
+import Entraide from './pages/Entraide.tsx'
+import Bilan from './pages/Bilan.tsx'
+import Tresorerie from './pages/Tresorerie.tsx'
+import Licences from './pages/Licences.tsx'
+import Buvette from './pages/Buvette.tsx'
+import Membres from './pages/Membres.tsx'
+import CoursPage from './pages/Cours.tsx'
+import Idees from './pages/Idees.tsx'
+import Confidentialite from './pages/Confidentialite.tsx'
+import { moduleActif } from './lib/config.ts'
 
 function Contenu() {
   const { chargement, session, membre, deconnecter } = useSession()
@@ -32,6 +47,7 @@ function Contenu() {
     return (
       <Routes>
         <Route path="/installer" element={<Installer />} />
+        <Route path="/confidentialite" element={<Confidentialite />} />
         <Route
           path="*"
           element={
@@ -54,11 +70,36 @@ function Contenu() {
         <Route path="/agenda" element={<Agenda />} />
         <Route path="/seance/nouvelle" element={<NouvelleSeance />} />
         <Route path="/seance/:id" element={<Creneau />} />
-        <Route path="/salon" element={<Bientot titre="Salon" />} />
-        <Route path="/taches" element={<Bientot titre="Tâches" />} />
+        {moduleActif('vie_du_club') && (
+          <>
+            <Route path="/salon" element={<Salon />} />
+            <Route path="/salon/:canal" element={<Salon />} />
+            <Route path="/taches" element={<Taches />} />
+            <Route path="/signaler" element={<Signaler />} />
+            <Route path="/evenements" element={<Evenements />} />
+            <Route path="/evenement/:id" element={<Evenement />} />
+            <Route path="/entraide" element={<Entraide />} />
+            <Route path="/bilan" element={<Bilan />} />
+          </>
+        )}
+        {moduleActif('bureau') && (
+          <>
+            <Route path="/tresorerie" element={<Tresorerie />} />
+            <Route path="/licences" element={<Licences />} />
+            <Route path="/buvette" element={<Buvette />} />
+            <Route path="/membres" element={<Membres />} />
+          </>
+        )}
+        {moduleActif('plus') && (
+          <>
+            <Route path="/cours" element={<CoursPage />} />
+            <Route path="/idees" element={<Idees />} />
+          </>
+        )}
+        <Route path="/confidentialite" element={<Confidentialite />} />
         <Route path="/club" element={<Club />} />
         <Route path="/installer" element={<Installer />} />
-        <Route path="*" element={<Accueil />} />
+        <Route path="*" element={<Bientot titre="Page introuvable" />} />
       </Routes>
       <BarreNav />
     </>
