@@ -1,13 +1,18 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { fileURLToPath } from 'node:url'
 
 // GitHub Pages sans domaine : https://<compte>.github.io/asbm-app/ → BASE_PATH=/asbm-app/
 // Avec un domaine du club : BASE_PATH=/
 const base = process.env.BASE_PATH ?? '/'
+// Mode démo (VITE_DEMO=1) : faux client Supabase ; sinon module vide, rien n'est embarqué
+const demo = process.env.VITE_DEMO === '1'
+const clientDemo = fileURLToPath(new URL(demo ? './src/demo/client-demo.ts' : './src/demo/vide.ts', import.meta.url))
 
 export default defineConfig({
   base,
+  resolve: { alias: { '@client-demo': clientDemo } },
   plugins: [
     react(),
     VitePWA({

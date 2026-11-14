@@ -120,3 +120,60 @@ label { font-weight: 700; font-size: 15px; }
   display: flex; align-items: center; gap: 12px; z-index: 10;
 }
 .maj .bouton { min-height: 40px; font-size: 18px; }
+
+/* Courbe d'affluence */
+.axe-y { width: 24px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font-size: 11px; font-weight: 700; color: var(--doux); }
+.axe-x { display: flex; justify-content: space-between; font-size: 12px; color: var(--doux); }
+.axe-x span { white-space: nowrap; }
+.legende-affluence { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--doux); }
+.legende-affluence div { flex: 1; height: 6px; border-radius: 3px; }
+
+/* En-tête avec retour */
+.entete-retour { background: var(--marine); border-bottom: 3px solid var(--ciel); padding: calc(10px + env(safe-area-inset-top)) 16px 14px 6px; display: flex; align-items: center; gap: 6px; color: var(--blanc); }
+.entete-retour a { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--ciel-clair); }
+.entete-retour h1 { margin: 0; font-size: 28px; line-height: 1; }
+.entete-retour p { margin: 2px 0 0; color: #b9c9dc; font-size: 14px; }
+.section { background: var(--blanc); border: 1px solid var(--trait); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.section h2 { margin: 0; font-size: 17px; }
+
+/* Choix oui / peut-être / non */
+.choix { display: flex; gap: 8px; }
+.choix button { flex: 1; min-height: 46px; border-radius: var(--rayon); border: 1px solid var(--doux); background: var(--blanc); font-size: 15px; font-weight: 600; cursor: pointer; }
+.choix button[aria-pressed='true'] { border: 2px solid var(--marine); background: var(--marine); color: var(--blanc); font-weight: 700; }
+
+/* Horloges */
+.horloges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.horloge { background: var(--surface); border-radius: 8px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.horloge-titre { font-size: 13px; font-weight: 700; }
+.horloge-tambours { display: flex; align-items: center; gap: 4px; }
+.tambour { display: flex; flex-direction: column; align-items: center; }
+.tambour button { width: 52px; height: 44px; border: 0; background: transparent; color: var(--bleu); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.tambour button:disabled { color: var(--trait); cursor: default; }
+.chiffres { width: 52px; height: 54px; border-radius: 6px; background: var(--marine); color: var(--blanc); display: flex; align-items: center; justify-content: center; font-size: 36px; letter-spacing: 0; }
+
+/* Clés */
+.ligne-cle { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 0; border-top: 1px solid #e1ebf3; }
+.ligne-cle:first-child { border-top: 0; }
+.ligne-cle .dsp { font-size: 20px; width: 62px; color: var(--bleu); }
+.badge { font-size: 12px; font-weight: 700; background: var(--marine); color: var(--blanc); border-radius: 4px; padding: 2px 6px; }
+.bouton-icone { width: 44px; height: 44px; border: 1px solid var(--trait); border-radius: 4px; background: var(--blanc); color: var(--doux); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.bouton-sombre { background: var(--marine); color: var(--blanc); }
+.salle-ouverte { display: flex; align-items: center; gap: 10px; background: var(--ciel); border-radius: 4px; padding: 10px 12px; font-size: 14px; }
+
+/* Qui est là */
+.personne { display: flex; flex-direction: column; gap: 5px; padding: 7px 0; border-top: 1px solid #e1ebf3; }
+.personne-ligne { display: flex; align-items: baseline; gap: 6px; }
+.personne-ligne .note { flex: 1; min-width: 0; font-size: 12px; color: var(--doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.personne-ligne .plage { font-size: 13px; font-weight: 700; color: var(--bleu); white-space: nowrap; }
+.frise { position: relative; height: 8px; background: #e1ebf3; border-radius: 4px; }
+.frise span { position: absolute; top: 0; height: 8px; border-radius: 4px; }
+
+/* Agenda */
+.carte-seance { background: var(--blanc); border: 1px solid var(--trait); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit; }
+.carte-seance.moi { border: 2px solid var(--marine); }
+.carte-seance.exceptionnelle { border-style: dashed; border-color: var(--bleu); }
+.carte-seance.passee { background: #e1ebf3; border: 0; flex-direction: row; align-items: center; gap: 12px; padding: 10px 14px; }
+.info-cle { display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 4px; padding: 8px 10px; font-size: 14px; }
+.info-cle.a-prendre { background: var(--ambre); color: var(--ambre-texte); }
+.titre-semaine { margin: 8px 0 0; font-size: 15px; color: var(--doux); }
+.enregistre { font-size: 12px; color: var(--doux); min-height: 16px; }

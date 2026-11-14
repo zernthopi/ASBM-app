@@ -5,3 +5,6 @@ dist
 src/config.generated.json
 supabase/.temp
 supabase/.branches
+dist-demo
+test-results
+playwright-report

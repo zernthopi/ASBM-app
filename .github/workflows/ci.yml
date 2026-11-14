@@ -34,3 +34,18 @@ jobs:
         with: { version: latest }
       - run: supabase db start     # Postgres Supabase jetable, migrations + seed appliqués
       - run: supabase test db      # tests pgTAP de supabase/tests
+
+  parcours:
+    name: Parcours sur téléphone (iPhone + Android, mode démo)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run config
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test
+        env: { CI: '1' }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: rapport-playwright, path: test-results }

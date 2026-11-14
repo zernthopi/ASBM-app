@@ -4,6 +4,9 @@ import MiseAJour from './components/MiseAJour.tsx'
 import { supabaseConfigure } from './lib/supabase.ts'
 import { useSession } from './lib/session.tsx'
 import Accueil from './pages/Accueil.tsx'
+import Agenda from './pages/Agenda.tsx'
+import Creneau from './pages/Creneau.tsx'
+import NouvelleSeance from './pages/NouvelleSeance.tsx'
 import Bienvenue from './pages/Bienvenue.tsx'
 import Bientot from './pages/Bientot.tsx'
 import Club from './pages/Club.tsx'
@@ -43,7 +46,9 @@ function Contenu() {
     <>
       <Routes>
         <Route path="/" element={<Accueil />} />
-        <Route path="/agenda" element={<Bientot titre="Agenda" />} />
+        <Route path="/agenda" element={<Agenda />} />
+        <Route path="/seance/nouvelle" element={<NouvelleSeance />} />
+        <Route path="/seance/:id" element={<Creneau />} />
         <Route path="/salon" element={<Bientot titre="Salon" />} />
         <Route path="/taches" element={<Bientot titre="Tâches" />} />
         <Route path="/club" element={<Club />} />

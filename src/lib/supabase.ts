@@ -1,14 +1,20 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { clientDemo } from '@client-demo'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const cle = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
-/** false tant que .env.local (ou les secrets de déploiement) ne sont pas renseignés */
-export const supabaseConfigure = Boolean(url && cle)
+/** Mode démo : données fictives en mémoire, sans Supabase (VITE_DEMO=1) */
+export const modeDemo = import.meta.env.VITE_DEMO === '1'
 
-export const supabase = createClient(url ?? 'http://localhost:54321', cle ?? 'cle-absente', {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
-})
+/** false tant que .env.local (ou les secrets de déploiement) ne sont pas renseignés */
+export const supabaseConfigure = modeDemo || Boolean(url && cle)
+
+export const supabase: SupabaseClient = modeDemo
+  ? (clientDemo as unknown as SupabaseClient)
+  : createClient(url ?? 'http://localhost:54321', cle ?? 'cle-absente', {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+    })
 
 /** Message d'erreur lisible pour l'interface. */
 export function messageErreur(e: unknown): string {

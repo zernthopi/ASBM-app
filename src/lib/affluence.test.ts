@@ -52,3 +52,28 @@ describe('affluence', () => {
     expect(couleurAffluence(3, echelle)).toMatch(/^#[0-9A-F]{6}$/)
   })
 })
+
+import { fenetre, plagePic, tranches } from './affluence.ts'
+
+describe('tranches (courbe du créneau)', () => {
+  const gens = [
+    { statut: 'oui' as const, a: 1110, d: 1260 },
+    { statut: 'oui' as const, a: 1140, d: 1320 },
+    { statut: 'peut_etre' as const, a: 1230, d: 1320 },
+    { statut: 'oui' as const, a: 1035, d: 1365 }, // 17 h 15 – 22 h 45
+  ]
+  it('élargit la fenêtre à l’heure pleine', () => {
+    expect(fenetre(gens, 1080, 1320)).toEqual({ t0: 1020, t1: 1380 })
+    expect(fenetre([], 1080, 1320)).toEqual({ t0: 1080, t1: 1320 })
+  })
+  it('compte au milieu de chaque quart d’heure', () => {
+    const ts = tranches(gens, fenetre(gens, 1080, 1320), 15, 0.5)
+    expect(ts).toHaveLength(24)
+    expect(ts.find((t) => t.debut === 1020)!.tot).toBe(0) // 17 h – 17 h 15
+    expect(ts.find((t) => t.debut === 1035)!.tot).toBe(1)
+    expect(ts.find((t) => t.debut === 1230)!).toMatchObject({ tot: 3.5, surs: 3, peut: 1 })
+    const p = plagePic(ts, 15)!
+    expect(p.debut).toBe(1230)
+    expect(p.fin).toBe(1260)
+  })
+})

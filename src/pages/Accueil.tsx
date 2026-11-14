@@ -67,7 +67,7 @@ export default function Accueil() {
           const ouvreur = s.ouvertures.filter((o) => o.type === 'ouverture').sort((a, b) => a.heure.localeCompare(b.heure))[0]
           const [, mois, jour] = s.date.split('-')
           return (
-            <article key={s.id} className="carte">
+            <Link key={s.id} to={`/seance/${s.id}`} className="carte" style={{ textDecoration: 'none', color: 'inherit' }}>
               <div className="seance">
                 <div className="seance-date dsp" aria-hidden="true">
                   <strong>{jour}</strong>{mois}
@@ -94,7 +94,7 @@ export default function Accueil() {
                   {ouvreur ? `Clé : ouverture prévue à ${enTexte(enMinutes(hhmm(ouvreur.heure)))}` : 'Personne n’a encore pris l’ouverture.'}
                 </p>
               )}
-            </article>
+            </Link>
           )
         })}
       </div>

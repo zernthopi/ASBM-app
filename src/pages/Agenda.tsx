@@ -1,0 +1,130 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import CourbeAffluence from '../components/CourbeAffluence.tsx'
+import { fenetre, tranches } from '../lib/affluence.ts'
+import { config } from '../lib/config.ts'
+import { aujourdhuiParis, enTexte } from '../lib/heures.ts'
+import { CHAMPS_SEANCE, fermeur, minutes, nomCourt, ouvreurs, versPersonnes, type SeanceComplete } from '../lib/seances.ts'
+import { useSession } from '../lib/session.tsx'
+import { messageErreur, supabase } from '../lib/supabase.ts'
+import { titreCourt } from './Creneau.tsx'
+
+/** Lundi de la semaine d'une date ISO */
+function lundi(iso: string) {
+  const d = new Date(`${iso}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7))
+  return d.toISOString().slice(0, 10)
+}
+
+function titreSemaine(lun: string, lunAujourdhui: string) {
+  const ecart = (new Date(lun).getTime() - new Date(lunAujourdhui).getTime()) / (7 * 86_400_000)
+  if (ecart === 0) return 'Cette semaine'
+  if (ecart === 1) return 'Semaine prochaine'
+  return `Semaine du ${new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${lun}T00:00:00Z`))}`
+}
+
+export default function Agenda() {
+  const { membre, peut } = useSession()
+  const [seances, setSeances] = useState<SeanceComplete[] | null>(null)
+  const [erreur, setErreur] = useState<string | null>(null)
+  const [miennes, setMiennes] = useState(false)
+  const auj = aujourdhuiParis()
+  const lunAuj = lundi(auj)
+
+  useEffect(() => {
+    supabase
+      .from('seances')
+      .select(CHAMPS_SEANCE)
+      .gte('date', lunAuj)
+      .order('date')
+      .order('debut')
+      .limit(60)
+      .then(({ data, error }) => (error ? setErreur(messageErreur(error)) : setSeances(data as unknown as SeanceComplete[])))
+  }, [lunAuj])
+
+  const visibles = (seances ?? []).filter((s) => !miennes || s.presences.some((p) => p.membre_id === membre?.id))
+  const semaines = new Map<string, SeanceComplete[]>()
+  for (const s of visibles) {
+    const k = lundi(s.date)
+    semaines.set(k, [...(semaines.get(k) ?? []), s])
+  }
+  const { pas_minutes, poids_peut_etre, echelle } = config.affluence
+
+  return (
+    <div className="ecran">
+      <header className="entete">
+        <h1 className="dsp">Agenda</h1>
+        <p>Soirées du club et séances exceptionnelles</p>
+      </header>
+      <main className="contenu">
+        <div role="group" aria-label="Filtre" className="choix">
+          <button type="button" aria-pressed={!miennes} onClick={() => setMiennes(false)}>Toutes</button>
+          <button type="button" aria-pressed={miennes} onClick={() => setMiennes(true)}>Où je vais</button>
+        </div>
+        {peut('seances.exceptionnelles') && (
+          <Link to="/seance/nouvelle" className="bouton bouton-contour" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
+            + Séance exceptionnelle
+          </Link>
+        )}
+        {erreur && <p className="erreur">{erreur}</p>}
+        {seances === null && !erreur && <p className="discret">Chargement…</p>}
+        {seances && visibles.length === 0 && (
+          <div className="carte">{miennes ? 'Tu n’es inscrit·e à aucune séance pour l’instant.' : 'Aucune séance prévue.'}</div>
+        )}
+        {[...semaines.entries()].map(([lun, liste]) => (
+          <section key={lun} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <h2 className="titre-semaine dsp">{titreSemaine(lun, lunAuj)}</h2>
+            {liste.map((s) => {
+              const titre = titreCourt(s.date).replace(/ \S+$/, '')
+              const premier = ouvreurs(s)[0]
+              const ferme = fermeur(s)
+              if (s.date < auj)
+                return (
+                  <Link key={s.id} to={`/seance/${s.id}`} className="carte-seance passee">
+                    <span className="dsp" style={{ fontSize: 18, width: 64 }}>{titre}</span>
+                    <span className="discret" style={{ flex: 1 }}>
+                      Terminé · {s.presences.length} venus{premier ? ` · ouvert par ${nomCourt(premier.membres)}` : ''}
+                    </span>
+                  </Link>
+                )
+              const moi = s.presences.some((p) => p.membre_id === membre?.id)
+              const personnes = versPersonnes(s.presences)
+              const deb = minutes(s.debut)
+              const fin = minutes(s.fin)
+              const f = fenetre(personnes, deb, fin)
+              const ts = tranches(personnes, f, pas_minutes, poids_peut_etre)
+              return (
+                <Link key={s.id} to={`/seance/${s.id}`} className={`carte-seance${moi ? ' moi' : ''}${s.exceptionnelle ? ' exceptionnelle' : ''}`}>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+                    <span className="dsp" style={{ fontSize: 26, lineHeight: 1 }}>{titre}</span>
+                    <span style={{ fontSize: 14, fontWeight: 700 }}>{enTexte(deb)} – {enTexte(fin)}</span>
+                    <span className="discret" style={{ marginLeft: 'auto' }}>
+                      {s.annulee ? 'Annulée' : s.presences.length ? `${s.presences.length} annoncé${s.presences.length > 1 ? 's' : ''}` : 'personne pour l’instant'}
+                    </span>
+                  </div>
+                  {s.exceptionnelle && <span className="badge" style={{ alignSelf: 'flex-start' }}>Séance exceptionnelle</span>}
+                  {s.note && <span className="discret">{s.note}</span>}
+                  {!s.annulee && (
+                    <div className={`info-cle${premier ? '' : ' a-prendre'}`}>
+                      <span style={{ flex: 1 }}>
+                        {premier ? <><b>{premier.membre_id === membre?.id ? 'Toi' : nomCourt(premier.membres)}</b> ouvre à {enTexte(minutes(premier.heure))}</> : <b>Ouverture à prendre</b>}
+                        {ferme ? <> · <b>{ferme.membre_id === membre?.id ? 'Toi' : nomCourt(ferme.membres)}</b> ferme</> : ''}
+                      </span>
+                    </div>
+                  )}
+                  {!s.annulee && s.presences.length > 0 && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span className="discret" style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em' }}>Affluence prévue</span>
+                      <CourbeAffluence compact tranches={ts} fenetre={f} echelle={echelle} officiel={{ debut: deb, fin }}
+                        resume={`Affluence prévue, ${s.presences.length} personnes annoncées`} />
+                    </div>
+                  )}
+                </Link>
+              )
+            })}
+          </section>
+        ))}
+      </main>
+    </div>
+  )
+}

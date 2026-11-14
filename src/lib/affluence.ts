@@ -55,3 +55,43 @@ export function couleurAffluence(valeur: number, echelle: Palier[]): string {
 export function pic(points: Point[]): Point | null {
   return points.reduce<Point | null>((m, p) => (m === null || p.valeur > m.valeur ? p : m), null)
 }
+
+export interface Personne { statut: Statut; a: number; d: number }
+export interface Tranche { debut: number; tot: number; surs: number; peut: number }
+export interface Fenetre { t0: number; t1: number }
+
+/**
+ * Fenêtre affichée : horaires officiels, élargie à l'heure pleine pour couvrir
+ * toutes les présences (ex. quelqu'un qui arrive à 17 h 15 → la courbe démarre à 17 h).
+ */
+export function fenetre(personnes: Personne[], debutOfficiel: number, finOfficielle: number): Fenetre {
+  const a = Math.min(debutOfficiel, ...personnes.map((p) => p.a))
+  const d = Math.max(finOfficielle, ...personnes.map((p) => p.d))
+  return { t0: Math.floor(a / 60) * 60, t1: Math.ceil(d / 60) * 60 }
+}
+
+/** Tranches de `pas` minutes ; une personne compte si elle est là au milieu de la tranche. */
+export function tranches(personnes: Personne[], f: Fenetre, pas: number, poidsPeutEtre: number): Tranche[] {
+  const out: Tranche[] = []
+  for (let t = f.t0; t < f.t1; t += pas) {
+    const milieu = t + pas / 2
+    let tot = 0, surs = 0, peut = 0
+    for (const p of personnes)
+      if (p.a <= milieu && milieu < p.d) {
+        if (p.statut === 'oui') { tot += 1; surs++ } else { tot += poidsPeutEtre; peut++ }
+      }
+    out.push({ debut: t, tot, surs, peut })
+  }
+  return out
+}
+
+/** Plage du pic : première tranche au maximum et fin du plateau qui suit. */
+export function plagePic(ts: Tranche[], pas: number): { debut: number; fin: number; tranche: Tranche } | null {
+  if (!ts.length) return null
+  const max = Math.max(...ts.map((t) => t.tot))
+  if (max === 0) return null
+  const i = ts.findIndex((t) => t.tot === max)
+  let j = i
+  while (j + 1 < ts.length && ts[j + 1]!.tot === max) j++
+  return { debut: ts[i]!.debut, fin: ts[j]!.debut + pas, tranche: ts[i]! }
+}
