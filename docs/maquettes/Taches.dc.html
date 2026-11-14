@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ASBM – Tâches de la salle</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&amp;family=Big+Shoulders+Display:wght@700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075A8F}a:hover{color:#0B1D3A}
+.dsp{font-family:'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;font-weight:800}
+</style>
+</helmet>
+<div style="width: 390px; height: 1120px; box-sizing: border-box; display: flex; flex-direction: column; background: #EEF6FB; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: #0B1D3A; overflow: hidden">
+  <header style="background: #0B1D3A; border-bottom: 3px solid #2AA9E0; padding: 12px 16px; display: flex; align-items: center; gap: 10px">
+    <h1 class="dsp" style="margin: 0; flex: 1; color: #FFFFFF; font-size: 28px">Tâches</h1>
+    <a href="Signaler.dc.html" class="dsp" style="min-height: 44px; padding: 0 14px; border-radius: 4px; background: #2AA9E0; color: #0B1D3A; font-size: 17px; display: flex; align-items: center; gap: 6px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Signaler</a>
+  </header>
+
+  <main style="flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div role="group" aria-label="Filtrer" style="display: flex; gap: 6px; flex-wrap: wrap">
+      <button aria-pressed="true" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 0; background: #0B1D3A; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700">Toutes</button>
+      <button aria-pressed="false" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #C9DAE8; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 14px; font-weight: 600">À prendre</button>
+      <button aria-pressed="false" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #C9DAE8; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 14px; font-weight: 600">Mes tâches</button>
+      <button aria-pressed="false" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #C9DAE8; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 14px; font-weight: 600">Propositions</button>
+    </div>
+
+    <a href="Bilan.dc.html" style="background: #0B1D3A; color: #FFFFFF; border-radius: 10px; padding: 14px; display: flex; align-items: center; gap: 12px; text-decoration: none">
+      <span class="dsp" style="font-size: 40px; line-height: 1; color: #2AA9E0">87</span>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 15px; font-weight: 700">tâches faites depuis septembre</span>
+        <span style="font-size: 13px; color: #B9C9DC">par 23 bénévoles · bilan pour l'AG</span>
+      </div>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8FD6F5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+    </a>
+
+    <section style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 6px 14px 4px; display: flex; flex-direction: column">
+      <h2 class="dsp" style="margin: 8px 0 4px; font-size: 16px; color: #075A8F">Propositions des licenciés</h2>
+      <div style="display: flex; align-items: center; gap: 10px; min-height: 60px; border-top: 1px solid #E1EBF3; padding: 6px 0">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Table 6 : la barre des demis accroche</span><span style="font-size: 13px; color: #3F5470">Nico T. · en attente du bureau</span></div>
+        <button aria-label="Moi aussi, 4 personnes l'ont signalé" style="min-height: 44px; padding: 0 10px; border: 1px solid #075A8F; border-radius: 4px; background: #FFFFFF; color: #075A8F; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Moi aussi · 4</button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; min-height: 60px; border-top: 1px solid #E1EBF3; padding: 6px 0">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Un porte-manteau près de l'entrée</span><span style="font-size: 13px; color: #3F5470">Sophie L. · amélioration</span></div>
+        <button aria-label="Moi aussi, 2 personnes l'ont proposé" style="min-height: 44px; padding: 0 10px; border: 1px solid #075A8F; border-radius: 4px; background: #FFFFFF; color: #075A8F; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Moi aussi · 2</button>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 6px 14px 4px; display: flex; flex-direction: column">
+      <h2 class="dsp" style="margin: 8px 0 4px; font-size: 16px; color: #075A8F">À prendre</h2>
+      <div style="display: flex; align-items: center; gap: 10px; min-height: 60px; border-top: 1px solid #E1EBF3; padding: 6px 0">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Ménage de fin de soirée</span><span style="font-size: 13px; color: #3F5470">Mer 18 · aspirateur, poubelles, housses</span></div>
+        <button style="min-height: 44px; padding: 0 10px; border: 1px solid #5C3800; border-radius: 4px; background: #FFE9B0; color: #5C3800; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Je m'en occupe</button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; min-height: 60px; border-top: 1px solid #E1EBF3; padding: 6px 0">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Entretien des barres, tables 1 à 9</span><span style="font-size: 13px; color: #3F5470">Tous les mois · dernière fois le 12 oct.</span></div>
+        <button style="min-height: 44px; padding: 0 10px; border: 1px solid #5C3800; border-radius: 4px; background: #FFE9B0; color: #5C3800; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Je m'en occupe</button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; min-height: 60px; border-top: 1px solid #E1EBF3; padding: 6px 0">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Balles de compétition</span><span style="font-size: 13px; color: #3F5470">Stock bas · remboursé sur ticket</span></div>
+        <button style="min-height: 44px; padding: 0 10px; border: 1px solid #5C3800; border-radius: 4px; background: #FFE9B0; color: #5C3800; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Je m'en occupe</button>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 6px 14px 4px; display: flex; flex-direction: column">
+      <h2 class="dsp" style="margin: 8px 0 4px; font-size: 16px; color: #075A8F">En cours</h2>
+      <div style="display: flex; align-items: center; gap: 10px; min-height: 60px; border-top: 1px solid #E1EBF3; padding: 6px 0">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Table 4 : poignée du gardien</span><span style="font-size: 13px; color: #3F5470">Toi · signalé par Karim B.</span></div>
+        <button class="dsp" style="min-height: 44px; padding: 0 12px; border: 0; border-radius: 4px; background: #2AA9E0; color: #0B1D3A; font-size: 16px; cursor: pointer">C'est fait</button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; min-height: 60px; border-top: 1px solid #E1EBF3; padding: 6px 0">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Néon du fond à changer</span><span style="font-size: 13px; color: #3F5470">Marc D. · prévu mercredi</span></div>
+        <span style="font-size: 12px; font-weight: 700; background: #2AA9E0; color: #0B1D3A; border-radius: 4px; padding: 5px 9px">Pris</span>
+      </div>
+
+      <h2 class="dsp" style="margin: 12px 0 4px; font-size: 16px; color: #075A8F">Faites cette semaine</h2>
+      <div style="display: flex; align-items: center; gap: 10px; min-height: 56px; border-top: 1px solid #E1EBF3; padding: 6px 0">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Ménage du lundi 16</span><span style="font-size: 13px; color: #3F5470">Karim B. et Sophie L.</span></div>
+        <span style="font-size: 12px; font-weight: 700; background: #DCE8F1; color: #0B1D3A; border-radius: 4px; padding: 5px 9px">Fait</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; min-height: 56px; border-top: 1px solid #E1EBF3; padding: 6px 0">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Sacs poubelle et produit ménager</span><span style="font-size: 13px; color: #3F5470">Julie R.</span></div>
+        <span style="font-size: 12px; font-weight: 700; background: #DCE8F1; color: #0B1D3A; border-radius: 4px; padding: 5px 9px">Fait</span>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Navigation principale" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #C9DAE8; padding: 4px 4px 10px">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg>Accueil</a>
+    <a href="Agenda.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Agenda</a>
+    <a href="Salon.dc.html" aria-label="Salon, 3 messages non lus" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <span style="position: relative; display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-6 4z"></path></svg><span aria-hidden="true" style="position: absolute; top: -5px; right: -9px; min-width: 16px; height: 16px; border-radius: 8px; background: #075A8F; color: #FFFFFF; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center">3</span></span>Salon</a>
+    <a href="Taches.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #075A8F; font-size: 12px; font-weight: 700; box-shadow: inset 0 3px 0 #2AA9E0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M4 20h16"></path></svg>Tâches</a>
+    <a href="Club.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M15 14.5a5 5 0 0 1 6 5.5"></path></svg>Club</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

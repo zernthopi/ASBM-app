@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+.env.local
+src/config.generated.json
+supabase/.temp
+supabase/.branches

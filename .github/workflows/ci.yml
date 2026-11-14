@@ -1,0 +1,36 @@
+name: Vérifications
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  appli:
+    name: Config, types, tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run config        # échoue en français si asbm.config.yaml est faux
+      - run: npm run typecheck
+      - run: npx vitest run
+      - run: npm run build
+        env: { BASE_PATH: /asbm-app/ }
+      - name: Aucun secret dans l'appli publiée
+        run: "! grep -rIl -e service_role -e SUPABASE_SERVICE dist"
+
+  base:
+    name: Base de données et droits (Supabase local)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run config
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - run: supabase db start     # Postgres Supabase jetable, migrations + seed appliqués
+      - run: supabase test db      # tests pgTAP de supabase/tests

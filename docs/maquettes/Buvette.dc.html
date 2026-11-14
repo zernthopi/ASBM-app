@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ASBM – Buvette et stock (bureau)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&amp;family=Big+Shoulders+Display:wght@700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075A8F}a:hover{color:#0B1D3A}
+.dsp{font-family:'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;font-weight:800}
+</style>
+</helmet>
+<div style="width: 390px; height: 2140px; box-sizing: border-box; display: flex; flex-direction: column; background: #EEF6FB; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: #0B1D3A; overflow: hidden">
+  <header style="background: #0B1D3A; border-bottom: 3px solid #2AA9E0; padding: 10px 16px 14px 6px; display: flex; align-items: center; gap: 6px">
+    <a href="Club.dc.html" aria-label="Retour au club" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #8FD6F5"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+      <h1 class="dsp" style="margin: 0; color: #FFFFFF; font-size: 26px; line-height: 1">Buvette</h1>
+      <span style="color: #B9C9DC; font-size: 14px">Stock et ventes · les porteurs de clés encaissent</span>
+    </div>
+  </header>
+
+  <main style="flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div role="group" aria-label="Espace bureau" style="display: flex; background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 4px; padding: 3px; gap: 3px">
+      <a href="Tresorerie.dc.html" style="flex: 1; min-height: 40px; border-radius: 3px; color: #3F5470; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Caisse</a>
+      <a href="Licences.dc.html" style="flex: 1; min-height: 40px; border-radius: 3px; color: #3F5470; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Licences</a>
+      <a href="Buvette.dc.html" aria-current="page" style="flex: 1; min-height: 40px; border-radius: 3px; background: #0B1D3A; color: #FFFFFF; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">Buvette</a>
+    </div>
+
+    <section style="background: #0B1D3A; color: #FFFFFF; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+      <h2 class="dsp" style="margin: 0; font-size: 15px; color: #8FD6F5">Ventes de ce soir</h2>
+      <div style="display: flex; align-items: baseline; gap: 10px">
+        <span class="dsp" style="font-size: 44px; line-height: 1">{{totalSoir}}</span>
+        <span style="font-size: 14px; color: #B9C9DC">{{nbSoir}}</span>
+      </div>
+      <span style="font-size: 13px; color: #B9C9DC">Ajouté à la caisse du club quand l'ouvreur ferme la soirée.</span>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 6px 14px 4px; display: flex; flex-direction: column">
+      <h2 class="dsp" style="margin: 8px 0 4px; font-size: 16px; color: #075A8F">Stock</h2>
+      <sc-for list="{{produits}}" as="p" hint-placeholder-count="6">
+        <div style="display: flex; align-items: center; gap: 10px; min-height: 68px; border-top: 1px solid #E1EBF3; padding: 6px 0">
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+            <div style="display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap">
+              <span style="font-size: 15px; font-weight: 700">{{p.nom}}</span>
+              <span style="font-size: 13px; color: #3F5470">{{p.prix}}</span>
+              <sc-if value="{{p.bas}}" hint-placeholder-val="{{false}}"><span style="font-size: 11px; font-weight: 700; background: #FFE9B0; color: #5C3800; border-radius: 4px; padding: 2px 6px">Sous le seuil</span></sc-if>
+              <sc-if value="{{p.nouveau}}" hint-placeholder-val="{{false}}"><span style="font-size: 11px; font-weight: 700; background: #2AA9E0; color: #0B1D3A; border-radius: 4px; padding: 2px 6px">Nouveau</span></sc-if>
+            </div>
+            <div style="height: 6px; border-radius: 3px; background: #E1EBF3; overflow: hidden"><div style="height: 6px; width: {{p.jauge}}; background: #075A8F"></div></div>
+            <span style="font-size: 12px; color: #3F5470">{{p.detail}}</span>
+          </div>
+          <button onClick="{{p.vendre}}" aria-label="{{p.aria}}" style="min-width: 64px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 4px; background: #2AA9E0; color: #0B1D3A; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Vendu</button>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="background: #FFFFFF; border: 2px solid #0B1D3A; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <h2 class="dsp" style="margin: 0; font-size: 18px; flex: 1">Ajouter au stock</h2>
+        <span style="font-size: 12px; font-weight: 700; background: #0B1D3A; color: #FFFFFF; border-radius: 4px; padding: 3px 8px; display: flex; align-items: center; gap: 4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Bureau</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 14px; font-weight: 700">Produit</span>
+        <div role="group" aria-label="Produit" style="display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{cibles}}" as="c" hint-placeholder-count="7">
+            <sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><button aria-pressed="true" onClick="{{c.pick}}" style="min-height: 38px; padding: 0 12px; border-radius: 19px; border: 0; background: #0B1D3A; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">{{c.label}}</button></sc-if>
+            <sc-if value="{{c.off}}" hint-placeholder-val="{{true}}"><button aria-pressed="false" onClick="{{c.pick}}" style="min-height: 38px; padding: 0 12px; border-radius: 19px; border: 1px solid #C9DAE8; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{c.label}}</button></sc-if>
+          </sc-for>
+        </div>
+      </div>
+
+      <sc-if value="{{nouveau}}" hint-placeholder-val="{{true}}">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <label for="nom" style="font-size: 14px; font-weight: 700">Nom du nouveau produit</label>
+          <input id="nom" type="text" value="{{fNom}}" onChange="{{setNom}}" placeholder="Ex. : Orangina" style="height: 46px; border: 1px solid #3F5470; border-radius: 4px; padding: 0 12px; font-size: 16px; font-family: inherit; color: #0B1D3A">
+        </div>
+      </sc-if>
+
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <label for="qte" style="font-size: 13px; font-weight: 700">Quantité</label>
+          <input id="qte" type="text" inputmode="numeric" value="{{fQte}}" onChange="{{setQte}}" style="height: 46px; min-width: 0; border: 1px solid #3F5470; border-radius: 4px; padding: 0 10px; font-size: 16px; font-family: inherit; color: #0B1D3A">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <label for="achat" style="font-size: 13px; font-weight: 700">Achat / unité</label>
+          <input id="achat" type="text" inputmode="decimal" value="{{fAchat}}" onChange="{{setAchat}}" style="height: 46px; min-width: 0; border: 1px solid #3F5470; border-radius: 4px; padding: 0 10px; font-size: 16px; font-family: inherit; color: #0B1D3A">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <label for="vente" style="font-size: 13px; font-weight: 700">Vente / unité</label>
+          <input id="vente" type="text" inputmode="decimal" value="{{fVente}}" onChange="{{setVente}}" style="height: 46px; min-width: 0; border: 1px solid #3F5470; border-radius: 4px; padding: 0 10px; font-size: 16px; font-family: inherit; color: #0B1D3A">
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 2px; background: #EEF6FB; border-radius: 6px; padding: 10px 12px">
+        <span style="font-size: 15px"><b>Achat total : {{totalAchat}}</b></span>
+        <span style="font-size: 13px; color: #3F5470">{{margeUnite}}</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 14px; font-weight: 700">Payé avec</span>
+        <div role="group" aria-label="Payé avec" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{sources}}" as="m" hint-placeholder-count="3">
+            <sc-if value="{{m.on}}" hint-placeholder-val="{{false}}"><button aria-pressed="true" onClick="{{m.pick}}" style="min-height: 52px; padding: 4px; border-radius: 4px; border: 2px solid #075A8F; background: #2AA9E0; color: #0B1D3A; font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1.2; cursor: pointer">{{m.label}}</button></sc-if>
+            <sc-if value="{{m.off}}" hint-placeholder-val="{{true}}"><button aria-pressed="false" onClick="{{m.pick}}" style="min-height: 52px; padding: 4px; border-radius: 4px; border: 1px solid #C9DAE8; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; cursor: pointer">{{m.label}}</button></sc-if>
+          </sc-for>
+        </div>
+      </div>
+
+      <button type="button" style="min-height: 48px; border: 2px dashed #075A8F; border-radius: 6px; background: #FFFFFF; color: #075A8F; font-family: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>Photo du ticket</button>
+
+      <button onClick="{{ajouter}}" class="dsp" style="min-height: 50px; border: 0; border-radius: 4px; background: #0B1D3A; color: #FFFFFF; font-size: 19px; cursor: pointer">Ajouter au stock</button>
+
+      <sc-if value="{{aMessage}}" hint-placeholder-val="{{false}}">
+        <div role="status" style="display: flex; gap: 8px; align-items: flex-start; background: {{msgFond}}; color: #0B1D3A; border-radius: 6px; padding: 10px 12px; font-size: 14px; line-height: 1.35">
+          <span>{{message}}</span>
+        </div>
+      </sc-if>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 6px 14px 4px; display: flex; flex-direction: column">
+      <h2 class="dsp" style="margin: 8px 0 4px; font-size: 16px; color: #075A8F">Achats enregistrés en trésorerie</h2>
+      <sc-for list="{{achats}}" as="a" hint-placeholder-count="2">
+        <div style="display: flex; align-items: center; gap: 10px; min-height: 54px; border-top: 1px solid #E1EBF3">
+          <div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 700">{{a.titre}}</span><span style="font-size: 12px; color: #3F5470">{{a.detail}}</span></div>
+          <span style="font-size: 15px; font-weight: 700">{{a.montant}}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <a href="Taches.dc.html" style="display: flex; align-items: center; gap: 10px; background: #FFE9B0; color: #5C3800; border-radius: 10px; padding: 12px 14px; text-decoration: none">
+      <span style="flex: 1; font-size: 14px"><b>{{nbBas}} produits à racheter</b> · une tâche « Achats buvette » est créée pour qu'un bénévole s'en charge</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+    </a>
+
+    <section style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+      <h2 class="dsp" style="margin: 0; font-size: 16px; color: #075A8F">Novembre</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center">
+        <div style="display: flex; flex-direction: column"><span class="dsp" style="font-size: 22px">{{ventesMois}}</span><span style="font-size: 12px; color: #3F5470">ventes</span></div>
+        <div style="display: flex; flex-direction: column"><span class="dsp" style="font-size: 22px">{{achatsMois}}</span><span style="font-size: 12px; color: #3F5470">achats</span></div>
+        <div style="display: flex; flex-direction: column"><span class="dsp" style="font-size: 22px; color: #075A8F">{{soldeMois}}</span><span style="font-size: 12px; color: #3F5470">solde</span></div>
+      </div>
+      <span style="font-size: 12px; color: #3F5470">Le stock acheté mais pas encore vendu vaut {{valeurStock}} au prix d'achat.</span>
+    </section>
+
+    <button class="dsp" style="min-height: 48px; border: 2px solid #0B1D3A; border-radius: 4px; background: #FFFFFF; color: #0B1D3A; font-size: 16px; cursor: pointer">Faire l'inventaire</button>
+  </main>
+
+  <nav aria-label="Navigation principale" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #C9DAE8; padding: 4px 4px 10px">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg>Accueil</a>
+    <a href="Agenda.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Agenda</a>
+    <a href="Salon.dc.html" aria-label="Salon, 3 messages non lus" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <span style="position: relative; display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-6 4z"></path></svg><span aria-hidden="true" style="position: absolute; top: -5px; right: -9px; min-width: 16px; height: 16px; border-radius: 8px; background: #075A8F; color: #FFFFFF; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center">3</span></span>Salon</a>
+    <a href="Taches.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M4 20h16"></path></svg>Tâches</a>
+    <a href="Club.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #075A8F; font-size: 12px; font-weight: 700; box-shadow: inset 0 3px 0 #2AA9E0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M15 14.5a5 5 0 0 1 6 5.5"></path></svg>Club</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var base = [
+      { id: 'coca', nom: 'Coca', unite: 'canettes', prix: 1, achat: 0.55, stock: 14, seuil: 24 },
+      { id: 'icetea', nom: 'Ice tea', unite: 'canettes', prix: 1, achat: 0.55, stock: 22, seuil: 12 },
+      { id: 'eau', nom: 'Eau', unite: 'bouteilles', prix: 0.5, achat: 0.25, stock: 30, seuil: 12 },
+      { id: 'cafe', nom: 'Café', unite: 'dosettes', prix: 0.5, achat: 0.3, stock: 18, seuil: 50 },
+      { id: 'chips', nom: 'Chips', unite: 'paquets', prix: 1, achat: 0.45, stock: 9, seuil: 20 },
+      { id: 'barres', nom: 'Barres chocolatées', unite: 'barres', prix: 1, achat: 0.5, stock: 26, seuil: 12 }
+    ];
+    var s = Object.assign({
+      vendus: {}, ajouts: [], message: '', erreur: false,
+      f: { cible: 'nouveau', nom: 'Orangina', qte: '24', achat: '0,65', vente: '1', source: 'caisse' }
+    }, this.state || {});
+    var f = s.f;
+    function num(x) { var n = parseFloat(String(x == null ? '' : x).replace(',', '.').replace(/[^0-9.]/g, '')); return isNaN(n) ? 0 : n; }
+    function eur(n) { var t = (Math.round(n * 100) / 100).toFixed(2).replace('.', ','); return (t.slice(-3) === ',00' ? t.slice(0, -3) : t) + ' €'; }
+    function majF(cle) { return function (e) { var nf = Object.assign({}, f); nf[cle] = e && e.target ? e.target.value : ''; self.setState({ f: nf, message: '' }); }; }
+
+    var produits = base.map(function (p) { return Object.assign({}, p); });
+    s.ajouts.forEach(function (a) {
+      if (a.cible === 'nouveau') {
+        produits.push({ id: a.id, nom: a.nom, unite: 'unités', prix: a.vente, achat: a.achat, stock: a.qte, seuil: Math.max(6, Math.round(a.qte / 4)), nouveau: true });
+      } else {
+        produits.forEach(function (p) { if (p.id === a.cible) { p.stock += a.qte; p.achat = a.achat; p.prix = a.vente; } });
+      }
+    });
+
+    var total = 0, nb = 0, nbBas = 0, valeur = 0;
+    var lignes = produits.map(function (p) {
+      var v = s.vendus[p.id] || 0;
+      var reste = Math.max(0, p.stock - v);
+      total += v * p.prix; nb += v; valeur += reste * p.achat;
+      var bas = reste < p.seuil;
+      if (bas) { nbBas++; }
+      return {
+        nom: p.nom, prix: eur(p.prix) + ' · achat ' + eur(p.achat), bas: bas, nouveau: !!p.nouveau,
+        jauge: Math.min(100, Math.round(reste / (p.seuil * 2) * 100)) + '%',
+        detail: reste + ' ' + p.unite + ' · seuil ' + p.seuil + (v ? ' · ' + v + ' vendu' + (v > 1 ? 's' : '') + ' ce soir' : ''),
+        aria: 'Vendre : ' + p.nom + ', ' + eur(p.prix),
+        vendre: function () { if (reste <= 0) { return; } var nv = Object.assign({}, s.vendus); nv[p.id] = v + 1; self.setState({ vendus: nv }); }
+      };
+    });
+
+    var cibles = [{ id: 'nouveau', label: '+ Nouveau produit' }].concat(produits.filter(function (p) { return !p.nouveau; }).map(function (p) { return { id: p.id, label: p.nom }; }));
+    cibles = cibles.map(function (c) {
+      return {
+        label: c.label, on: f.cible === c.id, off: f.cible !== c.id,
+        pick: function () {
+          var nf = Object.assign({}, f, { cible: c.id });
+          if (c.id !== 'nouveau') { var p = produits.filter(function (x) { return x.id === c.id; })[0]; nf.vente = eur(p.prix).replace(' €', ''); nf.achat = eur(p.achat).replace(' €', ''); nf.qte = '24'; }
+          else { nf.nom = ''; nf.vente = ''; nf.achat = ''; nf.qte = ''; }
+          self.setState({ f: nf, message: '' });
+        }
+      };
+    });
+    var sources = [['caisse', 'Caisse du club'], ['banque', 'Compte bancaire'], ['avance', 'Avancé par un membre']].map(function (m) {
+      return { label: m[1], on: f.source === m[0], off: f.source !== m[0], pick: function () { self.setState({ f: Object.assign({}, f, { source: m[0] }), message: '' }); } };
+    });
+
+    var qte = Math.round(num(f.qte)), pa = num(f.achat), pv = num(f.vente);
+    var marge = pv - pa;
+    var margeUnite = (qte && pv) ? 'Marge de ' + eur(marge) + ' par unité' + (pv > 0 ? ' (' + Math.round(marge / pv * 100) + ' % du prix de vente)' : '') + ' · ' + eur(qte * marge) + ' si tout est vendu' : 'Renseigne la quantité et les prix.';
+    var libSource = { caisse: 'sortie de la caisse du club', banque: 'sortie du compte bancaire', avance: 'à rembourser au membre qui a payé' };
+
+    var achatsBase = [{ titre: 'Courses buvette du 4 nov.', detail: 'Julie R. · caisse · ticket joint', montant: '− 64 €' }];
+    var achatsAjoutes = s.ajouts.slice().reverse().map(function (a) {
+      return { titre: a.nom + ' × ' + a.qte, detail: 'Toi · aujourd’hui · ' + libSource[a.source], montant: '− ' + eur(a.qte * a.achat) };
+    });
+    var achatsMois = 64 + s.ajouts.reduce(function (t, a) { return t + a.qte * a.achat; }, 0);
+    var ventesMois = 96 + total;
+
+    return {
+      produits: lignes,
+      totalSoir: eur(total),
+      nbSoir: nb ? nb + ' article' + (nb > 1 ? 's' : '') : 'rien pour l’instant',
+      nbBas: nbBas,
+      cibles: cibles, sources: sources,
+      nouveau: f.cible === 'nouveau',
+      fNom: f.nom, fQte: f.qte, fAchat: f.achat, fVente: f.vente,
+      setNom: majF('nom'), setQte: majF('qte'), setAchat: majF('achat'), setVente: majF('vente'),
+      totalAchat: eur(qte * pa),
+      margeUnite: margeUnite,
+      aMessage: !!s.message, message: s.message, msgFond: s.erreur ? '#FFE9B0' : '#2AA9E0',
+      achats: achatsAjoutes.concat(achatsBase),
+      ventesMois: eur(ventesMois), achatsMois: eur(achatsMois),
+      soldeMois: (ventesMois - achatsMois >= 0 ? '+' : '−') + eur(Math.abs(ventesMois - achatsMois)),
+      valeurStock: eur(valeur),
+      ajouter: function () {
+        var nom = f.cible === 'nouveau' ? (f.nom || '').trim() : produits.filter(function (p) { return p.id === f.cible; })[0].nom;
+        if (!nom || qte <= 0 || pa <= 0 || pv <= 0) { self.setState({ message: 'Il manque le nom, la quantité ou un prix.', erreur: true }); return; }
+        var a = { id: 'n' + s.ajouts.length, cible: f.cible, nom: nom, qte: qte, achat: pa, vente: pv, source: f.source };
+        self.setState({
+          ajouts: s.ajouts.concat([a]), erreur: false,
+          message: qte + ' ' + nom + ' ajoutés au stock, vendus ' + eur(pv) + '. Achat de ' + eur(qte * pa) + ' enregistré en trésorerie : ' + libSource[f.source] + '.',
+          f: { cible: 'nouveau', nom: '', qte: '', achat: '', vente: '', source: f.source }
+        });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ASBM – Déplacement pour un tournoi à l'extérieur</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&amp;family=Big+Shoulders+Display:wght@700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075A8F}a:hover{color:#0B1D3A}
+.dsp{font-family:'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;font-weight:800}
+</style>
+</helmet>
+<div style="width: 390px; height: 1200px; box-sizing: border-box; display: flex; flex-direction: column; background: #EEF6FB; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: #0B1D3A; overflow: hidden">
+  <header style="background: #0B1D3A; border-bottom: 3px solid #2AA9E0; padding: 10px 16px 14px 6px; display: flex; align-items: center; gap: 6px">
+    <a href="Entraide.dc.html" aria-label="Retour" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #8FD6F5"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+      <h1 class="dsp" style="margin: 0; color: #FFFFFF; font-size: 26px; line-height: 1">Open [Ville]</h1>
+      <span style="color: #B9C9DC; font-size: 14px">Samedi 5 décembre · tournoi à l'extérieur</span>
+    </div>
+  </header>
+
+  <main style="flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+    <section style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 class="dsp" style="margin: 0; font-size: 17px">Le club y va · {{nb}}</h2>
+        <span style="font-size: 13px; color: #3F5470">2 trajets · 1 logement</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{participants}}" as="p" hint-placeholder-count="3">
+          <span style="font-size: 14px; font-weight: 700; background: {{p.fond}}; color: #0B1D3A; border-radius: 4px; padding: 5px 10px">{{p.nom}}</span>
+        </sc-for>
+      </div>
+      <sc-if value="{{absent}}" hint-placeholder-val="{{true}}">
+        <button onClick="{{basculer}}" class="dsp" style="min-height: 46px; border: 0; border-radius: 4px; background: #0B1D3A; color: #FFFFFF; font-size: 18px; cursor: pointer">Je participe</button>
+      </sc-if>
+      <sc-if value="{{present}}" hint-placeholder-val="{{false}}">
+        <button onClick="{{basculer}}" style="min-height: 46px; border: 1px solid #3F5470; border-radius: 4px; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Je ne participe plus</button>
+      </sc-if>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#075A8F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16h14v-4l-2-5H7l-2 5z"></path><circle cx="8" cy="17" r="1.5"></circle><circle cx="16" cy="17" r="1.5"></circle></svg>
+        <h2 class="dsp" style="margin: 0; font-size: 17px; flex: 1">Covoiturage</h2>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid #E1EBF3">
+        <span style="font-size: 15px; font-weight: 700">Karim B.</span>
+        <span style="font-size: 14px">Départ <b>6 h 30</b> · samedi 5 déc.</span>
+        <span style="font-size: 13px; color: #3F5470">Métro Cinq Avenues – Longchamp</span>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+          <a href="https://www.openstreetmap.org/search?query=Cinq%20Avenues%20Longchamp%20Marseille" style="min-height: 40px; padding: 0 12px; border: 1px solid #C9DAE8; border-radius: 4px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>Ouvrir le plan</a>
+          <span style="flex: 1; font-size: 13px; color: #3F5470; text-align: right">{{places}}</span>
+        </div>
+        <sc-if value="{{pasReserve}}" hint-placeholder-val="{{true}}">
+          <button onClick="{{reserver}}" class="dsp" style="min-height: 44px; border: 0; border-radius: 4px; background: #2AA9E0; color: #0B1D3A; font-size: 17px; cursor: pointer">Réserver une place</button>
+        </sc-if>
+        <sc-if value="{{reserve}}" hint-placeholder-val="{{false}}">
+          <button onClick="{{reserver}}" aria-label="Place réservée, appuyer pour annuler" style="min-height: 44px; border: 2px solid #0B1D3A; border-radius: 4px; background: #0B1D3A; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Place réservée · annuler</button>
+        </sc-if>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid #E1EBF3">
+        <span style="font-size: 15px; font-weight: 700">Marc D.</span>
+        <span style="font-size: 14px">Départ <b>7 h 00</b> · samedi 5 déc.</span>
+        <span style="font-size: 13px; color: #3F5470">Aubagne, parking de la gare · 3 places sur 4</span>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#075A8F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg>
+        <h2 class="dsp" style="margin: 0; font-size: 17px; flex: 1">Hébergement</h2>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; padding-top: 8px; border-top: 1px solid #E1EBF3">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; font-weight: 700">Appartement, 4 couchages</span>
+          <span style="font-size: 13px; color: #3F5470">Sophie L. · nuit du vendredi · [prix] par personne · 2 places</span>
+        </div>
+        <button style="min-height: 44px; padding: 0 10px; border: 1px solid #075A8F; border-radius: 4px; background: #FFFFFF; color: #075A8F; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Ça m'intéresse</button>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#075A8F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11"></path></svg>
+        <h2 class="dsp" style="margin: 0; font-size: 17px; flex: 1">Restaurant</h2>
+      </div>
+      <span style="font-size: 14px; color: #3F5470; padding-top: 8px; border-top: 1px solid #E1EBF3">Rien de proposé pour l'instant.</span>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 class="dsp" style="margin: 0; font-size: 17px">Proposer</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <button style="min-height: 72px; border: 1px solid #C9DAE8; border-radius: 10px; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 14px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#075A8F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16h14v-4l-2-5H7l-2 5z"></path><circle cx="8" cy="17" r="1.5"></circle><circle cx="16" cy="17" r="1.5"></circle></svg>Un trajet</button>
+        <button style="min-height: 72px; border: 1px solid #C9DAE8; border-radius: 10px; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 14px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#075A8F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg>Un logement</button>
+        <button style="min-height: 72px; border: 1px solid #C9DAE8; border-radius: 10px; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 14px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#075A8F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11"></path></svg>Un resto</button>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Navigation principale" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #C9DAE8; padding: 4px 4px 10px">
+    <a href="Main.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #075A8F; font-size: 12px; font-weight: 700; box-shadow: inset 0 3px 0 #2AA9E0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg>Accueil</a>
+    <a href="Agenda.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Agenda</a>
+    <a href="Salon.dc.html" aria-label="Salon, 3 messages non lus" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <span style="position: relative; display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-6 4z"></path></svg><span aria-hidden="true" style="position: absolute; top: -5px; right: -9px; min-width: 16px; height: 16px; border-radius: 8px; background: #075A8F; color: #FFFFFF; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center">3</span></span>Salon</a>
+    <a href="Taches.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M4 20h16"></path></svg>Tâches</a>
+    <a href="Club.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M15 14.5a5 5 0 0 1 6 5.5"></path></svg>Club</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var s = Object.assign({ present: false, reserve: false }, this.state || {});
+    var liste = [{ nom: 'Karim B.', fond: '#DCE8F1' }, { nom: 'Sophie L.', fond: '#DCE8F1' }, { nom: 'Marc D.', fond: '#DCE8F1' }];
+    if (s.present) { liste.push({ nom: 'Toi', fond: '#2AA9E0' }); }
+    return {
+      participants: liste,
+      nb: liste.length,
+      present: s.present,
+      absent: !s.present,
+      reserve: s.reserve,
+      pasReserve: !s.reserve,
+      places: s.reserve ? '3 places sur 3 · tu es dans la voiture' : '2 places sur 3',
+      basculer: function () { self.setState({ present: !s.present, reserve: s.present ? false : s.reserve }); },
+      reserver: function () { self.setState({ reserve: !s.reserve, present: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

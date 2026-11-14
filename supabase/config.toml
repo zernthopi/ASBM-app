@@ -1,0 +1,27 @@
+# Réglages du Supabase local (tests). Le projet en ligne se règle dans le tableau de bord (voir README).
+project_id = "asbm-app"
+
+[api]
+schemas = ["public"]
+
+[db]
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed/config.sql"]
+
+[auth]
+site_url = "http://localhost:5173"
+enable_signup = true
+enable_anonymous_sign_ins = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+otp_length = 6
+otp_expiry = 900
+
+[auth.email.template.magic_link]
+subject = "Ton code de connexion ASBM"
+content_path = "./supabase/templates/code.html"

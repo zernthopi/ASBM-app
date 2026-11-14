@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ASBM – Agenda</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&amp;family=Big+Shoulders+Display:wght@700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075A8F}a:hover{color:#0B1D3A}
+.dsp{font-family:'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;font-weight:800}
+</style>
+</helmet>
+<div style="width: 390px; height: 1160px; box-sizing: border-box; display: flex; flex-direction: column; background: #EEF6FB; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: #0B1D3A; overflow: hidden">
+  <header style="background: #0B1D3A; border-bottom: 3px solid #2AA9E0; padding: 12px 8px 12px 16px; display: flex; align-items: center; gap: 4px">
+    <h1 class="dsp" style="margin: 0; flex: 1; color: #FFFFFF; font-size: 28px">Agenda</h1>
+    <button aria-label="Semaine précédente" style="width: 44px; height: 44px; border: 0; background: transparent; color: #8FD6F5; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+    <span class="dsp" style="color: #FFFFFF; font-size: 18px">16 – 22 nov</span>
+    <button aria-label="Semaine suivante" style="width: 44px; height: 44px; border: 0; background: transparent; color: #8FD6F5; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+  </header>
+
+  <main style="flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div role="group" aria-label="Vue" style="display: flex; background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 4px; padding: 3px; gap: 3px">
+      <button aria-pressed="true" style="flex: 1; min-height: 40px; border: 0; border-radius: 3px; background: #0B1D3A; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700">Semaine</button>
+      <button aria-pressed="false" style="flex: 1; min-height: 40px; border: 0; border-radius: 3px; background: transparent; color: #3F5470; font-family: inherit; font-size: 14px; font-weight: 600">Mois</button>
+      <button aria-pressed="false" style="flex: 1; min-height: 40px; border: 0; border-radius: 3px; background: transparent; color: #3F5470; font-family: inherit; font-size: 14px; font-weight: 600">Mes soirées</button>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px; background: #E1EBF3; border-radius: 10px; padding: 10px 14px">
+      <span class="dsp" style="font-size: 18px; width: 64px">Lun 16</span>
+      <span style="flex: 1; font-size: 14px; color: #3F5470">Terminé · 12 venus · ouvert par Karim B.</span>
+    </div>
+
+    <a href="Creneau.dc.html" style="background: #FFFFFF; border: 2px solid #0B1D3A; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #0B1D3A">
+      <div style="display: flex; align-items: baseline; gap: 12px">
+        <span class="dsp" style="font-size: 26px; line-height: 1">Mer 18</span>
+        <span style="font-size: 14px; font-weight: 700">18 h – 22 h</span>
+        <span style="margin-left: auto; font-size: 14px; color: #3F5470">5 annoncés</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; background: #FFE9B0; color: #5C3800; border-radius: 4px; padding: 8px 10px; font-size: 14px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9M17 6l3 3M14 9l2 2"></path></svg>
+        <span style="flex: 1"><b>Ouverture à prendre</b> · fermeture : Marc D.</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #3F5470"><span style="text-transform: uppercase; letter-spacing: .05em">Affluence prévue</span><span>pic : 4 joueurs vers 20 h</span></div>
+        <svg role="img" aria-label="Affluence prévue : 1 joueur à 18 h 30, 3 de 19 h à 20 h, 4 de 20 h à 20 h 30, environ 3 ensuite" viewBox="0 0 300 56" preserveAspectRatio="none" style="width: 100%; height: 56px; display: block; background: linear-gradient(#E1EBF3, #E1EBF3) bottom / 100% 1px no-repeat"><defs><linearGradient id="gMer" x1="0" x2="1" y1="0" y2="0"><stop offset="0.031" stop-color="#E1EBF3"></stop><stop offset="0.094" stop-color="#E1EBF3"></stop><stop offset="0.156" stop-color="#B8E0F4"></stop><stop offset="0.219" stop-color="#B8E0F4"></stop><stop offset="0.281" stop-color="#5CC0EA"></stop><stop offset="0.344" stop-color="#5CC0EA"></stop><stop offset="0.406" stop-color="#5CC0EA"></stop><stop offset="0.469" stop-color="#5CC0EA"></stop><stop offset="0.531" stop-color="#2AA9E0"></stop><stop offset="0.594" stop-color="#2AA9E0"></stop><stop offset="0.656" stop-color="#43B4E5"></stop><stop offset="0.719" stop-color="#43B4E5"></stop><stop offset="0.781" stop-color="#76CBF0"></stop><stop offset="0.844" stop-color="#76CBF0"></stop><stop offset="0.906" stop-color="#76CBF0"></stop><stop offset="0.969" stop-color="#76CBF0"></stop></linearGradient></defs><path d="M 0 56 L 0 56.0 L 9.4 56.0 C 18.8 56.0 18.8 56.0 28.1 56.0 C 37.5 56.0 37.5 50.8 46.9 50.8 C 56.2 50.8 56.2 50.8 65.6 50.8 C 75.0 50.8 75.0 40.4 84.4 40.4 C 93.8 40.4 93.8 40.4 103.1 40.4 C 112.5 40.4 112.5 40.4 121.9 40.4 C 131.2 40.4 131.2 40.4 140.6 40.4 C 150.0 40.4 150.0 35.2 159.4 35.2 C 168.8 35.2 168.8 35.2 178.1 35.2 C 187.5 35.2 187.5 37.8 196.9 37.8 C 206.2 37.8 206.2 37.8 215.6 37.8 C 225.0 37.8 225.0 43.0 234.4 43.0 C 243.8 43.0 243.8 43.0 253.1 43.0 C 262.5 43.0 262.5 43.0 271.9 43.0 C 281.2 43.0 281.2 43.0 290.6 43.0 L 300 43.0 L 300 56 Z" fill="url(#gMer)"></path><path d="M 0 56.0 L 9.4 56.0 C 18.8 56.0 18.8 56.0 28.1 56.0 C 37.5 56.0 37.5 50.8 46.9 50.8 C 56.2 50.8 56.2 50.8 65.6 50.8 C 75.0 50.8 75.0 40.4 84.4 40.4 C 93.8 40.4 93.8 40.4 103.1 40.4 C 112.5 40.4 112.5 40.4 121.9 40.4 C 131.2 40.4 131.2 40.4 140.6 40.4 C 150.0 40.4 150.0 35.2 159.4 35.2 C 168.8 35.2 168.8 35.2 178.1 35.2 C 187.5 35.2 187.5 37.8 196.9 37.8 C 206.2 37.8 206.2 37.8 215.6 37.8 C 225.0 37.8 225.0 43.0 234.4 43.0 C 243.8 43.0 243.8 43.0 253.1 43.0 C 262.5 43.0 262.5 43.0 271.9 43.0 C 281.2 43.0 281.2 43.0 290.6 43.0 L 300 43.0" fill="none" stroke="#0B1D3A" stroke-width="1.5" vector-effect="non-scaling-stroke"></path></svg>
+        <div aria-hidden="true" style="display: flex; justify-content: space-between; font-size: 12px; color: #3F5470"><span>18 h</span><span>19 h</span><span>20 h</span><span>21 h</span><span>22 h</span></div>
+      </div>
+    </a>
+
+    <a href="Creneau.dc.html" style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #0B1D3A">
+      <div style="display: flex; align-items: baseline; gap: 12px">
+        <span class="dsp" style="font-size: 26px; line-height: 1">Ven 20</span>
+        <span style="font-size: 14px; font-weight: 700">18 h – 22 h</span>
+        <span style="margin-left: auto; font-size: 14px; color: #3F5470">9 annoncés</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; background: #EEF6FB; border-radius: 4px; padding: 8px 10px; font-size: 14px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#075A8F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9M17 6l3 3M14 9l2 2"></path></svg>
+        <span style="flex: 1"><b>Julie R.</b> ouvre à 18 h · <b>Karim B.</b> ferme</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 13px; font-weight: 700; background: #0B1D3A; color: #8FD6F5; border-radius: 4px; padding: 4px 8px">Veille de l'Open : déplacement des babies à 20 h</span>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #3F5470"><span style="text-transform: uppercase; letter-spacing: .05em">Affluence prévue</span><span>pic : 9 joueurs vers 20 h</span></div>
+        <svg role="img" aria-label="Affluence prévue : 3 joueurs à 18 h, 5 à 18 h 30, 7 à 19 h, 9 de 20 h à 20 h 30, 5 à 21 h 30" viewBox="0 0 300 56" preserveAspectRatio="none" style="width: 100%; height: 56px; display: block; background: linear-gradient(#E1EBF3, #E1EBF3) bottom / 100% 1px no-repeat"><defs><linearGradient id="gVen" x1="0" x2="1" y1="0" y2="0"><stop offset="0.031" stop-color="#5CC0EA"></stop><stop offset="0.094" stop-color="#5CC0EA"></stop><stop offset="0.156" stop-color="#1882B8"></stop><stop offset="0.219" stop-color="#1882B8"></stop><stop offset="0.281" stop-color="#093C64"></stop><stop offset="0.344" stop-color="#093C64"></stop><stop offset="0.406" stop-color="#0B1D3A"></stop><stop offset="0.469" stop-color="#0B1D3A"></stop><stop offset="0.531" stop-color="#0B1D3A"></stop><stop offset="0.594" stop-color="#0B1D3A"></stop><stop offset="0.656" stop-color="#0B1D3A"></stop><stop offset="0.719" stop-color="#0B1D3A"></stop><stop offset="0.781" stop-color="#075A8F"></stop><stop offset="0.844" stop-color="#075A8F"></stop><stop offset="0.906" stop-color="#1882B8"></stop><stop offset="0.969" stop-color="#1882B8"></stop></linearGradient></defs><path d="M 0 56 L 0 40.4 L 9.4 40.4 C 18.8 40.4 18.8 40.4 28.1 40.4 C 37.5 40.4 37.5 30.0 46.9 30.0 C 56.2 30.0 56.2 30.0 65.6 30.0 C 75.0 30.0 75.0 19.6 84.4 19.6 C 93.8 19.6 93.8 19.6 103.1 19.6 C 112.5 19.6 112.5 14.4 121.9 14.4 C 131.2 14.4 131.2 14.4 140.6 14.4 C 150.0 14.4 150.0 9.2 159.4 9.2 C 168.8 9.2 168.8 9.2 178.1 9.2 C 187.5 9.2 187.5 14.4 196.9 14.4 C 206.2 14.4 206.2 14.4 215.6 14.4 C 225.0 14.4 225.0 24.8 234.4 24.8 C 243.8 24.8 243.8 24.8 253.1 24.8 C 262.5 24.8 262.5 30.0 271.9 30.0 C 281.2 30.0 281.2 30.0 290.6 30.0 L 300 30.0 L 300 56 Z" fill="url(#gVen)"></path><path d="M 0 40.4 L 9.4 40.4 C 18.8 40.4 18.8 40.4 28.1 40.4 C 37.5 40.4 37.5 30.0 46.9 30.0 C 56.2 30.0 56.2 30.0 65.6 30.0 C 75.0 30.0 75.0 19.6 84.4 19.6 C 93.8 19.6 93.8 19.6 103.1 19.6 C 112.5 19.6 112.5 14.4 121.9 14.4 C 131.2 14.4 131.2 14.4 140.6 14.4 C 150.0 14.4 150.0 9.2 159.4 9.2 C 168.8 9.2 168.8 9.2 178.1 9.2 C 187.5 9.2 187.5 14.4 196.9 14.4 C 206.2 14.4 206.2 14.4 215.6 14.4 C 225.0 14.4 225.0 24.8 234.4 24.8 C 243.8 24.8 243.8 24.8 253.1 24.8 C 262.5 24.8 262.5 30.0 271.9 30.0 C 281.2 30.0 281.2 30.0 290.6 30.0 L 300 30.0" fill="none" stroke="#0B1D3A" stroke-width="1.5" vector-effect="non-scaling-stroke"></path></svg>
+        <div aria-hidden="true" style="display: flex; justify-content: space-between; font-size: 12px; color: #3F5470"><span>18 h</span><span>19 h</span><span>20 h</span><span>21 h</span><span>22 h</span></div>
+      </div>
+    </a>
+
+    <a href="Tournoi.dc.html" style="display: flex; align-items: center; gap: 12px; background: #2AA9E0; border-radius: 10px; padding: 14px; text-decoration: none; color: #0B1D3A">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"></path><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"></path></svg>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span class="dsp" style="font-size: 15px">Sam 21 · au club</span>
+        <span class="dsp" style="font-size: 22px; line-height: 1">Open Loisir de Marseille</span>
+      </div>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+    </a>
+
+    <a href="Creneau.dc.html" style="background: #FFFFFF; border: 1px dashed #075A8F; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #0B1D3A">
+      <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap">
+        <span class="dsp" style="font-size: 26px; line-height: 1">Dim 22</span>
+        <span style="font-size: 14px; font-weight: 700">14 h – 18 h</span>
+        <span style="font-size: 12px; font-weight: 700; background: #0B1D3A; color: #8FD6F5; border-radius: 4px; padding: 3px 8px">Séance exceptionnelle</span>
+      </div>
+      <span style="font-size: 14px; color: #3F5470">Ajoutée par le bureau · récupération après l'Open · 0 annoncé</span>
+      <div style="display: flex; align-items: center; gap: 8px; background: #FFE9B0; color: #5C3800; border-radius: 4px; padding: 8px 10px; font-size: 14px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9M17 6l3 3M14 9l2 2"></path></svg>
+        <span style="flex: 1"><b>Aucune ouverture prévue</b></span>
+      </div>
+    </a>
+
+    <button class="dsp" style="min-height: 46px; border: 2px dashed #075A8F; border-radius: 4px; background: transparent; color: #075A8F; font-size: 17px; cursor: pointer">Ajouter une séance (bureau)</button>
+
+    <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #3F5470"><span>Peu de monde</span><div aria-hidden="true" style="flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #E1EBF3, #8FD6F5, #2AA9E0, #075A8F, #0B1D3A)"></div><span>8 joueurs et +</span></div>
+    <p style="margin: 0; font-size: 13px; line-height: 1.4; color: #3F5470">L'affluence vient des heures d'arrivée et de départ de chacun. Toutes les courbes ont la même échelle (0 à 10 joueurs) pour comparer les soirées. Créneau sans ouverture la veille à midi : les porteurs de clés reçoivent une alerte.</p>
+  </main>
+
+  <nav aria-label="Navigation principale" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #C9DAE8; padding: 4px 4px 10px">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg>Accueil</a>
+    <a href="Agenda.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #075A8F; font-size: 12px; font-weight: 700; box-shadow: inset 0 3px 0 #2AA9E0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Agenda</a>
+    <a href="Salon.dc.html" aria-label="Salon, 3 messages non lus" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <span style="position: relative; display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-6 4z"></path></svg><span aria-hidden="true" style="position: absolute; top: -5px; right: -9px; min-width: 16px; height: 16px; border-radius: 8px; background: #075A8F; color: #FFFFFF; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center">3</span></span>Salon</a>
+    <a href="Taches.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M4 20h16"></path></svg>Tâches</a>
+    <a href="Club.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M15 14.5a5 5 0 0 1 6 5.5"></path></svg>Club</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ASBM – Cours techniques</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&amp;family=Big+Shoulders+Display:wght@700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075A8F}a:hover{color:#0B1D3A}
+.dsp{font-family:'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;font-weight:800}
+</style>
+</helmet>
+<div style="width: 390px; height: 1100px; box-sizing: border-box; display: flex; flex-direction: column; background: #EEF6FB; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: #0B1D3A; overflow: hidden">
+  <header style="background: #0B1D3A; border-bottom: 3px solid #2AA9E0; padding: 10px 16px 14px 6px; display: flex; align-items: center; gap: 6px">
+    <a href="Main.dc.html" aria-label="Retour à l'accueil" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #8FD6F5"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+      <h1 class="dsp" style="margin: 0; color: #FFFFFF; font-size: 26px; line-height: 1">Cours techniques</h1>
+      <span style="color: #B9C9DC; font-size: 14px">Donnés par les joueurs confirmés du club</span>
+    </div>
+  </header>
+
+  <main style="flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div role="group" aria-label="Niveau" style="display: flex; gap: 6px; flex-wrap: wrap">
+      <button aria-pressed="true" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 0; background: #0B1D3A; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700">Tous</button>
+      <button aria-pressed="false" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #C9DAE8; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 14px; font-weight: 600">Débutant</button>
+      <button aria-pressed="false" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #C9DAE8; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 14px; font-weight: 600">Intermédiaire</button>
+      <button aria-pressed="false" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #C9DAE8; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 14px; font-weight: 600">Confirmé</button>
+    </div>
+
+    <article style="background: #FFFFFF; border: 2px solid #0B1D3A; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+        <h2 class="dsp" style="margin: 0; font-size: 24px; line-height: 1">Râteau</h2>
+        <span style="font-size: 12px; font-weight: 700; background: #EEF6FB; border-radius: 4px; padding: 4px 8px">Intermédiaire</span>
+      </div>
+      <span style="font-size: 14px"><b>Mer 18</b> · 18 h 30 – 19 h 15 · table 9 · avec Karim B.</span>
+      <span style="font-size: 13px; color: #3F5470">Placement, armé du poignet, lecture du gardien adverse.</span>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div aria-hidden="true" style="display: flex; gap: 4px">
+          <span style="width: 18px; height: 8px; border-radius: 2px; background: #075A8F"></span>
+          <span style="width: 18px; height: 8px; border-radius: 2px; background: #075A8F"></span>
+          <sc-if value="{{inscrit}}" hint-placeholder-val="{{false}}"><span style="width: 18px; height: 8px; border-radius: 2px; background: #075A8F"></span></sc-if>
+          <sc-if value="{{libre}}" hint-placeholder-val="{{true}}"><span style="width: 18px; height: 8px; border-radius: 2px; background: #C9DAE8"></span></sc-if>
+          <span style="width: 18px; height: 8px; border-radius: 2px; background: #C9DAE8"></span>
+        </div>
+        <span style="flex: 1; font-size: 13px; color: #3F5470">{{places}}</span>
+        <sc-if value="{{libre}}" hint-placeholder-val="{{true}}">
+          <button onClick="{{basculer}}" class="dsp" style="min-height: 44px; padding: 0 14px; border: 0; border-radius: 4px; background: #2AA9E0; color: #0B1D3A; font-size: 17px; cursor: pointer">Je m'inscris</button>
+        </sc-if>
+        <sc-if value="{{inscrit}}" hint-placeholder-val="{{false}}">
+          <button onClick="{{basculer}}" aria-label="Inscrit, appuyer pour annuler" style="min-height: 44px; padding: 0 12px; border: 2px solid #0B1D3A; border-radius: 4px; background: #0B1D3A; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Inscrit</button>
+        </sc-if>
+      </div>
+    </article>
+
+    <article style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+        <h2 class="dsp" style="margin: 0; font-size: 24px; line-height: 1">Pissette</h2>
+        <span style="font-size: 12px; font-weight: 700; background: #EEF6FB; border-radius: 4px; padding: 4px 8px">Débutant</span>
+      </div>
+      <span style="font-size: 14px"><b>Ven 20</b> · 18 h 00 – 18 h 45 · table 1 · avec Julie R.</span>
+      <span style="font-size: 13px; color: #3F5470">Le tir de base de l'attaque, sans forcer.</span>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="flex: 1; font-size: 13px; color: #3F5470">Complet · 4 sur 4</span>
+        <button style="min-height: 44px; padding: 0 12px; border: 1px solid #3F5470; border-radius: 4px; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Liste d'attente</button>
+      </div>
+    </article>
+
+    <article style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+        <h2 class="dsp" style="margin: 0; font-size: 24px; line-height: 1">Défense</h2>
+        <span style="font-size: 12px; font-weight: 700; background: #EEF6FB; border-radius: 4px; padding: 4px 8px">Tous niveaux</span>
+      </div>
+      <span style="font-size: 14px"><b>Lun 23</b> · 18 h 30 – 19 h 15 · table 2 · avec Marc D.</span>
+      <span style="font-size: 13px; color: #3F5470">Gardien et arrière : se placer, fermer les angles.</span>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="flex: 1; font-size: 13px; color: #3F5470">3 places sur 4</span>
+        <button class="dsp" style="min-height: 44px; padding: 0 14px; border: 0; border-radius: 4px; background: #2AA9E0; color: #0B1D3A; font-size: 17px; cursor: pointer">Je m'inscris</button>
+      </div>
+    </article>
+
+    <section style="background: #0B1D3A; color: #FFFFFF; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <h2 class="dsp" style="margin: 0; font-size: 16px; color: #8FD6F5">Ce que vous voulez apprendre</h2>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="flex: 1; font-size: 15px; font-weight: 700">Passes du demi</span>
+        <button aria-label="Moi aussi, 6 demandes" style="min-height: 40px; padding: 0 10px; border: 1px solid #8FD6F5; border-radius: 4px; background: transparent; color: #8FD6F5; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Moi aussi · 6</button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="flex: 1; font-size: 15px; font-weight: 700">Règles ITSF et temps morts</span>
+        <button aria-label="Moi aussi, 3 demandes" style="min-height: 40px; padding: 0 10px; border: 1px solid #8FD6F5; border-radius: 4px; background: transparent; color: #8FD6F5; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Moi aussi · 3</button>
+      </div>
+      <div style="display: flex; gap: 8px; margin-top: 4px">
+        <button class="dsp" style="flex: 1; min-height: 44px; border: 0; border-radius: 4px; background: #2AA9E0; color: #0B1D3A; font-size: 16px; cursor: pointer">Demander un thème</button>
+        <button class="dsp" style="flex: 1; min-height: 44px; border: 2px solid #8FD6F5; border-radius: 4px; background: transparent; color: #8FD6F5; font-size: 16px; cursor: pointer">Donner un cours</button>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Navigation principale" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #C9DAE8; padding: 4px 4px 10px">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg>Accueil</a>
+    <a href="Agenda.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #075A8F; font-size: 12px; font-weight: 700; box-shadow: inset 0 3px 0 #2AA9E0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Agenda</a>
+    <a href="Salon.dc.html" aria-label="Salon, 3 messages non lus" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <span style="position: relative; display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-6 4z"></path></svg><span aria-hidden="true" style="position: absolute; top: -5px; right: -9px; min-width: 16px; height: 16px; border-radius: 8px; background: #075A8F; color: #FFFFFF; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center">3</span></span>Salon</a>
+    <a href="Taches.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M4 20h16"></path></svg>Tâches</a>
+    <a href="Club.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M15 14.5a5 5 0 0 1 6 5.5"></path></svg>Club</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var inscrit = !!(this.state && this.state.inscrit);
+    return {
+      inscrit: inscrit,
+      libre: !inscrit,
+      places: inscrit ? 'Tu es inscrit · 1 place sur 4' : '2 places sur 4',
+      basculer: function () { self.setState({ inscrit: !inscrit }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

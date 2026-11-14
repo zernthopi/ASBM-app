@@ -1,0 +1,202 @@
+# =====================================================================
+#  ASBM – fichier de configuration de l'appli
+#  Modifiable sur GitHub (crayon ✏️ → « Propose changes »).
+#  À chaque modification : la CI vérifie le fichier, puis
+#    1) recopie les valeurs dans la base (tables `parametres` et `role_droits`)
+#    2) reconstruit et redéploie l'appli.
+#  Rien de secret ici (clés, mots de passe → secrets GitHub/Supabase).
+#  Qui a quel rôle n'est PAS ici : ça se règle dans l'appli (écran Membres).
+#  Heures : heure de Marseille (Europe/Paris). Montants : en euros.
+# =====================================================================
+
+version: 1
+
+# Modules visibles dans l'appli (activés au fil des essais)
+modules:
+  soirees: true          # accueil, agenda, créneau, clés, séances exceptionnelles
+  vie_du_club: false     # tâches, signalements, salon, évènements, tournois, bilan AG
+  bureau: false          # trésorerie, licences, buvette
+  plus: false            # cours, déplacements, idées, partenaires
+
+club:
+  nom: "ASBM – Association Sportive de Baby-foot de Marseille"
+  nom_court: "ASBM"
+  fuseau: "Europe/Paris"
+  adresse_salle: "à compléter"
+  email_contact: "à compléter (e-mail du club)"
+  saison_debut: "09-01"          # la saison commence le 1er septembre
+
+# ---------------------------------------------------------------------
+# Accréditations (ordre = du plus large au plus restreint)
+# ---------------------------------------------------------------------
+roles:
+  president:   { libelle: "Président",              unique: true }
+  bureau:      { libelle: "Bureau" }
+  cle_salle:   { libelle: "Clé de la salle" }
+  licencie:    { libelle: "Licencié" }
+  adherent:    { libelle: "Adhésion salle" }       # compétiteurs d'autres clubs
+  invite:      { libelle: "Invité / essai" }
+
+# Délégations : droits ajoutés à une personne en plus de son rôle
+delegations:
+  compta:  { libelle: "Compta (trésorier)", droits: [tresorerie.lire, tresorerie.ecrire, licences.ecrire, buvette.stock] }
+
+# Matrice des droits : pour chaque droit, les rôles qui l'ont.
+# « tous » = tous les rôles connectés.
+droits:
+  # Soirées
+  seances.voir:               [tous]
+  presence.declarer:          [president, bureau, cle_salle, licencie, adherent, invite]
+  seances.exceptionnelles:    [president, bureau]
+  cles.prendre:               [president, bureau, cle_salle]
+  salle.ouvrir_maintenant:    [president, bureau, cle_salle]
+  # Vie du club
+  salon.lire:                 [tous]
+  salon.ecrire:               [president, bureau, cle_salle, licencie, adherent]
+  taches.prendre:             [president, bureau, cle_salle, licencie, adherent]
+  taches.creer:               [president, bureau]
+  signalements.creer:         [president, bureau, cle_salle, licencie, adherent]
+  signalements.valider:       [president, bureau]
+  idees.proposer:             [president, bureau, cle_salle, licencie, adherent]
+  cours.inscrire:             [president, bureau, cle_salle, licencie, adherent]
+  cours.creer:                [president, bureau]
+  evenements.creer:           [president, bureau]
+  tournois.officiels.creer:   [president]
+  tournois.amicaux.creer:     [president, bureau]
+  deplacements.proposer:      [president, bureau, cle_salle, licencie, adherent]
+  bilan_ag.voir:              [president, bureau]
+  # Argent (les délégations s'ajoutent)
+  caisse.cle:                 [president, bureau]
+  tresorerie.lire:            [president, bureau]
+  tresorerie.ecrire:          [president]
+  licences.ecrire:            [president, bureau]
+  buvette.vendre:             [president, bureau, cle_salle]
+  buvette.stock:              [president, bureau]
+  # Administration
+  membres.inviter:            [president, bureau]
+  membres.changer_role:       [president]
+  config.voir:                [president]
+
+# ---------------------------------------------------------------------
+# Soirées
+# ---------------------------------------------------------------------
+seances:
+  regulieres:                   # 1 = lundi … 7 = dimanche
+    - { jour: 1, debut: "18:00", fin: "22:00" }
+    - { jour: 3, debut: "18:00", fin: "22:00" }
+    - { jour: 5, debut: "18:00", fin: "22:00" }
+  generer_semaines_a_l_avance: 8
+  fermetures:                   # dates sans séance (vacances, salle prise…)
+    - { du: "2026-12-24", au: "2027-01-02", motif: "Fêtes" }
+
+horloges:
+  heure_min: "16:00"
+  heure_max: "23:45"
+  pas_minutes: 15
+  arrivee_par_defaut: "debut_officiel"
+  depart_par_defaut: "fin_officielle"
+
+affluence:
+  pas_minutes: 15
+  poids_peut_etre: 0.5
+  # Échelle commune à toutes les soirées (nombre de personnes → couleur)
+  echelle:
+    - { personnes: 0, couleur: "#E1EBF3" }
+    - { personnes: 2, couleur: "#8FD6F5" }
+    - { personnes: 4, couleur: "#2AA9E0" }
+    - { personnes: 6, couleur: "#075A8F" }
+    - { personnes: 8, couleur: "#0B1D3A" }
+
+cles:
+  ouvreurs_max_par_seance: 3
+  alerte_ouverture_non_prise: { veille_a: "12:00" }
+  relance_jour_meme_a: "16:00"
+  ouverture_maintenant_valide_minutes: 240   # « salle ouverte » s'efface après 4 h
+
+invites:
+  seances_essai: 3
+  code_invitation_valide_jours: 14
+
+# ---------------------------------------------------------------------
+# Vie du club
+# ---------------------------------------------------------------------
+taches:
+  categories:
+    - { id: gobelets,   libelle: "Gobelets / vaisselle" }
+    - { id: nourriture, libelle: "Nourriture / courses" }
+    - { id: nettoyage,  libelle: "Nettoyage" }
+    - { id: babies,     libelle: "Déplacer les babies" }
+    - { id: fermeture,  libelle: "Fermeture / poubelles" }
+  rappel_tache_prise_heures_avant: 3
+
+signalements:
+  gravites: [info, genant, bloquant]
+  votes_pour_remonter: 3
+  photo_max_mo: 2
+
+salon:
+  canaux:
+    - { id: general,   libelle: "Général",        ecrire: [president, bureau, cle_salle, licencie, adherent] }
+    - { id: soirees,   libelle: "Soirées",        ecrire: [president, bureau, cle_salle, licencie, adherent] }
+    - { id: covoit,    libelle: "Covoiturage",    ecrire: [president, bureau, cle_salle, licencie, adherent] }
+    - { id: bureau,    libelle: "Bureau",         lire: [president, bureau], ecrire: [president, bureau] }
+    - { id: retours,   libelle: "Retours appli",  ecrire: [tous] }
+  messages_conserves_jours: 365
+
+evenements:
+  rappel_benevoles_jours_avant: 3
+
+# ---------------------------------------------------------------------
+# Argent (aucun paiement dans l'appli : enregistrement seulement)
+# ---------------------------------------------------------------------
+tarifs:                        # en euros, par saison
+  licences:
+    - { id: loisir,      libelle: "Licence loisir",      prix: 70 }
+    - { id: competition, libelle: "Licence compétition", prix: 110 }
+    - { id: decouverte,  libelle: "Licence découverte",  prix: null }   # à compléter
+  adhesion_salle: 150          # compétiteurs licenciés dans un autre club (à confirmer)
+  versements_partiels_max: 3
+moyens_paiement: [especes, cheque, virement]
+comptes: [caisse, banque]
+categories_mouvements: [licences, buvette, achats_stock, tournois, materiel, subventions, divers]
+contenu_caisse_types: [formulaire_licence, cheque, certificat_medical, autre]
+buvette:
+  alerte_stock_bas: 5
+  produits_depart:             # première liste ; ensuite, ajout depuis l'appli
+    - { nom: "Coca",    prix_vente: 1.50 }
+    - { nom: "Café",    prix_vente: 0.50 }
+    - { nom: "Snacks",  prix_vente: 1.00 }
+
+# ---------------------------------------------------------------------
+# Notifications (réglage par défaut ; chacun peut changer les siennes)
+# ---------------------------------------------------------------------
+notifications:
+  par_defaut:
+    ouverture_a_prendre: [president, bureau, cle_salle]
+    salle_ouverte:       [tous]
+    salon_mention:       [tous]
+    salon_tout:          []
+    tache_rappel:        [tous]
+    signalement_nouveau: [president, bureau]
+  silence: { de: "23:00", a: "08:00" }
+
+# ---------------------------------------------------------------------
+# Données personnelles (RGPD) – purge automatique chaque nuit
+# ---------------------------------------------------------------------
+rgpd:
+  responsable: "Président de l'ASBM"
+  conservation:
+    membre_apres_fin_adhesion_ans: 3
+    invite_sans_adhesion_mois: 6
+    presences_mois: 24          # au-delà : gardées seulement en chiffres anonymes
+    photos_signalements_mois: 12
+    pieces_comptables_ans: 10
+  bilan_ag_masquable: true      # un membre peut ne pas apparaître nommément
+
+# ---------------------------------------------------------------------
+# Technique (à ne changer qu'en connaissance de cause)
+# ---------------------------------------------------------------------
+technique:
+  images: { largeur_max_px: 1600, qualite_webp: 0.8 }   # compressées sur le téléphone
+  connexion: { mode: "code", longueur_code: 6 }         # code à 6 chiffres (pas de lien : voir plan)
+  keepalive_jours: 3                                    # ping externe contre la mise en pause

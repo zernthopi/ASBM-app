@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ASBM – Salon de discussion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&amp;family=Big+Shoulders+Display:wght@700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075A8F}a:hover{color:#0B1D3A}
+.dsp{font-family:'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;font-weight:800}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #EEF6FB; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: #0B1D3A; overflow: hidden">
+  <header style="background: #0B1D3A; border-bottom: 3px solid #2AA9E0; padding: 12px 8px 12px 16px; display: flex; align-items: center; gap: 6px">
+    <h1 class="dsp" style="margin: 0; flex: 1; color: #FFFFFF; font-size: 28px">Salon</h1>
+    <button aria-label="Réglages des notifications" style="width: 44px; height: 44px; border: 1px solid #3F5470; border-radius: 4px; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
+    </button>
+  </header>
+
+  <div role="tablist" aria-label="Canaux" style="display: flex; gap: 6px; padding: 10px 16px; overflow-x: auto; background: #FFFFFF; border-bottom: 1px solid #C9DAE8; flex-shrink: 0">
+    <button role="tab" aria-selected="false" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #C9DAE8; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 14px; font-weight: 600; white-space: nowrap">Général</button>
+    <button role="tab" aria-selected="true" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 0; background: #0B1D3A; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 6px">Ce soir<span style="min-width: 18px; height: 18px; border-radius: 9px; background: #2AA9E0; color: #0B1D3A; font-size: 11px; line-height: 18px; text-align: center">3</span></button>
+    <button role="tab" aria-selected="false" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #C9DAE8; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 14px; font-weight: 600; white-space: nowrap">Tournois</button>
+    <button role="tab" aria-selected="false" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #C9DAE8; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 14px; font-weight: 600; white-space: nowrap">Covoit</button>
+    <button role="tab" aria-selected="false" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #C9DAE8; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Clés</button>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; font-size: 13px; color: #3F5470; background: #E1EBF3; flex-shrink: 0">
+    <span style="flex: 1">Notifications : tous les messages de « Ce soir », mentions ailleurs</span>
+    <button style="min-height: 32px; border: 0; background: transparent; color: #075A8F; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Régler</button>
+  </div>
+
+  <div role="log" aria-label="Messages du canal Ce soir" style="flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; justify-content: flex-end">
+    <span style="align-self: center; font-size: 12px; font-weight: 700; color: #3F5470; text-transform: uppercase; letter-spacing: .05em">Mardi 17 novembre</span>
+    <sc-for list="{{msgs}}" as="m" hint-placeholder-count="4">
+      <sc-if value="{{m.autre}}" hint-placeholder-val="{{true}}">
+        <div style="display: flex; gap: 8px; align-items: flex-end; max-width: 86%">
+          <span aria-hidden="true" style="width: 30px; height: 30px; border-radius: 50%; background: #8FD6F5; color: #0B1D3A; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{m.init}}</span>
+          <div style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px 10px 10px 2px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 12px; font-weight: 700; color: #075A8F">{{m.nom}} · {{m.heure}}</span>
+            <span style="font-size: 15px; line-height: 1.35">{{m.texte}}</span>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{m.alerte}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; align-items: center; gap: 10px; background: #FFE9B0; color: #5C3800; border-radius: 10px; padding: 10px 12px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9M17 6l3 3M14 9l2 2"></path></svg>
+          <span style="flex: 1; font-size: 14px"><b>Message auto</b> · {{m.texte}}</span>
+          <a href="Creneau.dc.html" style="color: #5C3800; font-size: 14px; font-weight: 700; min-height: 44px; display: flex; align-items: center">Je la prends</a>
+        </div>
+      </sc-if>
+      <sc-if value="{{m.moi}}" hint-placeholder-val="{{false}}">
+        <div style="align-self: flex-end; max-width: 80%; background: #0B1D3A; color: #FFFFFF; border-radius: 10px 10px 2px 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 12px; font-weight: 700; color: #8FD6F5">Toi · {{m.heure}}</span>
+          <span style="font-size: 15px; line-height: 1.35">{{m.texte}}</span>
+        </div>
+      </sc-if>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; gap: 8px; padding: 10px 16px; background: #FFFFFF; border-top: 1px solid #C9DAE8; flex-shrink: 0">
+    <label for="msg" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Message pour le canal Ce soir</label>
+    <input id="msg" type="text" value="{{brouillon}}" onChange="{{taper}}" placeholder="Écrire dans « Ce soir »" style="flex: 1; min-width: 0; height: 44px; border: 1px solid #3F5470; border-radius: 22px; padding: 0 16px; font-size: 15px; font-family: inherit; color: #0B1D3A">
+    <button aria-label="Envoyer" onClick="{{envoyer}}" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: #2AA9E0; color: #0B1D3A; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7z"></path></svg>
+    </button>
+  </div>
+
+  <nav aria-label="Navigation principale" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #C9DAE8; padding: 4px 4px 10px; flex-shrink: 0">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg>Accueil</a>
+    <a href="Agenda.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Agenda</a>
+    <a href="Salon.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #075A8F; font-size: 12px; font-weight: 700; box-shadow: inset 0 3px 0 #2AA9E0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-6 4z"></path></svg>Salon</a>
+    <a href="Taches.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M4 20h16"></path></svg>Tâches</a>
+    <a href="Club.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M15 14.5a5 5 0 0 1 6 5.5"></path></svg>Club</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var s = Object.assign({ envoyes: [], brouillon: '' }, this.state || {});
+    var base = [
+      { type: 'autre', nom: 'Karim B.', init: 'KB', heure: '16 h 02', texte: 'Qui prend la clé demain ? Je ne serai là qu’à 19 h.' },
+      { type: 'alerte', texte: 'mer. 18 : ouverture de 18 h encore à prendre.' },
+      { type: 'autre', nom: 'Sophie L.', init: 'SL', heure: '16 h 10', texte: 'Je cherche quelqu’un pour bosser les passes en double avant l’Open du 19 déc.' },
+      { type: 'autre', nom: 'Marc D.', init: 'MD', heure: '17 h 25', texte: 'Je ferme demain, pas de souci.' }
+    ];
+    var msgs = base.concat(s.envoyes.map(function (t) { return { type: 'moi', heure: 'à l’instant', texte: t }; })).map(function (m) {
+      return Object.assign({}, m, { autre: m.type === 'autre', alerte: m.type === 'alerte', moi: m.type === 'moi', init: m.init || '', nom: m.nom || '' });
+    });
+    return {
+      msgs: msgs,
+      brouillon: s.brouillon,
+      taper: function (e) { self.setState({ brouillon: e && e.target ? e.target.value : '' }); },
+      envoyer: function () {
+        var t = (s.brouillon || '').trim() || 'Je prends l’ouverture, j’arrive à 18 h.';
+        self.setState({ envoyes: s.envoyes.concat([t]), brouillon: '' });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

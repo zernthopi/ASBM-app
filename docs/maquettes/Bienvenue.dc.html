@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ASBM – Bienvenue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&amp;family=Big+Shoulders+Display:wght@700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075A8F}a:hover{color:#0B1D3A}
+.dsp{font-family:'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;font-weight:800}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #0B1D3A; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: #0B1D3A; overflow: hidden">
+  <div style="flex: 1; padding: 44px 24px 24px; display: flex; flex-direction: column; gap: 18px">
+    <div aria-hidden="true" class="dsp" style="width: 84px; height: 84px; border-radius: 50%; background: #2AA9E0; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #0B1D3A; box-shadow: 0 0 0 4px #0B1D3A, 0 0 0 6px #2AA9E0">ASBM</div>
+    <h1 class="dsp" style="margin: 0; color: #FFFFFF; font-size: 48px; line-height: .95">Baby-foot<br>Marseille</h1>
+    <p style="margin: 0; color: #B9C9DC; font-size: 16px; line-height: 1.45">Créneaux, clés de la salle, tournois, tâches et covoiturage : toute la vie du club au même endroit.</p>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+      <div class="dsp" style="background: #2AA9E0; color: #0B1D3A; border-radius: 4px; padding: 8px 0; text-align: center; font-size: 22px">Lun</div>
+      <div class="dsp" style="background: #2AA9E0; color: #0B1D3A; border-radius: 4px; padding: 8px 0; text-align: center; font-size: 22px">Mer</div>
+      <div class="dsp" style="background: #2AA9E0; color: #0B1D3A; border-radius: 4px; padding: 8px 0; text-align: center; font-size: 22px">Ven</div>
+    </div>
+    <div class="dsp" style="color: #8FD6F5; font-size: 20px">18 h – 22 h · École Michelet, 13004</div>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 16px 16px 0 0; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; gap: 2px; background: #2AA9E0; color: #0B1D3A; border-radius: 4px; padding: 14px 16px; text-decoration: none">
+      <span class="dsp" style="font-size: 21px">Je suis licencié·e ASBM</span>
+      <span style="font-size: 14px">Connexion avec l'e-mail de ta licence</span>
+    </a>
+    <div aria-hidden="true" style="display: flex; align-items: center; gap: 10px; color: #3F5470; font-size: 13px">
+      <div style="flex: 1; height: 1px; background: #C9DAE8"></div>ou<div style="flex: 1; height: 1px; background: #C9DAE8"></div>
+    </div>
+    <label for="pseudo" style="font-size: 15px; font-weight: 700">Venir en invité</label>
+    <input id="pseudo" type="text" autocomplete="name" placeholder="Prénom et nom" style="height: 48px; border: 1px solid #3F5470; border-radius: 4px; padding: 0 12px; font-size: 16px; font-family: inherit; color: #0B1D3A">
+    <span style="font-size: 13px; color: #3F5470; margin-top: -6px">Ton pseudo, c'est ton nom : on te reconnaît à la salle.</span>
+    <a href="Main.dc.html" class="dsp" style="min-height: 48px; display: flex; align-items: center; justify-content: center; border: 2px solid #0B1D3A; color: #0B1D3A; border-radius: 4px; text-decoration: none; font-size: 19px">Entrer en invité</a>
+    <p style="margin: 0; font-size: 13px; line-height: 1.4; color: #3F5470">En invité : planning, tournois, « je viens », partenaires et covoiturage. Les clés et les tâches sont réservées aux membres.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ASBM – Créneau du mercredi 18 novembre</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&amp;family=Big+Shoulders+Display:wght@700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075A8F}a:hover{color:#0B1D3A}
+.dsp{font-family:'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;font-weight:800}
+</style>
+</helmet>
+<div style="width: 390px; height: 1560px; box-sizing: border-box; display: flex; flex-direction: column; background: #EEF6FB; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: #0B1D3A; overflow: hidden">
+  <header style="background: #0B1D3A; border-bottom: 3px solid #2AA9E0; padding: 10px 16px 14px 6px; display: flex; align-items: center; gap: 6px">
+    <a href="Agenda.dc.html" aria-label="Retour à l'agenda" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #8FD6F5"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+      <h1 class="dsp" style="margin: 0; color: #FFFFFF; font-size: 28px; line-height: 1">Mer 18 nov</h1>
+      <span style="color: #B9C9DC; font-size: 14px">Soirée club · horaires officiels 18 h – 22 h</span>
+    </div>
+  </header>
+
+  <main style="flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+    <section style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 class="dsp" style="margin: 0; font-size: 17px">Affluence prévue</h2>
+        <span style="font-size: 12px; color: #3F5470">joueurs présents</span>
+      </div>
+      <div style="display: flex; gap: 6px">
+        <div aria-hidden="true" style="width: 24px; height: 110px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font-size: 11px; font-weight: 700; color: #3F5470"><span style="margin-top: -6px">{{yMax}}</span><span>{{yMid}}</span><span style="margin-bottom: -6px">0</span></div>
+        <div role="img" aria-label="{{resumeAria}}" style="position: relative; width: 300px; height: 110px">
+          <svg width="300" height="110" viewBox="0 0 300 110" aria-hidden="true" style="position: absolute; top: 0; left: 0"><path d="{{grille}}" stroke="#E1EBF3" stroke-width="1" fill="none"></path></svg>
+          <div style="position: absolute; top: 0; left: 0; width: 300px; height: 110px; background: {{grad}}; clip-path: path('{{aire}}')"></div>
+          <svg width="300" height="110" viewBox="0 0 300 110" aria-hidden="true" style="position: absolute; top: 0; left: 0"><path d="{{ligne}}" stroke="#0B1D3A" stroke-width="2" stroke-linejoin="round" fill="none"></path><path d="{{officiel}}" stroke="#3F5470" stroke-width="1" stroke-dasharray="3 3" fill="none"></path></svg>
+        </div>
+      </div>
+      <sc-if value="{{viens}}" hint-placeholder-val="{{true}}">
+        <div style="position: relative; height: 18px; margin-left: 30px; width: 300px">
+          <div style="position: absolute; top: 2px; height: 4px; left: {{moiLeft}}; width: {{moiWidth}}; background: #0B1D3A; border-radius: 2px"></div>
+          <span style="position: absolute; top: 7px; left: {{moiLeft}}; font-size: 11px; font-weight: 700; color: #0B1D3A; white-space: nowrap">toi</span>
+        </div>
+      </sc-if>
+      <div aria-hidden="true" style="display: flex; justify-content: space-between; margin-left: 18px; width: 324px; font-size: 12px; color: #3F5470">
+        <sc-for list="{{axe}}" as="h" hint-placeholder-count="5"><span style="width: 24px; text-align: center; white-space: nowrap">{{h.label}}</span></sc-for>
+      </div>
+      <span style="font-size: 12px; color: #3F5470">Pointillés : horaires officiels du club.</span>
+      <span style="font-size: 14px"><b>Pic</b> · {{pic}}</span>
+      <sc-if value="{{viens}}" hint-placeholder-val="{{true}}">
+        <span style="font-size: 14px"><b>Tu croiseras</b> · {{croise}}</span>
+      </sc-if>
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #3F5470"><span>Calme</span><div aria-hidden="true" style="flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #E1EBF3, #8FD6F5, #2AA9E0, #075A8F, #0B1D3A)"></div><span>8 joueurs et +</span></div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <h2 class="dsp" style="margin: 0; font-size: 17px">Tu viens ?</h2>
+      <div role="group" aria-label="Tu viens ?" style="display: flex; gap: 8px">
+        <sc-for list="{{venirOpts}}" as="o" hint-placeholder-count="3">
+          <sc-if value="{{o.on}}" hint-placeholder-val="{{false}}">
+            <button aria-pressed="true" onClick="{{o.pick}}" style="flex: 1; min-height: 46px; border-radius: 4px; border: 2px solid #0B1D3A; background: #0B1D3A; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">{{o.label}}</button>
+          </sc-if>
+          <sc-if value="{{o.off}}" hint-placeholder-val="{{true}}">
+            <button aria-pressed="false" onClick="{{o.pick}}" style="flex: 1; min-height: 46px; border-radius: 4px; border: 1px solid #3F5470; background: #FFFFFF; color: #0B1D3A; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{o.label}}</button>
+          </sc-if>
+        </sc-for>
+      </div>
+      <sc-if value="{{viens}}" hint-placeholder-val="{{true}}">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{horloges}}" as="c" hint-placeholder-count="2">
+              <div role="group" aria-label="{{c.titre}}" style="background: #EEF6FB; border-radius: 8px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+                <span style="font-size: 13px; font-weight: 700">{{c.titre}}</span>
+                <div style="display: flex; align-items: center; gap: 4px">
+                  <div style="display: flex; flex-direction: column; align-items: center">
+                    <button aria-label="{{c.titre}} : une heure plus tard" onClick="{{c.hPlus}}" style="width: 52px; height: 44px; border: 0; background: transparent; color: #075A8F; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+                    <span class="dsp" aria-live="polite" style="width: 52px; height: 54px; border-radius: 6px; background: #0B1D3A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 36px; letter-spacing: 0">{{c.hh}}</span>
+                    <button aria-label="{{c.titre}} : une heure plus tôt" onClick="{{c.hMoins}}" style="width: 52px; height: 44px; border: 0; background: transparent; color: #075A8F; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                  </div>
+                  <span class="dsp" aria-hidden="true" style="font-size: 30px; color: #0B1D3A">:</span>
+                  <div style="display: flex; flex-direction: column; align-items: center">
+                    <button aria-label="{{c.titre}} : 15 minutes plus tard" onClick="{{c.mPlus}}" style="width: 52px; height: 44px; border: 0; background: transparent; color: #075A8F; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+                    <span class="dsp" aria-live="polite" style="width: 52px; height: 54px; border-radius: 6px; background: #0B1D3A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 36px; letter-spacing: 0">{{c.mm}}</span>
+                    <button aria-label="{{c.titre}} : 15 minutes plus tôt" onClick="{{c.mMoins}}" style="width: 52px; height: 44px; border: 0; background: transparent; color: #075A8F; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <span style="font-size: 13px; color: #3F5470">Au quart d'heure près, de 16 h à 23 h 45. Tu peux arriver avant 18 h ou rester après 22 h si un porteur de clé est là.</span>
+          <sc-if value="{{alerteAvant}}" hint-placeholder-val="{{false}}">
+            <div role="status" style="background: #FFE9B0; color: #5C3800; border-radius: 4px; padding: 8px 10px; font-size: 13px; line-height: 1.35">{{texteAvant}}</div>
+          </sc-if>
+          <sc-if value="{{alerteApres}}" hint-placeholder-val="{{false}}">
+            <div role="status" style="background: #FFE9B0; color: #5C3800; border-radius: 4px; padding: 8px 10px; font-size: 13px; line-height: 1.35">{{texteApres}}</div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <h2 class="dsp" style="margin: 0; font-size: 17px">Les clés</h2>
+      <sc-if value="{{ouverte}}" hint-placeholder-val="{{false}}">
+        <div role="status" style="display: flex; align-items: center; gap: 10px; background: #2AA9E0; color: #0B1D3A; border-radius: 4px; padding: 10px 12px">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 7.5-2"></path></svg>
+          <span style="flex: 1; font-size: 14px"><b>Salle ouverte</b> par toi. Les inscrits ont reçu une notification.</span>
+        </div>
+      </sc-if>
+      <div style="display: flex; flex-direction: column">
+        <sc-if value="{{pasCle}}" hint-placeholder-val="{{true}}">
+          <div style="display: flex; align-items: center; gap: 10px; min-height: 48px; background: #FFE9B0; color: #5C3800; border-radius: 4px; padding: 4px 10px">
+            <span class="dsp" style="font-size: 20px; width: 62px">18 h 00</span>
+            <span style="flex: 1; font-size: 14px"><b>Ouverture</b> · personne pour l'instant</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{cle}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 0">
+            <span class="dsp" style="font-size: 20px; width: 62px; color: #075A8F">{{heureOuv}}</span>
+            <span style="flex: 1; font-size: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><b>Toi</b><span style="font-size: 12px; font-weight: 700; background: #0B1D3A; color: #FFFFFF; border-radius: 4px; padding: 2px 6px">ouvre en premier</span></span>
+            <button onClick="{{lacher}}" aria-label="Ne plus ouvrir" style="width: 44px; height: 44px; border: 1px solid #C9DAE8; border-radius: 4px; background: #FFFFFF; color: #3F5470; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+          </div>
+        </sc-if>
+        <div style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 0; border-top: 1px solid #E1EBF3">
+          <span class="dsp" style="font-size: 20px; width: 62px; color: #075A8F">19 h 00</span>
+          <span style="flex: 1; font-size: 14px"><b>Karim B.</b> · peut ouvrir en renfort</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 0; border-top: 1px solid #E1EBF3">
+          <span class="dsp" style="font-size: 20px; width: 62px; color: #075A8F">22 h 00</span>
+          <span style="flex: 1; font-size: 14px"><b>Marc D.</b> · ferme la salle</span>
+        </div>
+      </div>
+      <sc-if value="{{pasCle}}" hint-placeholder-val="{{true}}">
+        <div style="display: flex; gap: 8px">
+          <button onClick="{{prendre}}" class="dsp" style="flex: 1; min-height: 46px; border: 0; border-radius: 4px; background: #0B1D3A; color: #FFFFFF; font-size: 17px; cursor: pointer">J'ouvre à {{proposeOuv}}</button>
+          <button class="dsp" style="flex: 1; min-height: 46px; border: 2px solid #0B1D3A; border-radius: 4px; background: #FFFFFF; color: #0B1D3A; font-size: 17px; cursor: pointer">Je ferme</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{peutOuvrir}}" hint-placeholder-val="{{false}}">
+        <button onClick="{{ouvrir}}" class="dsp" style="min-height: 50px; border: 0; border-radius: 4px; background: #0B1D3A; color: #FFFFFF; font-size: 19px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 7.5-2"></path></svg>J'ouvre la salle maintenant</button>
+      </sc-if>
+      <span style="font-size: 12px; color: #3F5470">Boutons réservés aux porteurs de clés. Plusieurs personnes peuvent s'inscrire pour ouvrir, chacune à son heure.</span>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #C9DAE8; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 2px">
+      <h2 class="dsp" style="margin: 0 0 6px; font-size: 17px">Qui est là, et quand · {{nb}}</h2>
+      <sc-for list="{{gens}}" as="p" hint-placeholder-count="6">
+        <div style="display: flex; flex-direction: column; gap: 5px; padding: 7px 0; border-top: 1px solid #E1EBF3">
+          <div style="display: flex; align-items: baseline; gap: 6px">
+            <span style="font-size: 14px; font-weight: 700">{{p.nom}}</span>
+            <span style="flex: 1; min-width: 0; font-size: 12px; color: #3F5470; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.note}}</span>
+            <span style="font-size: 13px; font-weight: 700; color: #075A8F; white-space: nowrap">{{p.plage}}</span>
+          </div>
+          <div style="position: relative; height: 12px; background: #EEF6FB; border-radius: 3px">
+            <div style="position: absolute; top: 0; bottom: 0; left: {{p.left}}; width: {{p.width}}; background: {{p.fond}}; border-radius: 3px; box-shadow: {{p.contour}}"></div>
+          </div>
+        </div>
+      </sc-for>
+      <div aria-hidden="true" style="display: flex; justify-content: space-between; font-size: 12px; color: #3F5470; padding-top: 4px; border-top: 1px solid #E1EBF3">
+        <sc-for list="{{axe}}" as="h" hint-placeholder-count="5"><span>{{h.label}}</span></sc-for>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Navigation principale" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #C9DAE8; padding: 4px 4px 10px">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg>Accueil</a>
+    <a href="Agenda.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #075A8F; font-size: 12px; font-weight: 700; box-shadow: inset 0 3px 0 #2AA9E0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Agenda</a>
+    <a href="Salon.dc.html" aria-label="Salon, 3 messages non lus" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <span style="position: relative; display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-6 4z"></path></svg><span aria-hidden="true" style="position: absolute; top: -5px; right: -9px; min-width: 16px; height: 16px; border-radius: 8px; background: #075A8F; color: #FFFFFF; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center">3</span></span>Salon</a>
+    <a href="Taches.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M4 20h16"></path></svg>Tâches</a>
+    <a href="Club.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; text-decoration: none; color: #3F5470; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M15 14.5a5 5 0 0 1 6 5.5"></path></svg>Club</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var MIN = 16 * 60, MAX = 23 * 60 + 45;
+    var s = Object.assign({ venir: 'oui', arr: 19 * 60, dep: 21 * 60, cle: false, ouverte: false }, this.state || {});
+    function deux(n) { return (n < 10 ? '0' : '') + n; }
+    function lab(m) { return Math.floor(m / 60) + ' h ' + deux(m % 60); }
+    function r1(x) { return Math.round(x * 10) / 10; }
+    var paliers = [[0, [225, 235, 243]], [2, [143, 214, 245]], [4, [42, 169, 224]], [6, [7, 90, 143]], [8, [11, 29, 58]]];
+    function couleur(n) {
+      n = Math.max(0, Math.min(8, n));
+      for (var i = 0; i < paliers.length - 1; i++) {
+        var a = paliers[i], b = paliers[i + 1];
+        if (n <= b[0]) { var t = (n - a[0]) / (b[0] - a[0]); return 'rgb(' + a[1].map(function (x, k) { return Math.round(x + (b[1][k] - x) * t); }).join(', ') + ')'; }
+      }
+      return 'rgb(11, 29, 58)';
+    }
+    function regler(arr, dep) {
+      arr = Math.max(MIN, Math.min(MAX - 15, arr));
+      dep = Math.max(MIN + 15, Math.min(MAX, dep));
+      return { arr: arr, dep: dep };
+    }
+    function bougerArr(delta) { return function () { var a = Math.max(MIN, Math.min(MAX - 15, s.arr + delta)); var d = s.dep <= a ? Math.min(MAX, a + 60) : s.dep; self.setState(regler(a, d)); }; }
+    function bougerDep(delta) { return function () { var d = Math.max(MIN + 15, Math.min(MAX, s.dep + delta)); var a = s.arr >= d ? Math.max(MIN, d - 60) : s.arr; self.setState(regler(a, d)); }; }
+
+    var viens = s.venir === 'oui' || s.venir === 'peut';
+    var venirOpts = [['oui', 'Oui'], ['peut', 'Peut-être'], ['non', 'Non']].map(function (o) {
+      return { label: o[1], on: s.venir === o[0], off: s.venir !== o[0], pick: function () { self.setState({ venir: o[0] }); } };
+    });
+    var horloges = [
+      { titre: "J'arrive à", hh: deux(Math.floor(s.arr / 60)), mm: deux(s.arr % 60), hPlus: bougerArr(60), hMoins: bougerArr(-60), mPlus: bougerArr(15), mMoins: bougerArr(-15) },
+      { titre: 'Je pars à', hh: deux(Math.floor(s.dep / 60)), mm: deux(s.dep % 60), hPlus: bougerDep(60), hMoins: bougerDep(-60), mPlus: bougerDep(15), mMoins: bougerDep(-15) }
+    ];
+
+    var gens = [
+      { nom: 'Sophie L.', a: 1110, d: 1260, w: 1, note: 'cherche un partenaire' },
+      { nom: 'Karim B.', a: 1140, d: 1320, w: 1, note: 'peut ouvrir à 19 h' },
+      { nom: 'Léa P.', a: 1140, d: 1230, w: 1, note: 'invitée' },
+      { nom: 'Marc D.', a: 1200, d: 1320, w: 1, note: 'ferme la salle' },
+      { nom: 'Nico T.', a: 1230, d: 1320, w: 0.5, note: 'peut-être' }
+    ];
+    var moi = null;
+    if (viens) {
+      moi = { nom: 'Toi', a: s.arr, d: s.dep, w: s.venir === 'peut' ? 0.5 : 1, note: s.cle ? 'ouvre la salle' : (s.venir === 'peut' ? 'peut-être' : ''), moi: true };
+      gens.push(moi);
+    }
+    var debutH = Math.min(18, Math.floor(Math.min.apply(null, gens.map(function (g) { return g.a; })) / 60));
+    var finH = Math.max(22, Math.ceil(Math.max.apply(null, gens.map(function (g) { return g.d; })) / 60));
+    var T0 = debutH * 60, DUREE = (finH - debutH) * 60, N = DUREE / 15;
+    function pct(m) { return ((m - T0) / DUREE * 100).toFixed(2) + '%'; }
+
+    var tranches = [];
+    for (var i = 0; i < N; i++) {
+      var c = T0 + 7.5 + 15 * i, tot = 0, surs = 0, pe = 0;
+      gens.forEach(function (g) { if (g.a <= c && c < g.d) { tot += g.w; if (g.w === 1) { surs++; } else { pe++; } } });
+      tranches.push({ tot: tot, surs: surs, peut: pe });
+    }
+    var max = Math.max.apply(null, tranches.map(function (t) { return t.tot; }));
+    var yMax = Math.max(4, Math.ceil(max / 2) * 2);
+    var W = 300, H = 110, HAUT = 104;
+    var pts = tranches.map(function (t, k) { return [r1((k + 0.5) / N * W), r1(H - t.tot / yMax * HAUT)]; });
+    var courbe = '';
+    for (var k = 1; k < pts.length; k++) {
+      var x0 = pts[k - 1][0], y0 = pts[k - 1][1], x1 = pts[k][0], y1 = pts[k][1], mx = r1((x0 + x1) / 2);
+      courbe += ' C ' + mx + ' ' + y0 + ' ' + mx + ' ' + y1 + ' ' + x1 + ' ' + y1;
+    }
+    var yDeb = pts[0][1], yFin = pts[pts.length - 1][1];
+    var ligne = 'M 0 ' + yDeb + ' L ' + pts[0][0] + ' ' + yDeb + courbe + ' L ' + W + ' ' + yFin;
+    var aire = 'M 0 ' + H + ' L 0 ' + yDeb + ' L ' + pts[0][0] + ' ' + yDeb + courbe + ' L ' + W + ' ' + yFin + ' L ' + W + ' ' + H + ' Z';
+    var grad = 'linear-gradient(90deg, ' + tranches.map(function (t, k) { return couleur(t.tot) + ' ' + ((k + 0.5) / N * 100).toFixed(1) + '%'; }).join(', ') + ')';
+    var xo1 = r1((1080 - T0) / DUREE * W), xo2 = r1((1320 - T0) / DUREE * W);
+    var officiel = 'M ' + xo1 + ' 0 V ' + H + ' M ' + xo2 + ' 0 V ' + H;
+    var grille = 'M 0 0.5 H ' + W + ' M 0 ' + (H / 2) + ' H ' + W + ' M 0 ' + (H - 0.5) + ' H ' + W;
+
+    var debut = -1, fin = -1;
+    for (var j = 0; j < N; j++) { if (tranches[j].tot === max) { if (debut < 0) { debut = j; } fin = j; } else if (debut >= 0) { break; } }
+    var tp = tranches[debut];
+    var pic = tp.surs + ' joueur' + (tp.surs > 1 ? 's' : '') + (tp.peut ? ' + ' + tp.peut + ' peut-être' : '') + ' de ' + lab(T0 + debut * 15) + ' à ' + lab(T0 + (fin + 1) * 15);
+    var croise = '';
+    if (moi) {
+      var autres = gens.filter(function (g) { return !g.moi && g.a < moi.d && moi.a < g.d; });
+      croise = autres.length ? autres.length + ' joueur' + (autres.length > 1 ? 's' : '') + ' : ' + autres.map(function (g) { return g.nom.split(' ')[0]; }).join(', ') : 'personne pour l’instant';
+    }
+    var axe = [];
+    for (var h = debutH; h <= finH; h++) { axe.push({ label: (h % 24) + ' h' }); }
+
+    var premierOuvreur = s.cle ? s.arr : 1140;
+    var alerteAvant = viens && moi.a < premierOuvreur;
+    var alerteApres = viens && moi.d > 1320;
+
+    gens.sort(function (x, y) { return x.a - y.a || x.d - y.d; });
+    var lignes = gens.map(function (g) {
+      return {
+        nom: g.nom, note: g.note, plage: lab(g.a) + ' – ' + lab(g.d),
+        left: pct(g.a), width: ((g.d - g.a) / DUREE * 100).toFixed(2) + '%',
+        fond: g.moi ? '#2AA9E0' : (g.w < 1 ? '#8FD6F5' : '#075A8F'),
+        contour: g.moi ? 'inset 0 0 0 2px #0B1D3A' : 'none'
+      };
+    });
+    return {
+      venirOpts: venirOpts, horloges: horloges,
+      gens: lignes, nb: gens.length, viens: viens,
+      grad: grad, aire: aire, ligne: ligne, officiel: officiel, grille: grille,
+      yMax: yMax, yMid: yMax / 2, axe: axe,
+      pic: pic, croise: croise,
+      resumeAria: 'Courbe d’affluence de ' + debutH + ' h à ' + finH + ' h, pic de ' + pic,
+      moiLeft: moi ? r1((moi.a - T0) / DUREE * W) + 'px' : '0px', moiWidth: moi ? r1((moi.d - moi.a) / DUREE * W) + 'px' : '0px',
+      alerteAvant: alerteAvant,
+      texteAvant: alerteAvant ? 'À ' + lab(moi.a) + ', la salle sera encore fermée : premier ouvreur prévu à ' + lab(premierOuvreur) + (s.cle ? '.' : ' (Karim B.). Prends l’ouverture si tu as une clé.') : '',
+      alerteApres: alerteApres,
+      texteApres: alerteApres ? 'Marc D. ferme à 22 h 00. Pour rester jusqu’à ' + lab(moi.d) + ', vois avec lui ou prends la fermeture.' : '',
+      cle: s.cle, pasCle: !s.cle, heureOuv: lab(s.arr),
+      proposeOuv: lab(Math.min(s.arr, 1080)),
+      ouverte: !!s.ouverte, peutOuvrir: s.cle && !s.ouverte,
+      prendre: function () { var a = Math.min(s.arr, 1080); self.setState({ cle: true, venir: 'oui', arr: a, dep: Math.max(s.dep, a + 60) }); },
+      ouvrir: function () { self.setState({ ouverte: true }); },
+      lacher: function () { self.setState({ cle: false, ouverte: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

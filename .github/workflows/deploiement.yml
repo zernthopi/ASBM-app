@@ -1,0 +1,52 @@
+name: Déploiement
+# À chaque fusion sur main : migrations + config vers Supabase, puis appli vers GitHub Pages.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: { group: deploiement, cancel-in-progress: false }
+jobs:
+  base:
+    name: Base Supabase (migrations + config)
+    runs-on: ubuntu-latest
+    if: ${{ vars.SUPABASE_PROJECT_REF != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run config
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - name: Migrations
+        run: supabase db push --db-url "$SUPABASE_DB_URL"
+        env: { SUPABASE_DB_URL: '${{ secrets.SUPABASE_DB_URL }}' }   # chaîne « Session pooler » (IPv4)
+      - name: Recopie de la config
+        run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/seed/config.sql
+        env: { SUPABASE_DB_URL: '${{ secrets.SUPABASE_DB_URL }}' }
+      - name: Fonctions
+        run: supabase functions deploy --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
+        env: { SUPABASE_ACCESS_TOKEN: '${{ secrets.SUPABASE_ACCESS_TOKEN }}' }
+
+  appli:
+    name: Appli (GitHub Pages)
+    needs: base
+    if: ${{ always() && (needs.base.result == 'success' || needs.base.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.pages.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+        env:
+          BASE_PATH: ${{ vars.BASE_PATH || format('/{0}/', github.event.repository.name) }}
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}   # clé publique, protégée par la RLS
+          VITE_VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - id: pages
+        uses: actions/deploy-pages@v4
