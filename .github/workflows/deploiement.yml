@@ -11,14 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ vars.SUPABASE_PROJECT_REF != '' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci && npm run config
       - uses: supabase/setup-cli@v1
         with: { version: latest }
       - name: Migrations
-        run: supabase db push --db-url "$SUPABASE_DB_URL"
+        run: supabase db push --remote "$SUPABASE_DB_URL" --yes   # --yes : pas de question en CI
         env: { SUPABASE_DB_URL: '${{ secrets.SUPABASE_DB_URL }}' }   # chaîne « Session pooler » (IPv4)
       - name: Recopie de la config
         run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/seed/config.sql
@@ -35,8 +35,8 @@ jobs:
     permissions: { contents: read, pages: write, id-token: write }
     environment: { name: github-pages, url: '${{ steps.pages.outputs.page_url }}' }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build

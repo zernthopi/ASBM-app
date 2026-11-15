@@ -10,8 +10,8 @@ jobs:
     name: Config, types, tests, build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run config        # échoue en français si asbm.config.yaml est faux
@@ -26,8 +26,8 @@ jobs:
     name: Base de données et droits (Supabase local)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci && npm run config
       - uses: supabase/setup-cli@v1
@@ -39,8 +39,8 @@ jobs:
     name: Parcours sur téléphone (iPhone + Android, mode démo)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci && npm run config
       - run: npx playwright install --with-deps chromium webkit
