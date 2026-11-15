@@ -19,6 +19,7 @@ export default defineConfig({
       registerType: 'prompt', // bandeau « Nouvelle version – recharger »
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
+        id: base,
         name: 'ASBM – Baby-foot Marseille',
         short_name: 'ASBM',
         description: 'Soirées, clés, tâches et vie du club ASBM',

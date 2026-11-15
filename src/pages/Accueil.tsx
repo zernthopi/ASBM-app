@@ -4,7 +4,7 @@ import { config, moduleActif } from '../lib/config.ts'
 import { dateCourte } from '../lib/format.ts'
 import { courbeAffluence, couleurAffluence, pic } from '../lib/affluence.ts'
 import { aujourdhuiParis, dateLongue, enMinutes, enTexte } from '../lib/heures.ts'
-import { estInstallee, estIOS } from '../lib/installation.ts'
+import { estInstallee, estIOS, useInstallation } from '../lib/installation.ts'
 import { useSession } from '../lib/session.tsx'
 import { messageErreur, supabase } from '../lib/supabase.ts'
 
@@ -23,6 +23,7 @@ const hhmm = (t: string) => t.slice(0, 5)
 
 export default function Accueil() {
   const { membre } = useSession()
+  const installation = useInstallation()
   const [seances, setSeances] = useState<SeanceListe[] | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
 
@@ -60,6 +61,11 @@ export default function Accueil() {
         <p>{config.club.nom_court} · prochaines soirées</p>
       </header>
       <div className="contenu">
+        {installation.possible && !estInstallee() && (
+          <button className="alerte" style={{ border: 0, textAlign: 'left', cursor: 'pointer', font: 'inherit' }} onClick={() => void installation.installer()}>
+            Installer l'appli sur ce téléphone (icône + notifications) →
+          </button>
+        )}
         {estIOS() && !estInstallee() && (
           <Link to="/installer" className="alerte" style={{ textDecoration: 'none' }}>
             Ajoute l'appli à ton écran d'accueil pour recevoir les notifications →
