@@ -16,7 +16,7 @@ Le déploiement se relance tout seul ; l'appli est ensuite en ligne sur
 n'est pas branché. Tu peux l'installer sur ton téléphone pour l'essayer.
 
 ## 2. Brancher Supabase et les e-mails
-Suivre le README, sections 1 à 5 (Supabase, Brevo, variables GitHub, notifications, premier président).
+Suivre le README, sections 1 à 5 (Supabase, connexion par identifiant, variables GitHub, notifications, premier président).
 Dès que la variable `SUPABASE_URL` existe, le déploiement suivant publie la vraie appli.
 
 ## 3. Essayer en local

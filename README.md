@@ -21,19 +21,16 @@ Qui a quel rôle se règle dans l'appli (écran Membres), pas dans ce fichier.
 ## Mise en route (une seule fois)
 
 ### 1. Supabase (gratuit)
-1. Créer un projet sur supabase.com, région **Europe West (Paris)**.
+1. Créer un projet sur supabase.com (région Europe). À la création : décocher « Automatically expose new tables », cocher « Enable automatic RLS ».
 2. Authentication › Sign In / Providers :
-   - Email : activé ; « Confirm email » désactivé ; longueur du code (OTP) **6** ; durée 900 s.
+   - **Email** : activé, « Confirm email » **désactivé**. Il sert seulement de support aux comptes « identifiant + code » : **aucun e-mail n'est envoyé**, pas besoin de SMTP.
    - **Allow anonymous sign-ins** : activé (invités).
-   - Sign-ups : laisser activé (les comptes sont créés par invitation ; l'appli n'en crée pas d'elle-même).
-3. Authentication › Emails › Templates › **Magic Link** : sujet « Ton code de connexion ASBM », corps = contenu de `supabase/templates/code.html`.
-4. Authentication › Emails › **SMTP Settings** : brancher Brevo (ci-dessous). Puis Authentication › Rate Limits : e-mails par heure → 100.
-5. Authentication › URL Configuration : Site URL = adresse de l'appli (ex. `https://<compte>.github.io/asbm-app/`).
+3. Authentication › URL Configuration : Site URL = adresse de l'appli (ex. `https://<compte>.github.io/asbm-app/`).
 
-### 2. Brevo (envoi des codes de connexion, gratuit jusqu'à 300 e-mails/jour)
-1. Créer un compte sur brevo.com, vérifier l'adresse d'expédition (ou mieux : le domaine du club).
-2. Paramètres › SMTP & API › générer une clé SMTP.
-3. Dans Supabase (SMTP Settings) : hôte `smtp-relay.brevo.com`, port `587`, identifiant et clé SMTP Brevo, expéditeur « ASBM ».
+### 2. Connexion des membres : identifiant + code
+- Le bureau ajoute chaque membre dans l'appli (Club › Membres et accès › Ajouter un membre) : l'appli crée l'identifiant (`prenom.nom`) et un **code à 6 chiffres**, affichés une fois, à donner en main propre ou par SMS.
+- Code oublié : fiche du membre › « Nouveau code ». Chacun peut changer son code dans Club › « Changer mon code ».
+- L'adresse technique du compte Supabase est construite par `technique.connexion.modele_adresse` dans `asbm.config.yaml`. Si Supabase la refuse (« email address invalid »), remplacer par une adresse à toi avec un `+`, ex. `monadresse+{id}@gmail.com`.
 
 ### 3. GitHub
 Settings › Pages › Source : **GitHub Actions**.
@@ -69,12 +66,20 @@ Ensuite, chaque modification fusionnée sur `main` déploie la base (migrations 
 Photos : le déploiement crée le bucket privé `photos` (signalements, tickets de caisse), limité à 3 Mo par fichier ;
 les photos sont réduites sur le téléphone avant l'envoi.
 
-### 5. Premier président
-Dans Supabase › SQL Editor (une seule fois) :
+### 5. Premier président (une seule fois)
+Supabase › SQL Editor :
 ```sql
-insert into public.membres (prenom, nom, email, role) values ('Prénom', 'Nom', 'adresse@exemple.fr', 'president');
+insert into public.membres (prenom, nom, identifiant, email, role)
+values ('Prénom', 'Nom', 'prenom.nom', 'prenom.nom@membres.asbm-marseille.fr', 'president');
 ```
-Puis Authentication › Users › « Add user » avec la même adresse (« Auto confirm »). Les autres membres sont invités depuis l'appli.
+(l'adresse = `modele_adresse` avec `{id}` remplacé par l'identifiant). Puis Authentication › Users › Add user › Create new user :
+même adresse, un mot de passe de 6 chiffres, « Auto Confirm User » coché. Connexion dans l'appli : identifiant `prenom.nom` + ce code.
+
+**Ancien compte créé avec un vrai e-mail** : se connecter en tapant l'e-mail complet comme identifiant. Pour lui donner un code sans e-mail :
+```sql
+update auth.users set encrypted_password = extensions.crypt('123456', extensions.gen_salt('bf'))
+where email = 'ton.adresse@exemple.fr';   -- puis changer ce code dans Club › Changer mon code
+```
 
 ## Développement
 ```
@@ -87,4 +92,6 @@ npm run build
 Tests de la base : `supabase db start && supabase test db` (Docker), ou sans Docker avec un Postgres 16 + pgTAP : `PGURL=… scripts/db/test-local.sh`.
 
 ## Réveil du projet gratuit
-`.github/workflows/reveil.yml` interroge Supabase tous les 3 jours (sinon pause après 7 jours sans activité). GitHub suspend les tâches planifiées d'un dépôt public sans activité depuis 60 jours : la sauvegarde nocturne (dépôt privé `asbm-sauvegardes`) fait aussi office de réveil.
+`.github/workflows/reveil.yml` interroge Supabase tous les 2 jours (un projet gratuit est mis en pause après 7 jours sans activité).
+Si le projet est déjà en pause : Supabase › le projet › **Restore project** (quelques minutes), puis Actions › Réveil Supabase › Run workflow pour vérifier.
+GitHub prévient par e-mail si le réveil échoue, et suspend les tâches planifiées d'un dépôt public sans activité depuis 60 jours : relancer « Run workflow » de temps en temps, ou faire un commit.

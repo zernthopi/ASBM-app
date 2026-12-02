@@ -98,7 +98,11 @@ export const ConfigSchema = z
     }),
     technique: z.object({
       images: z.object({ largeur_max_px: z.number().int().min(400), qualite_webp: z.number().min(0.1).max(1) }),
-      connexion: z.object({ mode: z.literal('code'), longueur_code: z.number().int().min(6).max(10) }),
+      connexion: z.object({
+        mode: z.literal('identifiant'),
+        longueur_code: z.number().int().min(6).max(10),
+        modele_adresse: z.string().regex(/^[^@\s]*\{id\}[^@\s]*@[a-z0-9.-]+\.[a-z]{2,}$/i, 'doit contenir {id} et un domaine, ex. {id}@membres.club.fr'),
+      }),
       keepalive_jours: z.number().int().min(1).max(6),
     }),
   })

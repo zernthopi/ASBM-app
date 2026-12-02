@@ -83,3 +83,23 @@ test('licencié : pas d’accès au bureau', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('alert')).toContainText("Tu n'as pas accès")
 })
+
+test('membres : ajouter un membre sans e-mail donne un identifiant et un code', async ({ page }) => {
+  await page.goto('/#/membres')
+  await page.getByRole('button', { name: '+ Ajouter un membre' }).click()
+  await page.getByRole('textbox', { name: 'Prénom', exact: true }).fill('Élodie')
+  await page.getByRole('textbox', { name: 'Nom', exact: true }).fill('Martin')
+  await page.getByRole('button', { name: 'Créer le compte' }).click()
+  const carte = page.getByRole('status').filter({ hasText: 'Identifiant' })
+  await expect(carte).toContainText('elodie.martin')
+  await expect(carte).toContainText(/Code : \d{6}/)
+})
+
+test('club : changer mon code', async ({ page }) => {
+  await page.goto('/#/club')
+  await page.getByRole('button', { name: 'Changer mon code de connexion' }).click()
+  await page.getByRole('textbox', { name: 'Nouveau code' }).fill('482913')
+  await page.getByRole('textbox', { name: 'Confirmer le code' }).fill('482913')
+  await page.getByRole('button', { name: 'Changer', exact: true }).click()
+  await expect(page.getByText('Code changé ✓')).toBeVisible()
+})

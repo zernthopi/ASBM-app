@@ -9,9 +9,9 @@ insert into public.membres (id, user_id, prenom, nom, email, role) values
   ('30000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000c1', 'Karim', 'Clé', 'cle@test.fr', 'cle_salle'),
   ('30000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000c2', 'Sophie', 'Lic', 'lic@test.fr', 'licencie'),
   ('30000000-0000-0000-0000-0000000000c3', '00000000-0000-0000-0000-0000000000c3', 'Nico', 'Lic', 'lic2@test.fr', 'licencie');
-insert into public.seances (id, date, debut, fin) overriding system value values (3001, public.maintenant_paris()::date, '18:00', '22:00');
+insert into public.seances (id, date, debut, fin) overriding system value values (3001, public.maintenant_paris()::date, '06:00', '07:00');
 insert into public.presences (seance_id, membre_id, statut, arrivee, depart)
-  values (3001, '30000000-0000-0000-0000-0000000000c2', 'oui', '18:00', '22:00');
+  values (3001, '30000000-0000-0000-0000-0000000000c2', 'oui', '06:00', '07:00');
 
 -- Défauts du fichier config
 select ok(public.veut_notification('30000000-0000-0000-0000-0000000000c1', 'ouverture_a_prendre'), 'clé : alerte d''ouverture par défaut');

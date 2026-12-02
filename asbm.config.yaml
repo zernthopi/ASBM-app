@@ -210,5 +210,10 @@ rgpd:
 # ---------------------------------------------------------------------
 technique:
   images: { largeur_max_px: 1600, qualite_webp: 0.8 }   # compressées sur le téléphone
-  connexion: { mode: "code", longueur_code: 6 }         # code à 6 chiffres (pas de lien : voir plan)
+  connexion:
+    mode: "identifiant"            # identifiant (prenom.nom) + code à 6 chiffres donné par le bureau ; aucun e-mail envoyé
+    longueur_code: 6
+    # Adresse technique du compte Supabase ({id} = identifiant). Aucun message n'y est jamais envoyé.
+    # Si Supabase refuse ce domaine, mets une adresse à toi avec un « + », ex. "monadresse+{id}@gmail.com".
+    modele_adresse: "{id}@membres.asbm-marseille.fr"
   keepalive_jours: 3                                    # ping externe contre la mise en pause

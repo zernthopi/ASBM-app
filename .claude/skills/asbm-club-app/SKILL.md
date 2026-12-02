@@ -28,7 +28,7 @@ Accueil, Bienvenue, Agenda, Créneau, Tournoi, Tâches, Entraide, Club, Signaler
 Président (unique ; tout, tournois officiels, compta) › Bureau (clé de caisse + clé de salle) › Clé de salle › Licencié › Adhésion salle (compétiteurs d'autres clubs) › Invité/essai (3 séances). Délégation « compta ». Matrice exacte : `droits:` de la config. Ne jamais coder un rôle en dur : `a_le_droit('<droit>')` en SQL, `peut('<droit>')` dans le front (affichage seulement ; la RLS décide).
 
 ## Connexion
-- Licenciés : code à 6 chiffres par e-mail (`signInWithOtp` avec `shouldCreateUser: false`, puis `verifyOtp`). Comptes créés par la fonction `inviter` (bureau).
+- Membres : identifiant `prenom.nom` + code à 6 chiffres (`signInWithPassword` sur une adresse technique, `technique.connexion.modele_adresse`). Aucun e-mail envoyé. Comptes et nouveaux codes créés par la fonction `inviter` (actions `creer`, `nouveau_code`), code affiché une fois au bureau. Chacun change son code dans Club.
 - Invités : connexion anonyme + `devenir_invite(prénom, nom, code du club)` ; code créé par le bureau (`creer_code_invitation`), affiché à la salle en QR code (`#/?code=XXXX`).
 
 ## Règles métier

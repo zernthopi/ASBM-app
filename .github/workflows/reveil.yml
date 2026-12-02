@@ -1,8 +1,9 @@
 name: Réveil Supabase
-# Le projet gratuit est mis en pause après 7 jours sans activité : on l'interroge tous les 3 jours.
+# Le projet gratuit est mis en pause après 7 jours sans activité : on l'interroge tous les 2 jours.
+# En cas d'échec, GitHub envoie un e-mail au propriétaire du dépôt.
 on:
   schedule:
-    - cron: '41 5 */3 * *'
+    - cron: '41 5 */2 * *'
   workflow_dispatch:
 jobs:
   ping:
@@ -10,6 +11,18 @@ jobs:
     if: ${{ vars.SUPABASE_URL != '' }}
     steps:
       - name: Ping
+        env:
+          URL: ${{ vars.SUPABASE_URL }}
+          CLE: ${{ vars.SUPABASE_ANON_KEY }}
         run: |
-          curl -fsS -X POST "${{ vars.SUPABASE_URL }}/rest/v1/rpc/ping" \
-            -H "apikey: ${{ vars.SUPABASE_ANON_KEY }}" -H "Content-Type: application/json" -d '{}'
+          # les variables collées depuis Supabase contiennent parfois un retour à la ligne : on le retire
+          URL=$(printf '%s' "$URL" | tr -d '[:space:]'); URL=${URL%/}
+          CLE=$(printf '%s' "$CLE" | tr -d '[:space:]')
+          for essai in 1 2 3; do
+            if curl -fsS -m 30 -X POST "$URL/rest/v1/rpc/ping" -H "apikey: $CLE" -H "Content-Type: application/json" -d '{}'; then
+              echo " → base réveillée"; exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Supabase ne répond pas : le projet est peut-être en pause (Dashboard › Restore project)."
+          exit 1

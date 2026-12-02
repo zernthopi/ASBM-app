@@ -65,6 +65,7 @@ const gens = (id: string) => {
   const m = T('membres').find((x) => x.id === id)
   return m ? { prenom: m.prenom, nom: m.nom } : null
 }
+const slug = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9.]+/g, '')
 const nomDe = (id: string) => `${gens(id)?.prenom ?? 'Ancien'} ${gens(id)?.nom ?? 'membre'}`
 
 // Séances (10 jours passés → 4 semaines à venir)
@@ -482,7 +483,9 @@ const rpcs: Record<string, (a: Ligne) => unknown> = {
     exiger('membres.inviter')
     return T('membres')
       .map((m) => ({ ...m, delegations: T('membre_delegations').filter((d) => d.membre_id === m.id).map((d) => d.delegation),
-        seances_venues: T('presences').filter((p) => p.membre_id === m.id && T('seances').find((s) => s.id === p.seance_id)!.date <= auj).length }))
+        identifiant: m.identifiant ?? (m.role === 'invite' ? null : slug(`${m.prenom}.${m.nom}`)),
+      compte: m.role !== 'invite',
+      seances_venues: T('presences').filter((p) => p.membre_id === m.id && T('seances').find((s) => s.id === p.seance_id)!.date <= auj).length }))
       .sort((a: Ligne, b: Ligne) => Number(b.actif) - Number(a.actif) || a.nom.localeCompare(b.nom))
   },
   changer_role: (a) => {
@@ -525,8 +528,8 @@ export const clientDemo = {
   auth: {
     getSession: async () => ({ data: { session }, error: null }),
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
-    signInWithOtp: async () => ({ error: null }),
-    verifyOtp: async () => ({ error: null }),
+    signInWithPassword: async () => ({ error: null }),
+    updateUser: async () => ({ data: {}, error: null }),
     signInAnonymously: async () => ({ error: null }),
     signOut: async () => {
       location.reload()
@@ -570,12 +573,17 @@ export const clientDemo = {
   },
   functions: {
     invoke: async (nom: string, { body }: { body: Ligne }) => {
-      if (nom === 'inviter') {
-        ajouter('membres', { id: `m${Date.now()}`, prenom: body.prenom, nom: body.nom, email: body.email, role: body.role, actif: true, masquer_bilan: false,
-          cree_le: maintenant() })
-        return { data: { id: 'nouveau' }, error: null }
+      if (nom !== 'inviter') return { data: null, error: null }
+      const code = String(Math.floor(100000 + Math.random() * 900000))
+      if (body.action === 'nouveau_code') {
+        const m = T('membres').find((x) => x.id === body.membre_id)!
+        m.identifiant ??= slug(`${m.prenom}.${m.nom}`)
+        return { data: { identifiant: m.identifiant, code }, error: null }
       }
-      return { data: null, error: null }
+      const identifiant = slug(`${body.prenom}.${body.nom}`)
+      ajouter('membres', { id: `m${Date.now()}`, prenom: body.prenom, nom: body.nom, identifiant, email: null, role: body.role, actif: true,
+        masquer_bilan: false, cree_le: maintenant() })
+      return { data: { identifiant, code }, error: null }
     },
   },
 }

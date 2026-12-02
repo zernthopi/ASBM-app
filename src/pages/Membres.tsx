@@ -9,7 +9,7 @@ import { messageErreur, supabase } from '../lib/supabase.ts'
 import { tenter, useDonnees } from '../lib/useDonnees.ts'
 
 interface Membre {
-  id: string; prenom: string; nom: string; email: string | null; role: string; actif: boolean
+  id: string; prenom: string; nom: string; identifiant: string | null; email: string | null; compte: boolean; role: string; actif: boolean
   delegations: string[]; type_licence: string | null; fin_adhesion: string | null; seances_venues: number; cree_le: string
 }
 const roles = Object.entries(config.roles) as [string, { libelle: string; unique?: boolean }][]
@@ -53,10 +53,10 @@ export default function Membres() {
           ))}
         </div>
         <div className="actions">
-          <button className="petit-bouton plein" onClick={() => setInviter(!inviter)}>+ Inviter un membre</button>
+          <button className="petit-bouton plein" onClick={() => setInviter(!inviter)}>+ Ajouter un membre</button>
           <button className="petit-bouton" aria-pressed={filtre === 'inactifs'} onClick={() => setFiltre(filtre === 'inactifs' ? 'tous' : 'inactifs')}>Anciens</button>
         </div>
-        {inviter && <Invitation apres={async () => { await recharger(); setInviter(false) }} />}
+        {inviter && <Invitation apres={recharger} />}
         <CodeClub />
         {(erreur ?? liste.erreur) && <p className="erreur" role="alert">{erreur ?? liste.erreur}</p>}
         <div className="liste">
@@ -69,9 +69,10 @@ export default function Membres() {
                 {m.delegations.includes('compta') && <span className="etiquette ok">compta</span>}
               </button>
               <span className="discret">
-                {m.email ?? 'invité sans e-mail'}{m.role === 'invite' ? ` · ${m.seances_venues}/${config.invites.seances_essai} séances d'essai` : ''}
+                {m.identifiant ? `Identifiant : ${m.identifiant}` : m.role === 'invite' ? 'invité (code du club)' : 'pas encore de code'}{m.role === 'invite' ? ` · ${m.seances_venues}/${config.invites.seances_essai} séances d'essai` : ''}
                 {m.fin_adhesion ? ` · adhésion jusqu'au ${dateCourte(m.fin_adhesion)}` : ''}
               </span>
+              {ouvert === m.id && m.role !== 'invite' && <NouveauCode m={m} apres={recharger} />}
               {ouvert === m.id && peut('membres.changer_role') && <FicheAcces m={m} estMoi={m.id === moi?.id} apres={recharger} setErreur={setErreur} />}
             </div>
           ))}
@@ -129,35 +130,79 @@ function FicheAcces({ m, estMoi, apres, setErreur }: { m: Membre; estMoi: boolea
   )
 }
 
+/** Identifiant et code à donner en main propre (affichés une seule fois) */
+function CarteCode({ identifiant, code, nom }: { identifiant: string; code: string; nom: string }) {
+  const texte = `Appli ASBM – ${nom}\nIdentifiant : ${identifiant}\nCode : ${code}`
+  return (
+    <div className="alerte" role="status" style={{ display: 'flex', flexDirection: 'column', gap: 6, margin: 0 }}>
+      <b>À donner à {nom} (affiché une seule fois)</b>
+      <span>Identifiant : <b style={{ fontSize: 18 }}>{identifiant}</b></span>
+      <span>Code : <b className="dsp" style={{ fontSize: 26, letterSpacing: '0.15em' }}>{code}</b></span>
+      <div className="actions">
+        <button type="button" className="petit-bouton" onClick={() => void navigator.clipboard?.writeText(texte)}>Copier</button>
+        {'share' in navigator && (
+          <button type="button" className="petit-bouton" onClick={() => void navigator.share({ text: texte }).catch(() => undefined)}>Envoyer (SMS…)</button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function NouveauCode({ m, apres }: { m: Membre; apres: () => Promise<void> }) {
+  const [resultat, setResultat] = useState<{ identifiant: string; code: string } | null>(null)
+  const [erreur, setErreur] = useState<string | null>(null)
+  async function generer() {
+    if (m.compte && !window.confirm(`Remplacer le code de ${m.prenom} ? L'ancien ne marchera plus.`)) return
+    setErreur(null)
+    const { data, error } = await supabase.functions.invoke('inviter', { body: { action: 'nouveau_code', membre_id: m.id } })
+    const r = data as { identifiant?: string; code?: string; erreur?: string } | null
+    if (error || r?.erreur || !r?.code) return setErreur(r?.erreur ?? messageErreur(error))
+    setResultat({ identifiant: r.identifiant ?? '', code: r.code })
+    await apres()
+  }
+  return (
+    <div className="formulaire" style={{ marginTop: 6 }}>
+      {resultat ? <CarteCode identifiant={resultat.identifiant} code={resultat.code} nom={m.prenom} /> : (
+        <button className="petit-bouton" onClick={generer}>{m.compte ? 'Nouveau code (oubli)' : 'Créer son code de connexion'}</button>
+      )}
+      {erreur && <p className="erreur">{erreur}</p>}
+    </div>
+  )
+}
+
 function Invitation({ apres }: { apres: () => Promise<void> }) {
   const [prenom, setPrenom] = useState('')
   const [nom, setNom] = useState('')
-  const [email, setEmail] = useState('')
   const [role, setRole] = useState('licencie')
   const [erreur, setErreur] = useState<string | null>(null)
   const [occupe, setOccupe] = useState(false)
+  const [resultat, setResultat] = useState<{ identifiant: string; code: string; nom: string } | null>(null)
   async function envoyer(e: FormEvent) {
     e.preventDefault()
     setOccupe(true)
     setErreur(null)
-    const { data, error } = await supabase.functions.invoke('inviter', { body: { prenom, nom, email, role } })
+    const { data, error } = await supabase.functions.invoke('inviter', { body: { action: 'creer', prenom, nom, role } })
     setOccupe(false)
-    if (error || (data as { erreur?: string } | null)?.erreur) return setErreur((data as { erreur?: string } | null)?.erreur ?? messageErreur(error))
+    const r = data as { identifiant?: string; code?: string; erreur?: string } | null
+    if (error || r?.erreur || !r?.code) return setErreur(r?.erreur ?? messageErreur(error))
+    setResultat({ identifiant: r.identifiant ?? '', code: r.code, nom: prenom })
+    setPrenom('')
+    setNom('')
     await apres()
   }
   return (
     <form className="section formulaire" onSubmit={envoyer}>
-      <h2 className="dsp">Inviter</h2>
+      <h2 className="dsp">Ajouter un membre</h2>
+      {resultat && <CarteCode {...resultat} />}
       <div className="deux-colonnes">
         <input className="champ" required placeholder="Prénom" aria-label="Prénom" value={prenom} onChange={(e) => setPrenom(e.target.value)} />
         <input className="champ" required placeholder="Nom" aria-label="Nom" value={nom} onChange={(e) => setNom(e.target.value)} />
       </div>
-      <input className="champ" required type="email" placeholder="E-mail (celui de la licence)" aria-label="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} />
       <select className="champ" aria-label="Accréditation" value={role} onChange={(e) => setRole(e.target.value)}>
         {roles.filter(([id, r]) => !r.unique && id !== 'invite').map(([id, r]) => <option key={id} value={id}>{r.libelle}</option>)}
       </select>
-      <span className="discret" style={{ fontSize: 12 }}>La personne se connecte ensuite avec un code reçu à cette adresse.</span>
-      <button className="bouton" disabled={occupe}>{occupe ? 'Envoi…' : 'Inviter'}</button>
+      <span className="discret" style={{ fontSize: 12 }}>Pas d'e-mail : l'appli crée un identifiant et un code à 6 chiffres à lui donner en main propre (ou par SMS).</span>
+      <button className="bouton" disabled={occupe}>{occupe ? 'Création…' : 'Créer le compte'}</button>
       {erreur && <p className="erreur">{erreur}</p>}
     </form>
   )

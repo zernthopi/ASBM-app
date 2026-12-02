@@ -4,7 +4,7 @@ Appli web installable (PWA) du club de baby-foot ASBM (Marseille) : soirées, cl
 Skills du dépôt : `.claude/skills/asbm-club-app` (règles métier, à lire d'abord), `pwa-supabase-app-builder` (méthode), `app-rights-money-review` (revue avant fusion).
 
 ## Stack
-React 18 + TypeScript strict + Vite 5 + vite-plugin-pwa · Supabase (Auth par code e-mail, Postgres + RLS, Realtime, Storage, pg_cron, Edge Functions Deno) · GitHub Pages (HashRouter).
+React 18 + TypeScript strict + Vite 5 + vite-plugin-pwa · Supabase (Auth « identifiant + code » sans e-mail, comptes créés par le bureau via la fonction `inviter`, Postgres + RLS, Realtime, Storage, pg_cron, Edge Functions Deno) · GitHub Pages (HashRouter).
 
 ## Règles
 - Interface en français, tutoiement, textes repris des maquettes `docs/maquettes/`.
@@ -38,5 +38,6 @@ PGURL=postgresql://postgres@localhost:54329/postgres scripts/db/test-local.sh   
 - [x] Plus : cours techniques, boîte à idées
 - [x] RGPD : purge nocturne, statistiques anonymes, export et suppression de compte, page « Tes données »
 
-Tests : 116 pgTAP (droits, argent, RGPD), 12 Vitest, 11 parcours Playwright (mode démo).
+Tests : 123 pgTAP (droits, argent, RGPD), 14 Vitest, 13 parcours Playwright (mode démo).
+Connexion (02/12) : plus d'e-mail ni de SMTP ; identifiant `prenom.nom` + code à 6 chiffres donné par le bureau ; anciens comptes : e-mail complet comme identifiant.
 Pistes : classements FFBF, annulation de séance avec notification, rappel des bénévoles (evenements.rappel_benevoles_jours_avant), rappel des tâches (taches.rappel_tache_prise_heures_avant) — les réglages existent déjà dans la config.

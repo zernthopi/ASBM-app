@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import ReglagesNotifications from '../components/ReglagesNotifications.tsx'
 import { config, moduleActif } from '../lib/config.ts'
@@ -96,6 +96,7 @@ export default function Club() {
           </>
         )}
 
+        <MonCode />
         <ReglagesNotifications />
         <Lien to="/installer" titre="Installer l'appli sur mon téléphone" />
 
@@ -119,5 +120,42 @@ export default function Club() {
         <button className="bouton bouton-contour" onClick={() => void deconnecter()}>Me déconnecter</button>
       </div>
     </div>
+  )
+}
+
+/** Changer son code de connexion (6 chiffres ou plus) */
+function MonCode() {
+  const [ouvert, setOuvert] = useState(false)
+  const [code, setCode] = useState('')
+  const [confirmation, setConfirmation] = useState('')
+  const [etat, setEtat] = useState<string | null>(null)
+  const [erreur, setErreur] = useState<string | null>(null)
+  const longueur = config.technique.connexion.longueur_code
+  if (!ouvert) return <button className="petit-bouton" onClick={() => setOuvert(true)}>Changer mon code de connexion</button>
+  async function changer(e: FormEvent) {
+    e.preventDefault()
+    setErreur(null)
+    if (code !== confirmation) return setErreur('Les deux codes ne sont pas identiques.')
+    if (/^(\d)\1+$/.test(code) || '0123456789'.includes(code)) return setErreur('Choisis un code moins évident.')
+    const { error } = await supabase.auth.updateUser({ password: code })
+    if (error) return setErreur(messageErreur(error))
+    setEtat('Code changé ✓')
+    setCode('')
+    setConfirmation('')
+  }
+  return (
+    <form className="carte formulaire" onSubmit={changer}>
+      <h2 className="dsp">Mon code</h2>
+      <input className="champ champ-code" type="password" inputMode="numeric" autoComplete="new-password" pattern="[0-9]*" minLength={longueur} maxLength={10}
+        required aria-label="Nouveau code" placeholder="Nouveau code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+      <input className="champ champ-code" type="password" inputMode="numeric" autoComplete="new-password" pattern="[0-9]*" minLength={longueur} maxLength={10}
+        required aria-label="Confirmer le code" placeholder="Encore une fois" value={confirmation} onChange={(e) => setConfirmation(e.target.value.replace(/\D/g, ''))} />
+      <div className="actions">
+        <button type="button" className="bouton bouton-contour" onClick={() => setOuvert(false)}>Fermer</button>
+        <button className="bouton" disabled={code.length < longueur}>Changer</button>
+      </div>
+      {etat && <p className="discret" role="status" style={{ margin: 0 }}>{etat}</p>}
+      {erreur && <p className="erreur">{erreur}</p>}
+    </form>
   )
 }
