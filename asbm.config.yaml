@@ -24,6 +24,7 @@ club:
   fuseau: "Europe/Paris"
   adresse_salle: "à compléter"
   email_contact: "à compléter (e-mail du club)"
+  site_web: "https://asbm13.github.io"   # lien « Site de l'ASBM » dans l'appli
   saison_debut: "09-01"          # la saison commence le 1er septembre
 
 # ---------------------------------------------------------------------
@@ -158,9 +159,9 @@ entraide:
 # ---------------------------------------------------------------------
 tarifs:                        # en euros, par saison (pour information)
   licences:
+    - { id: decouverte,  libelle: "Licence découverte",  prix: null }   # à compléter
     - { id: loisir,      libelle: "Licence loisir",      prix: 70 }
     - { id: competition, libelle: "Licence compétition", prix: 110 }
-    - { id: decouverte,  libelle: "Licence découverte",  prix: null }   # à compléter
   adhesion_salle: 150          # compétiteurs licenciés dans un autre club (à confirmer)
 
 # ---------------------------------------------------------------------

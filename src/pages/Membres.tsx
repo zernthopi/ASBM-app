@@ -4,6 +4,7 @@ import EnTete from '../components/EnTete.tsx'
 import { chargerAnnuaire } from '../lib/annuaire.ts'
 import { config } from '../lib/config.ts'
 import { dateCourte } from '../lib/format.ts'
+import { aujourdhuiParis } from '../lib/heures.ts'
 import { libelleLicence, licenceEchue, saisonCourante, soumisLicence } from '../lib/licence.ts'
 import { useSession } from '../lib/session.tsx'
 import { messageErreur, supabase } from '../lib/supabase.ts'
@@ -25,6 +26,11 @@ const RESUMES: [string, string][] = [
   ['tournois.officiels.creer', 'créer les tournois officiels'], ['membres.inviter', 'créer des comptes et des codes'],
   ['membres.changer_role', 'changer les accès'], ['salon.ecrire', 'écrire dans le salon'], ['bilan_ag.voir', 'voir le bilan d’AG'],
 ]
+/** Décompte des licenciés : « n découverte, m loisir, x compétition, a adhérent » */
+const TYPES_DECOMPTE: [string, string][] = [
+  ...config.tarifs.licences.map((l) => [l.id, l.libelle.replace(/^Licence /i, '')] as [string, string]),
+  ['salle', 'adhérent'],
+]
 const TYPES_LICENCE: [string, string][] = [...config.tarifs.licences.map((l) => [l.id, l.libelle] as [string, string]), ['salle', 'Adhésion salle']]
 
 /** Membres et accès : comptes et codes, accréditations, licences de la saison, code du club. */
@@ -37,13 +43,21 @@ export default function Membres() {
   const [erreur, setErreur] = useState<string | null>(null)
   const membres = liste.donnees ?? []
   const actifs = membres.filter((m) => m.actif)
-  const visibles = membres.filter((m) => (filtre === 'tous' ? m.actif : filtre === 'inactifs' ? !m.actif : m.actif && m.role === filtre))
+  // Licenciés : tous les membres actifs avec une licence en cours, quel que soit leur rôle (clé, bureau…)
+  const licencies = actifs.filter((m) => m.type_licence && !(m.fin_adhesion && m.fin_adhesion < aujourdhuiParis()))
+  const aRenouveler = actifs.filter((m) => m.type_licence && m.fin_adhesion && m.fin_adhesion < aujourdhuiParis()).length
+  const visibles = membres.filter((m) =>
+    filtre === 'tous' ? m.actif
+      : filtre === 'inactifs' ? !m.actif
+        : filtre.startsWith('lic:') ? licencies.includes(m) && m.type_licence === filtre.slice(4)
+          : m.actif && m.role === filtre)
   const recharger = async () => { await liste.recharger(); await chargerAnnuaire(true) }
 
   return (
     <div className="ecran">
       <EnTete titre="Membres" sousTitre={`${actifs.length} membres actifs`} retour="/club" />
       <main className="contenu">
+        <h2 className="titre-semaine dsp">Rôles</h2>
         <div className="tuiles">
           {roles.map(([id, r]) => (
             <button key={id} className="tuile" style={{ cursor: 'pointer', textAlign: 'left', borderColor: filtre === id ? 'var(--marine)' : undefined }}
@@ -52,6 +66,16 @@ export default function Membres() {
             </button>
           ))}
         </div>
+        <h2 className="titre-semaine dsp">Licenciés · {licencies.length}</h2>
+        <div className="tuiles">
+          {TYPES_DECOMPTE.map(([id, libelle]) => (
+            <button key={id} className="tuile" style={{ cursor: 'pointer', textAlign: 'left', borderColor: filtre === `lic:${id}` ? 'var(--marine)' : undefined }}
+              aria-pressed={filtre === `lic:${id}`} onClick={() => setFiltre(filtre === `lic:${id}` ? 'tous' : `lic:${id}`)}>
+              <span className="chiffre">{licencies.filter((m) => m.type_licence === id).length}</span><span className="discret">{libelle}</span>
+            </button>
+          ))}
+        </div>
+        {aRenouveler > 0 && <p className="discret" style={{ margin: 0, fontSize: 13 }}>{aRenouveler} licence{aRenouveler > 1 ? 's' : ''} échue{aRenouveler > 1 ? 's' : ''}, non comptée{aRenouveler > 1 ? 's' : ''}.</p>}
         <div className="actions">
           <button className="petit-bouton plein" onClick={() => setInviter(!inviter)}>+ Ajouter un membre</button>
           <button className="petit-bouton" aria-pressed={filtre === 'inactifs'} onClick={() => setFiltre(filtre === 'inactifs' ? 'tous' : 'inactifs')}>Anciens</button>
@@ -160,11 +184,16 @@ function FicheAcces({ m, estMoi, apres, setErreur }: { m: Membre; estMoi: boolea
 }
 
 /** Identifiant et code à donner en main propre (affichés une seule fois) */
+/** Adresse de l'appli (là où elle est publiée), pour le message d'invitation */
+const urlAppli = () => new URL(import.meta.env.BASE_URL, location.origin).href
+
 function CarteCode({ identifiant, code, nom }: { identifiant: string; code: string; nom: string }) {
-  const texte = `Appli ASBM – ${nom}\nIdentifiant : ${identifiant}\nCode : ${code}`
+  const url = urlAppli()
+  const texte = `Appli ${config.club.nom_court} – ${nom}\nOuvre : ${url}\nIdentifiant : ${identifiant}\nCode : ${code}\nPuis « Installer l'appli » pour l'avoir sur ton écran d'accueil.`
   return (
     <div className="alerte" role="status" style={{ display: 'flex', flexDirection: 'column', gap: 6, margin: 0 }}>
       <b>À donner à {nom} (affiché une seule fois)</b>
+      <span>Appli : <b style={{ wordBreak: 'break-all' }}>{url}</b></span>
       <span>Identifiant : <b style={{ fontSize: 18 }}>{identifiant}</b></span>
       <span>Code : <b className="dsp" style={{ fontSize: 26, letterSpacing: '0.15em' }}>{code}</b></span>
       <div className="actions">

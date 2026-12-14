@@ -131,6 +131,7 @@ test('membres : ajouter un membre sans e-mail donne un identifiant et un code', 
   await page.getByRole('button', { name: 'Créer le compte' }).click()
   const carte = page.getByRole('status').filter({ hasText: 'Identifiant' })
   await expect(carte).toContainText('elodie.martin')
+  await expect(carte).toContainText(/Appli : http.*\//)
   await expect(carte).toContainText(/Code : \d{6}/)
 })
 
@@ -142,4 +143,19 @@ test('paramètres : mon compte et changer mon code', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Confirmer le code' }).fill('482913')
   await page.getByRole('button', { name: 'Changer', exact: true }).click()
   await expect(page.getByText('Code changé ✓')).toBeVisible()
+})
+
+test('membres : décompte par rôle et par licence (clé et bureau compris)', async ({ page }) => {
+  await page.goto('/#/membres')
+  await expect(page.getByRole('heading', { name: 'Rôles' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Licenciés · 8' })).toBeVisible()
+  for (const [n, t] of [['1', 'découverte'], ['3', 'loisir'], ['3', 'compétition'], ['1', 'adhérent']])
+    await expect(page.locator('.tuile', { hasText: new RegExp(`^${n}${t}$`) })).toBeVisible()
+  await page.locator('.tuile', { hasText: /compétition$/ }).click()
+  await expect(page.locator('.liste > .ligne')).toHaveCount(3)
+})
+
+test('club : lien vers le site de l’ASBM', async ({ page }) => {
+  await page.goto('/#/club')
+  await expect(page.getByRole('link', { name: /Site de l'ASBM/ })).toHaveAttribute('href', 'https://asbm13.github.io')
 })

@@ -32,6 +32,10 @@ export default function Club() {
             <Lien to="/idees" titre="Boîte à idées" />
           </>
         )}
+        <a href={config.club.site_web} target="_blank" rel="noopener" className="lien-carte">
+          <span>Site de l'{config.club.nom_court}<span className="discret" style={{ display: 'block', fontWeight: 400 }}>{config.club.site_web.replace(/^https?:\/\//, '')}</span></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+        </a>
         {(peut('membres.inviter') || (peut('bilan_ag.voir') && moduleActif('vie_du_club'))) && <h2 className="titre-semaine dsp">Gestion</h2>}
         {peut('membres.inviter') && <Lien to="/membres" titre="Membres et accès" detail="Comptes, codes, accréditations, licences" />}
         {peut('bilan_ag.voir') && moduleActif('vie_du_club') && <Lien to="/bilan" titre="Bilan d'AG" detail="Tâches, clés et heures de bénévolat" />}
