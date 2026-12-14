@@ -8,11 +8,11 @@ import { useSession } from '../lib/session.tsx'
 import { supabase } from '../lib/supabase.ts'
 import { tenter, useDonnees } from '../lib/useDonnees.ts'
 
-interface Cours { id: number; titre: string; niveau: string; description: string | null; date: string; debut: string; fin: string; places: number; animateur: string | null; annule: boolean }
+interface Cours { id: number; titre: string; niveau: string; description: string | null; date: string; debut: string; fin: string; places: number | null; animateur: string | null; annule: boolean }
 const NIVEAUX: Record<string, string> = { debutant: 'Débutant', intermediaire: 'Intermédiaire', confirme: 'Confirmé' }
 const h = (t: string) => enTexte(enMinutes(t.slice(0, 5)))
 
-/** Cours techniques : inscription dans la limite des places. */
+/** Cours techniques : programmés ici, ils apparaissent aussi dans l'agenda et l'accueil. */
 export default function CoursPage() {
   const { membre, peut } = useSession()
   const { nom } = useAnnuaire()
@@ -39,7 +39,6 @@ export default function CoursPage() {
           {cours.donnees?.map((c) => {
             const qui = de(c.id)
             const moi = qui.some((i) => i.membre_id === membre?.id)
-            const complet = qui.length >= c.places
             return (
               <article key={c.id} className="ligne">
                 <div className="ligne-haut">
@@ -47,12 +46,12 @@ export default function CoursPage() {
                   <span className="titre">{c.titre}</span>
                   <span className="etiquette">{NIVEAUX[c.niveau] ?? c.niveau}</span>
                 </div>
-                <span className="discret">{c.annule ? 'Annulé · ' : ''}{h(c.debut)} – {h(c.fin)}{c.animateur ? ` · avec ${nom(c.animateur, membre?.id)}` : ''} · {qui.length}/{c.places} places</span>
+                <span className="discret">{c.annule ? 'Annulé · ' : ''}{h(c.debut)} – {h(c.fin)}{c.animateur ? ` · avec ${nom(c.animateur, membre?.id)}` : ''} · {qui.length ? `${qui.length} inscrit${qui.length > 1 ? 's' : ''}` : 'aucun inscrit'}</span>
                 {c.description && <span>{c.description}</span>}
                 {!c.annule && peut('cours.inscrire') && (
                   <div className="actions">
-                    <button className={`petit-bouton${moi ? '' : ' plein'}`} disabled={!moi && complet} onClick={() => sInscrire(c, !moi)}>
-                      {moi ? 'Me désinscrire' : complet ? 'Complet' : 'Je m’inscris'}
+                    <button className={`petit-bouton${moi ? '' : ' plein'}`} onClick={() => sInscrire(c, !moi)}>
+                      {moi ? 'Me désinscrire' : 'Je m’inscris'}
                     </button>
                   </div>
                 )}
@@ -73,23 +72,22 @@ function NouveauCours({ fermer, apres }: { fermer: () => void; apres: () => Prom
   const [date, setDate] = useState(aujourdhuiParis())
   const [debut, setDebut] = useState('18:00')
   const [fin, setFin] = useState('19:00')
-  const [places, setPlaces] = useState(String(config.cours.places_par_defaut))
   const [description, setDescription] = useState('')
   const [erreur, setErreur] = useState<string | null>(null)
   async function creer(e: FormEvent) {
     e.preventDefault()
-    if (await tenter(() => supabase.from('cours').insert({ titre: titre.trim(), niveau, date, debut, fin, places: Number(places),
+    if (await tenter(() => supabase.from('cours').insert({ titre: titre.trim(), niveau, date, debut, fin,
       description: description.trim() || null, animateur: membre?.id, cree_par: membre?.id }), setErreur)) await apres()
   }
   return (
     <form className="section formulaire" onSubmit={creer}>
       <h2 className="dsp">Nouveau cours</h2>
-      <input className="champ" required maxLength={120} placeholder="Ex. la pissette, le tir en snake" aria-label="Titre" value={titre} onChange={(e) => setTitre(e.target.value)} />
+      <span className="discret" style={{ fontSize: 13 }}>Il apparaîtra dans l’agenda et sera annoncé dans le canal Général.</span>
+      <input className="champ" required maxLength={120} placeholder="Ex. la grille, le tir en snake" aria-label="Titre" value={titre} onChange={(e) => setTitre(e.target.value)} />
       <div className="deux-colonnes">
         <select className="champ" aria-label="Niveau" value={niveau} onChange={(e) => setNiveau(e.target.value)}>
           {config.cours.niveaux.map((n) => <option key={n} value={n}>{NIVEAUX[n] ?? n}</option>)}
         </select>
-        <input className="champ" type="number" min={1} aria-label="Places" value={places} onChange={(e) => setPlaces(e.target.value)} />
         <input className="champ" type="date" aria-label="Date" value={date} onChange={(e) => setDate(e.target.value)} />
         <div className="deux-colonnes">
           <input className="champ" type="time" step={900} aria-label="Début" value={debut} onChange={(e) => setDebut(e.target.value)} />

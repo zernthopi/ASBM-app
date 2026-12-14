@@ -78,12 +78,15 @@ Deno.serve(async (req) => {
   if (!prenom || !nom) return repondre(400, { erreur: 'Prénom et nom requis' })
   if (role === 'president') return repondre(400, { erreur: 'Le rôle de président se transmet depuis la fiche du membre' })
 
+  const typeLicence = corps.type_licence ? String(corps.type_licence) : null
+  // Licence saisie à la création : valable jusqu'à la fin de la saison en cours
+  const { data: finSaison } = typeLicence ? await admin.rpc('fin_saison') : { data: null }
   const { data: identifiant } = await admin.rpc('proposer_identifiant', { p_prenom: prenom, p_nom: nom })
   const email = adresse(identifiant as string)
   const code = nouveauCode(longueur)
   const { data: membre, error: errMembre } = await admin
     .from('membres')
-    .insert({ prenom, nom, identifiant, email, role, type_licence: corps.type_licence ?? null })
+    .insert({ prenom, nom, identifiant, email, role, type_licence: typeLicence, fin_adhesion: finSaison ?? null })
     .select('id')
     .single()
   if (errMembre) return repondre(400, { erreur: errMembre.message })
@@ -93,7 +96,7 @@ Deno.serve(async (req) => {
     await admin.from('membres').delete().eq('id', membre.id)
     return repondre(500, { erreur: messageCreation(errCompte.message) })
   }
-  await admin.from('journal').insert({ auteur, action: 'creer_membre', cible: membre.id, details: { role } })
+  await admin.from('journal').insert({ auteur, action: 'creer_membre', cible: membre.id, details: { role, type_licence: typeLicence } })
   return repondre(200, { id: membre.id, identifiant, code })
 })
 

@@ -1,9 +1,10 @@
+import { config } from './config.ts'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase, messageErreur } from './supabase.ts'
 import { enMinutes } from './heures.ts'
 import type { Personne, Statut } from './affluence.ts'
 
-export interface Gens { prenom: string; nom: string }
+export interface Gens { prenom: string; nom: string; role?: string }
 export interface PresenceComplete {
   membre_id: string
   statut: Statut
@@ -33,8 +34,8 @@ export interface SeanceComplete {
 
 export const CHAMPS_SEANCE =
   'id, date, debut, fin, exceptionnelle, annulee, note, ' +
-  'presences(membre_id, statut, arrivee, depart, membres(prenom, nom)), ' +
-  'ouvertures(id, membre_id, type, heure, ouverte_a, membres(prenom, nom))'
+  'presences(membre_id, statut, arrivee, depart, membres(prenom, nom, role)), ' +
+  'ouvertures(id, membre_id, type, heure, ouverte_a, membres(prenom, nom, role))'
 
 /** « Sophie Lambert » → « Sophie L. » */
 export const nomCourt = (g: Gens | null) => (g ? `${g.prenom} ${g.nom.charAt(0).toUpperCase()}.` : 'Ancien membre')
@@ -83,3 +84,6 @@ export function useSeance(id: number) {
 
   return { seance, erreur, recharger: charger }
 }
+
+/** Porteur de clé : rôle autorisé à prendre les clés (asbm.config.yaml, droit cles.prendre) */
+export const porteurCle = (role: string | null | undefined) => !!role && (config.droits['cles.prendre'] as string[]).includes(role)

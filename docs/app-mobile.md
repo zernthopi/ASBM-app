@@ -1,5 +1,7 @@
 # ASBM – Application mobile du club (proposition du 11/11/2026, mise à jour le soir même)
 
+> **Mise à jour du 15/12/2026** : la comptabilité (trésorerie, caisse, buvette, versements, délégation « compta ») a été retirée de l'appli. Le bureau valide seulement la licence de la saison ; sans renouvellement, l'accès est coupé le 1er septembre. Nouveau rôle « Responsable informatique », onglet Paramètres, canaux Général / Compétitions / Bureau / Retours appli, annonces automatiques dans Général. Les passages ci-dessous sur l'argent sont historiques ; la référence à jour est `asbm.config.yaml` et `.claude/skills/asbm-club-app/SKILL.md`.
+
 Maquettes : canevas « App ASBM – maquettes » (19 écrans, charte du site : marine #0B1D3A, ciel #2AA9E0, Big Shoulders Display + Atkinson Hyperlegible Next). Noms des joueurs et chiffres = exemples (dont cotisation + licence à 120 €, prix d'achat et de vente de la buvette) ; bureau en [Nom], tournoi extérieur en « Open [Ville] », entreprise en [Entreprise].
 
 ## Besoins (Thomas)

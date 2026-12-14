@@ -15,7 +15,7 @@ version: 1
 modules:
   soirees: true          # accueil, agenda, créneau, clés, séances exceptionnelles
   vie_du_club: true      # tâches, signalements, salon, évènements, tournois, entraide, bilan AG
-  bureau: true           # trésorerie, licences, buvette, membres
+  bureau: true           # membres, accès, licences, bilan d’AG
   plus: true             # cours techniques, boîte à idées
 
 club:
@@ -32,51 +32,52 @@ club:
 roles:
   president:   { libelle: "Président",              unique: true }
   bureau:      { libelle: "Bureau" }
+  informatique: { libelle: "Responsable informatique" }   # comptes, codes et accès (sauf la présidence)
   cle_salle:   { libelle: "Clé de la salle" }
   licencie:    { libelle: "Licencié" }
   adherent:    { libelle: "Adhésion salle" }       # compétiteurs d'autres clubs
   invite:      { libelle: "Invité / essai" }
 
-# Délégations : droits ajoutés à une personne en plus de son rôle
-delegations:
-  compta:  { libelle: "Compta (trésorier)", droits: [tresorerie.lire, tresorerie.ecrire, licences.ecrire, buvette.stock] }
+# Délégations : droits ajoutés à une personne en plus de son rôle (aucune pour l'instant ; la compta est retirée de l'appli)
+delegations: {}
+
+# Accès lié à la licence : pour ces rôles, sans licence validée par le bureau pour la saison,
+# l'accès est coupé au début de la saison suivante (club.saison_debut, le 1er septembre).
+acces:
+  roles_soumis_licence: [cle_salle, licencie, adherent]
 
 # Matrice des droits : pour chaque droit, les rôles qui l'ont.
 # « tous » = tous les rôles connectés.
 droits:
   # Soirées
   seances.voir:               [tous]
-  presence.declarer:          [president, bureau, cle_salle, licencie, adherent, invite]
+  presence.declarer:          [president, bureau, informatique, cle_salle, licencie, adherent, invite]
   seances.exceptionnelles:    [president, bureau]
   cles.prendre:               [president, bureau, cle_salle]
   salle.ouvrir_maintenant:    [president, bureau, cle_salle]
   # Vie du club
   salon.lire:                 [tous]
-  salon.ecrire:               [president, bureau, cle_salle, licencie, adherent]
-  taches.prendre:             [president, bureau, cle_salle, licencie, adherent]
+  salon.ecrire:               [president, bureau, informatique, cle_salle, licencie, adherent]
+  taches.prendre:             [president, bureau, informatique, cle_salle, licencie, adherent]
   taches.creer:               [president, bureau]
-  signalements.creer:         [president, bureau, cle_salle, licencie, adherent]
+  taches.categories:          [president, bureau]          # modifier la liste des catégories
+  signalements.creer:         [president, bureau, informatique, cle_salle, licencie, adherent]
   signalements.valider:       [president, bureau]
-  idees.proposer:             [president, bureau, cle_salle, licencie, adherent]
+  idees.proposer:             [president, bureau, informatique, cle_salle, licencie, adherent]
   idees.repondre:             [president, bureau]
-  cours.inscrire:             [president, bureau, cle_salle, licencie, adherent]
+  cours.inscrire:             [president, bureau, informatique, cle_salle, licencie, adherent]
   cours.creer:                [president, bureau]
   evenements.creer:           [president, bureau]
   tournois.officiels.creer:   [president]
   tournois.amicaux.creer:     [president, bureau]
-  deplacements.proposer:      [president, bureau, cle_salle, licencie, adherent]
+  deplacements.proposer:      [president, bureau, informatique, cle_salle, licencie, adherent]
   bilan_ag.voir:              [president, bureau]
-  # Argent (les délégations s'ajoutent)
-  caisse.cle:                 [president, bureau]
-  tresorerie.lire:            [president, bureau]
-  tresorerie.ecrire:          [president]
-  licences.ecrire:            [president, bureau]
-  buvette.vendre:             [president, bureau, cle_salle]
-  buvette.stock:              [president, bureau]
-  # Administration
-  membres.inviter:            [president, bureau]
-  membres.changer_role:       [president]
-  config.voir:                [president]
+  salon.tous_canaux:          [president, bureau]          # lire tous les canaux, même réservés (ex. Compétitions)
+  # Administration (la compta n'est plus dans l'appli)
+  licences.ecrire:            [president, bureau]          # valider la licence d'un membre pour la saison
+  membres.inviter:            [president, bureau, informatique]   # créer un compte, donner un nouveau code
+  membres.changer_role:       [president, informatique]    # changer une accréditation (la présidence : seulement le président)
+  config.voir:                [president, informatique]
 
 # ---------------------------------------------------------------------
 # Soirées
@@ -122,14 +123,8 @@ invites:
 # Vie du club
 # ---------------------------------------------------------------------
 taches:
-  categories:
-    - { id: gobelets,   libelle: "Gobelets / vaisselle" }
-    - { id: nourriture, libelle: "Nourriture / courses" }
-    - { id: nettoyage,  libelle: "Nettoyage" }
-    - { id: babies,     libelle: "Déplacer les babies" }
-    - { id: fermeture,  libelle: "Fermeture / poubelles" }
-    - { id: bricolage,  libelle: "Bricolage / réparation" }
-    - { id: achats,     libelle: "Achats buvette" }
+  # Les catégories se gèrent dans l'appli (écran Tâches, bureau) ; durées proposées en minutes
+  durees_minutes: [15, 30, 45, 60, 90, 120, 180, 240]
   rappel_tache_prise_heures_avant: 3
 
 signalements:
@@ -139,11 +134,13 @@ signalements:
 
 salon:
   canaux:
-    - { id: general,   libelle: "Général",        ecrire: [president, bureau, cle_salle, licencie, adherent] }
-    - { id: soirees,   libelle: "Soirées",        ecrire: [president, bureau, cle_salle, licencie, adherent] }
-    - { id: covoit,    libelle: "Covoiturage",    ecrire: [president, bureau, cle_salle, licencie, adherent] }
-    - { id: bureau,    libelle: "Bureau",         lire: [president, bureau], ecrire: [president, bureau] }
-    - { id: retours,   libelle: "Retours appli",  ecrire: [tous] }
+    # licences : réservé aux membres ayant ce type de licence (en cours de validité) ; salon.tous_canaux y voit tout
+    - { id: general,      libelle: "Général",       ecrire: [president, bureau, informatique, cle_salle, licencie, adherent] }
+    - { id: competitions, libelle: "Compétitions",  ecrire: [president, bureau, informatique, cle_salle, licencie, adherent], licences: [competition] }
+    - { id: bureau,       libelle: "Bureau",        lire: [president, bureau], ecrire: [president, bureau] }
+    - { id: retours,      libelle: "Retours appli", ecrire: [tous] }
+  # Canal où l'appli publie tout seul les changements (tournois, cours, annonces, tâches, clés…)
+  canal_annonces: general
   messages_conserves_jours: 365
 
 evenements:
@@ -151,31 +148,20 @@ evenements:
 
 cours:
   niveaux: [debutant, intermediaire, confirme]
-  places_par_defaut: 8
 
 entraide:
   annonces_conservees_jours: 30
 
 # ---------------------------------------------------------------------
-# Argent (aucun paiement dans l'appli : enregistrement seulement)
+# Licences (aucun paiement dans l'appli : le bureau valide la licence de la saison)
+# Sans validation, l'accès des rôles de « acces.roles_soumis_licence » est coupé à la rentrée suivante.
 # ---------------------------------------------------------------------
-tarifs:                        # en euros, par saison
+tarifs:                        # en euros, par saison (pour information)
   licences:
     - { id: loisir,      libelle: "Licence loisir",      prix: 70 }
     - { id: competition, libelle: "Licence compétition", prix: 110 }
     - { id: decouverte,  libelle: "Licence découverte",  prix: null }   # à compléter
   adhesion_salle: 150          # compétiteurs licenciés dans un autre club (à confirmer)
-  versements_partiels_max: 3
-moyens_paiement: [especes, cheque, virement]
-comptes: [caisse, banque]
-categories_mouvements: [licences, buvette, achats_stock, tournois, materiel, subventions, transferts, remboursements, divers]
-contenu_caisse_types: [formulaire_licence, cheque, certificat_medical, autre]
-buvette:
-  alerte_stock_bas: 5
-  produits_depart:             # première liste ; ensuite, ajout depuis l'appli
-    - { nom: "Coca",    prix_vente: 1.50 }
-    - { nom: "Café",    prix_vente: 0.50 }
-    - { nom: "Snacks",  prix_vente: 1.00 }
 
 # ---------------------------------------------------------------------
 # Notifications (réglage par défaut ; chacun peut changer les siennes)

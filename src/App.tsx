@@ -12,6 +12,8 @@ import NouvelleSeance from './pages/NouvelleSeance.tsx'
 import Bienvenue from './pages/Bienvenue.tsx'
 import Bientot from './pages/Bientot.tsx'
 import Club from './pages/Club.tsx'
+import Parametres from './pages/Parametres.tsx'
+import { licenceEchue } from './lib/licence.ts'
 import Installer from './pages/Installer.tsx'
 import Taches from './pages/Taches.tsx'
 import Signaler from './pages/Signaler.tsx'
@@ -20,9 +22,6 @@ import Evenements from './pages/Evenements.tsx'
 import Evenement from './pages/Evenement.tsx'
 import Entraide from './pages/Entraide.tsx'
 import Bilan from './pages/Bilan.tsx'
-import Tresorerie from './pages/Tresorerie.tsx'
-import Licences from './pages/Licences.tsx'
-import Buvette from './pages/Buvette.tsx'
 import Membres from './pages/Membres.tsx'
 import CoursPage from './pages/Cours.tsx'
 import Idees from './pages/Idees.tsx'
@@ -63,6 +62,17 @@ function Contenu() {
         />
       </Routes>
     )
+  if (licenceEchue(membre))
+    return (
+      <div className="contenu" style={{ paddingTop: 40 }}>
+        <h1 className="dsp" style={{ margin: 0 }}>Licence à renouveler</h1>
+        <p className="alerte">
+          Ta licence n'a pas été renouvelée pour cette saison : l'accès à l'appli est suspendu. Reprends ta licence auprès du bureau,
+          il réactivera ton accès dans la foulée.
+        </p>
+        <button className="bouton bouton-contour" onClick={() => void deconnecter()}>Me déconnecter</button>
+      </div>
+    )
   return (
     <>
       <Routes>
@@ -84,9 +94,6 @@ function Contenu() {
         )}
         {moduleActif('bureau') && (
           <>
-            <Route path="/tresorerie" element={<Tresorerie />} />
-            <Route path="/licences" element={<Licences />} />
-            <Route path="/buvette" element={<Buvette />} />
             <Route path="/membres" element={<Membres />} />
           </>
         )}
@@ -98,6 +105,7 @@ function Contenu() {
         )}
         <Route path="/confidentialite" element={<Confidentialite />} />
         <Route path="/club" element={<Club />} />
+        <Route path="/parametres" element={<Parametres />} />
         <Route path="/installer" element={<Installer />} />
         <Route path="*" element={<Bientot titre="Page introuvable" />} />
       </Routes>

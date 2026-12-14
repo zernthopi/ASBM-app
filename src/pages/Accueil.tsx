@@ -6,6 +6,7 @@ import { courbeAffluence, couleurAffluence, pic } from '../lib/affluence.ts'
 import { aujourdhuiParis, dateLongue, enMinutes, enTexte } from '../lib/heures.ts'
 import { estInstallee, estIOS, useInstallation } from '../lib/installation.ts'
 import { useSession } from '../lib/session.tsx'
+import { dimanche, libelleGenre, useAutres, type AutreRendezVous } from '../lib/agenda.ts'
 import { messageErreur, supabase } from '../lib/supabase.ts'
 
 interface SeanceListe {
@@ -34,7 +35,7 @@ export default function Accueil() {
       .gte('date', aujourdhuiParis())
       .order('date')
       .order('debut')
-      .limit(3)
+      .limit(8)
       .then(({ data, error }) => {
         if (error) setErreur(messageErreur(error))
         else setSeances(data as unknown as SeanceListe[])
@@ -42,14 +43,26 @@ export default function Accueil() {
   }, [])
 
   const [mesTaches, setMesTaches] = useState<{ id: number; titre: string }[]>([])
-  const [evenement, setEvenement] = useState<{ id: number; titre: string; date: string } | null>(null)
+  const [tournoi, setTournoi] = useState<{ id: number; titre: string; date: string; lieu: string } | null>(null)
   useEffect(() => {
     if (!moduleActif('vie_du_club') || !membre) return
     void supabase.from('taches').select('id, titre').eq('statut', 'prise').eq('pris_par', membre.id).limit(5)
       .then(({ data }) => setMesTaches((data ?? []) as { id: number; titre: string }[]))
-    void supabase.from('evenements').select('id, titre, date').gte('date', aujourdhuiParis()).eq('annule', false).order('date').limit(1)
-      .then(({ data }) => setEvenement(((data ?? []) as { id: number; titre: string; date: string }[])[0] ?? null))
+    void supabase.from('evenements').select('id, titre, date, lieu').in('type', ['tournoi_officiel', 'tournoi_amical'])
+      .gte('date', aujourdhuiParis()).eq('annule', false).order('date').limit(1)
+      .then(({ data }) => setTournoi(((data ?? []) as { id: number; titre: string; date: string; lieu: string }[])[0] ?? null))
   }, [membre])
+
+  // Semaine en cours : séances jusqu'à dimanche (sinon les 2 prochaines), cours et évènements de la semaine
+  const auj = aujourdhuiParis()
+  const finSemaine = dimanche(auj)
+  const autres = useAutres(auj, finSemaine).filter((a) => !a.annule)
+  const cetteSemaine = (seances ?? []).filter((s) => s.date <= finSemaine)
+  const aAfficher = cetteSemaine.length ? cetteSemaine : (seances ?? []).slice(0, 2)
+  const fil: ({ k: 'seance'; date: string; debut: number; s: SeanceListe } | { k: 'autre'; date: string; debut: number; a: AutreRendezVous })[] = [
+    ...aAfficher.map((s) => ({ k: 'seance' as const, date: s.date, debut: enMinutes(hhmm(s.debut)), s })),
+    ...autres.map((a) => ({ k: 'autre' as const, date: a.date, debut: a.debut, a })),
+  ].sort((x, y) => x.date.localeCompare(y.date) || x.debut - y.debut)
 
   const { pas_minutes, poids_peut_etre, echelle } = config.affluence
   const max = echelle[echelle.length - 1]!.personnes
@@ -58,7 +71,7 @@ export default function Accueil() {
     <div className="ecran">
       <header className="entete">
         <h1 className="dsp">Salut {membre?.prenom ?? ''}</h1>
-        <p>{config.club.nom_court} · prochaines soirées</p>
+        <p>{config.club.nom_court} · prochains événements / entraînements</p>
       </header>
       <div className="contenu">
         {installation.possible && !estInstallee() && (
@@ -71,12 +84,6 @@ export default function Accueil() {
             Ajoute l'appli à ton écran d'accueil pour recevoir les notifications →
           </Link>
         )}
-        {evenement && (
-          <Link to={`/evenement/${evenement.id}`} className="lien-carte" style={{ background: 'var(--ciel)', borderColor: 'var(--ciel)' }}>
-            <span><span className="dsp" style={{ display: 'block', fontSize: 15 }}>{dateCourte(evenement.date)}</span>
-              <span className="dsp" style={{ fontSize: 22 }}>{evenement.titre}</span></span>
-          </Link>
-        )}
         {mesTaches.length > 0 && (
           <Link to="/taches" className="lien-carte">
             <span>Mes tâches en cours · {mesTaches.length}
@@ -85,8 +92,31 @@ export default function Accueil() {
         )}
         {erreur && <p className="erreur">{erreur}</p>}
         {seances === null && !erreur && <p className="discret">Chargement…</p>}
-        {seances?.length === 0 && <div className="carte">Aucune séance prévue pour l'instant.</div>}
-        {seances?.map((s) => {
+        {seances !== null && (
+          <h2 className="titre-semaine dsp">{cetteSemaine.length || autres.length ? 'Cette semaine' : 'Prochains entraînements'}</h2>
+        )}
+        {seances !== null && fil.length === 0 && <div className="carte">Rien de prévu pour l'instant.</div>}
+        {fil.map((item) => {
+          if (item.k === 'autre') {
+            const a = item.a
+            const [, mois, jour] = a.date.split('-')
+            return (
+              <Link key={a.cle} to={a.lien} className={`carte rdv-${a.genre}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+                <div className="seance">
+                  <div className="seance-date dsp" aria-hidden="true"><strong>{jour}</strong>{mois}</div>
+                  <div style={{ flex: 1 }}>
+                    <span className="badge">{libelleGenre[a.genre]}</span>
+                    <div style={{ fontWeight: 700, marginTop: 4 }}>{a.titre}</div>
+                    <div className="discret">
+                      {dateLongue(a.date).replace(/^./, (c) => c.toUpperCase())} · {enTexte(a.debut)}{a.fin !== null ? ` – ${enTexte(a.fin)}` : ''}
+                      {a.lieu && a.lieu !== 'Au club' ? ` · ${a.lieu}` : ''}
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            )
+          }
+          const s = item.s
           const points = courbeAffluence(
             s.presences.map((p) => ({ statut: p.statut, arrivee: hhmm(p.arrivee), depart: hhmm(p.depart) })),
             hhmm(s.debut), hhmm(s.fin), pas_minutes, poids_peut_etre,
@@ -126,6 +156,15 @@ export default function Accueil() {
             </Link>
           )
         })}
+        {tournoi && (
+          <>
+            <h2 className="titre-semaine dsp">Prochain tournoi</h2>
+            <Link to={`/evenement/${tournoi.id}`} className="lien-carte" style={{ background: 'var(--ciel)', borderColor: 'var(--ciel)' }}>
+              <span><span className="dsp" style={{ display: 'block', fontSize: 15 }}>{dateCourte(tournoi.date)}{tournoi.lieu && tournoi.lieu !== 'Au club' ? ` · ${tournoi.lieu}` : ''}</span>
+                <span className="dsp" style={{ fontSize: 22 }}>{tournoi.titre}</span></span>
+            </Link>
+          </>
+        )}
       </div>
     </div>
   )

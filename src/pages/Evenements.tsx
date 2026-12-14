@@ -38,6 +38,9 @@ export default function Evenements() {
     <div className="ecran">
       <EnTete titre="Évènements" sousTitre="Tournois, soirées spéciales, déplacements" retour="/club" />
       <main className="contenu">
+        <p className="discret" style={{ margin: 0, fontSize: 13 }}>
+          Les inscriptions officielles aux tournois restent sur Coral. Ici, c’est l’organisation interne du club : qui y va, partenaires, covoiturage.
+        </p>
         {peutCreer && !creation && <button className="bouton bouton-contour" onClick={() => setCreation(true)}>+ Nouvel évènement</button>}
         {creation && <NouvelEvenement fermer={() => setCreation(false)} />}
         {erreur && <p className="erreur">{erreur}</p>}
@@ -52,7 +55,7 @@ export default function Evenements() {
               </div>
               <span className="discret">
                 {e.annule ? 'Annulé · ' : ''}{enTexte(enMinutes(e.debut.slice(0, 5)))} · {e.lieu}{e.exterieur ? ' (déplacement)' : ''} ·{' '}
-                {nb(e.id)} inscrit{nb(e.id) > 1 ? 's' : ''}{e.jauge ? ` / ${e.jauge}` : ''}
+                {e.type.startsWith('tournoi') ? `${nb(e.id)} du club y ${nb(e.id) > 1 ? 'vont' : 'va'}` : `${nb(e.id)} inscrit${nb(e.id) > 1 ? 's' : ''}${e.jauge ? ` / ${e.jauge}` : ''}`}
               </span>
             </Link>
           ))}

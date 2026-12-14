@@ -17,22 +17,34 @@ export interface Tache {
   statut: 'libre' | 'prise' | 'faite' | 'annulee'
   pris_par: string | null
   fait_le: string | null
+  duree_minutes: number | null
+}
+interface Categorie { id: string; libelle: string; ordre: number; actif: boolean }
+
+/** « 90 » → « 1 h 30 », « 45 » → « 45 min » */
+export function duree(minutes: number) {
+  if (minutes < 60) return `${minutes} min`
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`
 }
 
-const libelleCategorie = (id: string) => config.taches.categories.find((c) => c.id === id)?.libelle ?? id
-
-/** Tâches : attribution libre (chacun prend ce qu'il peut), historique pour l'AG. */
+/** Tâches : rotation des tâches du club et temps bénévole (bilan pour la mairie). */
 export default function Taches() {
   const { membre, peut } = useSession()
   const { nom } = useAnnuaire()
-  const [onglet, setOnglet] = useState<'libres' | 'miennes' | 'faites'>('libres')
+  const [onglet, setOnglet] = useState<'todo' | 'miennes' | 'finies'>('todo')
   const [nouvelle, setNouvelle] = useState(false)
+  const [gestion, setGestion] = useState(false)
+  const [aFinir, setAFinir] = useState<Tache | null>(null)
   const { donnees, erreur, recharger, setErreur } = useDonnees<Tache[]>(
     () => supabase.from('taches').select('*').neq('statut', 'annulee').order('echeance', { ascending: true, nullsFirst: false }).order('id', { ascending: false }).limit(300),
   )
+  const categories = useDonnees<Categorie[]>(() => supabase.from('categories_taches').select('*').order('ordre'))
+  const libelleCategorie = (id: string) => categories.donnees?.find((c) => c.id === id)?.libelle ?? id
   const taches = donnees ?? []
   const visibles = taches.filter((t) =>
-    onglet === 'libres' ? t.statut === 'libre' || (t.statut === 'prise' && t.pris_par !== membre?.id)
+    onglet === 'todo' ? t.statut === 'libre' || (t.statut === 'prise' && t.pris_par !== membre?.id)
       : onglet === 'miennes' ? t.statut === 'prise' && t.pris_par === membre?.id
         : t.statut === 'faite',
   )
@@ -44,21 +56,24 @@ export default function Taches() {
 
   return (
     <div className="ecran">
-      <EnTete titre="Tâches" sousTitre="Chacun prend ce qu'il peut : le bilan de l'AG compte tout." />
+      <EnTete titre="Tâches" sousTitre="Pour faciliter la rotation des tâches ménagères et le bilan du temps consacré par les bénévoles au fonctionnement de l’asso (pour la mairie)." />
       <main className="contenu">
         <div role="group" aria-label="Filtre" className="choix">
-          <button type="button" aria-pressed={onglet === 'libres'} onClick={() => setOnglet('libres')}>À prendre</button>
+          <button type="button" aria-pressed={onglet === 'todo'} onClick={() => setOnglet('todo')}>To-do</button>
           <button type="button" aria-pressed={onglet === 'miennes'} onClick={() => setOnglet('miennes')}>Mes tâches{nbMiennes ? ` · ${nbMiennes}` : ''}</button>
-          <button type="button" aria-pressed={onglet === 'faites'} onClick={() => setOnglet('faites')}>Faites</button>
+          <button type="button" aria-pressed={onglet === 'finies'} onClick={() => setOnglet('finies')}>Finies</button>
         </div>
-        {peut('taches.creer') && !nouvelle && (
-          <button className="bouton bouton-contour" onClick={() => setNouvelle(true)}>+ Nouvelle tâche</button>
-        )}
-        {nouvelle && <NouvelleTache fermer={() => setNouvelle(false)} apres={recharger} />}
+        <div className="actions">
+          {peut('taches.creer') && !nouvelle && <button className="bouton bouton-contour" onClick={() => setNouvelle(true)}>+ Nouvelle tâche</button>}
+          {peut('taches.categories') && !gestion && <button className="petit-bouton" onClick={() => setGestion(true)}>Catégories</button>}
+        </div>
+        {gestion && <GestionCategories categories={categories.donnees ?? []} fermer={() => setGestion(false)} apres={categories.recharger} />}
+        {nouvelle && <NouvelleTache categories={(categories.donnees ?? []).filter((c) => c.actif)} fermer={() => setNouvelle(false)} apres={recharger} />}
+        {aFinir && <FinirTache tache={aFinir} fermer={() => setAFinir(null)} apres={async () => { setAFinir(null); await recharger() }} />}
         {erreur && <p className="erreur" role="alert">{erreur}</p>}
         {donnees === null && !erreur && <p className="discret">Chargement…</p>}
         {donnees && visibles.length === 0 && (
-          <p className="vide">{onglet === 'libres' ? 'Rien à prendre pour l’instant. Merci à tous !' : onglet === 'miennes' ? 'Tu n’as aucune tâche en cours.' : 'Aucune tâche faite.'}</p>
+          <p className="vide">{onglet === 'todo' ? 'Rien à faire pour l’instant. Merci à tous !' : onglet === 'miennes' ? 'Tu n’as aucune tâche en cours.' : 'Aucune tâche finie.'}</p>
         )}
         <div className="liste">
           {visibles.map((t) => (
@@ -70,15 +85,16 @@ export default function Taches() {
               {t.description && <span className="discret">{t.description}</span>}
               <span className="discret">
                 {t.echeance && `Pour le ${dateCourte(t.echeance)} · `}
+                {t.duree_minutes && `${t.statut === 'faite' ? '' : '≈ '}${duree(t.duree_minutes)} · `}
                 {t.statut === 'libre' && 'Libre'}
                 {t.statut === 'prise' && `Prise par ${nom(t.pris_par, membre?.id)}`}
-                {t.statut === 'faite' && `Faite par ${nom(t.pris_par, membre?.id)}${t.fait_le ? ` le ${dateCourte(t.fait_le)}` : ''}`}
+                {t.statut === 'faite' && `Finie par ${nom(t.pris_par, membre?.id)}${t.fait_le ? ` le ${dateCourte(t.fait_le)}` : ''}`}
               </span>
               {peut('taches.prendre') && t.statut !== 'faite' && (
                 <div className="actions">
                   {t.statut === 'libre' && <button className="petit-bouton plein" onClick={() => agir('prendre_tache', t.id)}>Je prends</button>}
                   {(t.statut === 'libre' || t.pris_par === membre?.id) && (
-                    <button className="petit-bouton" onClick={() => agir('finir_tache', t.id)}>C'est fait</button>
+                    <button className="petit-bouton" onClick={() => setAFinir(t)}>C'est fait</button>
                   )}
                   {t.statut === 'prise' && (t.pris_par === membre?.id || peut('taches.creer')) && (
                     <button className="petit-bouton" onClick={() => agir('lacher_tache', t.id)}>Libérer</button>
@@ -93,17 +109,50 @@ export default function Taches() {
   )
 }
 
-function NouvelleTache({ fermer, apres }: { fermer: () => void; apres: () => Promise<void> }) {
+/** Choix d'une durée (minutes) parmi config.taches.durees_minutes */
+function ChoixDuree({ valeur, onChange, libelle }: { valeur: number | null; onChange: (v: number | null) => void; libelle: string }) {
+  return (
+    <select className="champ" aria-label={libelle} value={valeur ?? ''} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}>
+      <option value="">{libelle}</option>
+      {config.taches.durees_minutes.map((d) => <option key={d} value={d}>{duree(d)}</option>)}
+    </select>
+  )
+}
+
+function FinirTache({ tache, fermer, apres }: { tache: Tache; fermer: () => void; apres: () => Promise<void> }) {
+  const [minutes, setMinutes] = useState<number | null>(tache.duree_minutes)
+  const [erreur, setErreur] = useState<string | null>(null)
+  async function valider(e: FormEvent) {
+    e.preventDefault()
+    if (await tenter(() => supabase.rpc('finir_tache', { p_tache: tache.id, p_duree_minutes: minutes }), setErreur)) await apres()
+  }
+  return (
+    <form className="section formulaire" onSubmit={valider}>
+      <h2 className="dsp">C'est fait : {tache.titre}</h2>
+      <span className="discret">Temps passé (compté dans le bilan des bénévoles) :</span>
+      <ChoixDuree valeur={minutes} onChange={setMinutes} libelle="Temps passé" />
+      <div className="actions">
+        <button type="button" className="bouton bouton-contour" onClick={fermer}>Annuler</button>
+        <button className="bouton">Valider</button>
+      </div>
+      {erreur && <p className="erreur">{erreur}</p>}
+    </form>
+  )
+}
+
+function NouvelleTache({ categories, fermer, apres }: { categories: Categorie[]; fermer: () => void; apres: () => Promise<void> }) {
   const { membre } = useSession()
   const [titre, setTitre] = useState('')
-  const [categorie, setCategorie] = useState(config.taches.categories[0]!.id)
+  const [categorie, setCategorie] = useState(categories[0]?.id ?? '')
   const [echeance, setEcheance] = useState('')
+  const [minutes, setMinutes] = useState<number | null>(null)
   const [description, setDescription] = useState('')
   const [erreur, setErreur] = useState<string | null>(null)
   async function creer(e: FormEvent) {
     e.preventDefault()
     const ok = await tenter(
-      () => supabase.from('taches').insert({ titre: titre.trim(), categorie, echeance: echeance || null, description: description.trim() || null, cree_par: membre?.id }),
+      () => supabase.from('taches').insert({ titre: titre.trim(), categorie, echeance: echeance || null, duree_minutes: minutes,
+        description: description.trim() || null, cree_par: membre?.id }),
       setErreur,
     )
     if (ok) {
@@ -114,19 +163,61 @@ function NouvelleTache({ fermer, apres }: { fermer: () => void; apres: () => Pro
   return (
     <form className="section formulaire" onSubmit={creer}>
       <h2 className="dsp">Nouvelle tâche</h2>
-      <input className="champ" required maxLength={120} placeholder="Ex. racheter des gobelets" aria-label="Titre" value={titre} onChange={(e) => setTitre(e.target.value)} />
+      <input className="champ" required maxLength={120} placeholder="Ex. nettoyer les barres des tables" aria-label="Titre" value={titre} onChange={(e) => setTitre(e.target.value)} />
       <div className="deux-colonnes">
         <select className="champ" aria-label="Catégorie" value={categorie} onChange={(e) => setCategorie(e.target.value)}>
-          {config.taches.categories.map((c) => <option key={c.id} value={c.id}>{c.libelle}</option>)}
+          {categories.map((c) => <option key={c.id} value={c.id}>{c.libelle}</option>)}
         </select>
-        <input className="champ" type="date" aria-label="Échéance" value={echeance} onChange={(e) => setEcheance(e.target.value)} />
+        <ChoixDuree valeur={minutes} onChange={setMinutes} libelle="Durée estimée" />
       </div>
+      <input className="champ" type="date" aria-label="Échéance" value={echeance} onChange={(e) => setEcheance(e.target.value)} />
       <textarea className="champ" maxLength={1000} placeholder="Détails (facultatif)" aria-label="Détails" value={description} onChange={(e) => setDescription(e.target.value)} />
       <div className="actions">
         <button type="button" className="bouton bouton-contour" onClick={fermer}>Annuler</button>
-        <button className="bouton">Créer</button>
+        <button className="bouton" disabled={!categorie}>Créer</button>
       </div>
       {erreur && <p className="erreur">{erreur}</p>}
     </form>
+  )
+}
+
+/** Le bureau ajoute, renomme ou désactive les catégories (jamais supprimées : l'historique les garde). */
+function GestionCategories({ categories, fermer, apres }: { categories: Categorie[]; fermer: () => void; apres: () => Promise<void> }) {
+  const [libelle, setLibelle] = useState('')
+  const [erreur, setErreur] = useState<string | null>(null)
+  const ajouter = async (e: FormEvent) => {
+    e.preventDefault()
+    const id = libelle.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
+    if (!id) return
+    const ordre = Math.max(0, ...categories.map((c) => c.ordre)) + 1
+    if (await tenter(() => supabase.from('categories_taches').insert({ id: /^[a-z]/.test(id) ? id : `c_${id}`, libelle: libelle.trim(), ordre }), setErreur)) {
+      setLibelle('')
+      await apres()
+    }
+  }
+  const renommer = async (c: Categorie) => {
+    const l = window.prompt('Nouveau nom', c.libelle)
+    if (l && l.trim() && (await tenter(() => supabase.from('categories_taches').update({ libelle: l.trim() }).eq('id', c.id), setErreur))) await apres()
+  }
+  const basculer = async (c: Categorie) => {
+    if (await tenter(() => supabase.from('categories_taches').update({ actif: !c.actif }).eq('id', c.id), setErreur)) await apres()
+  }
+  return (
+    <section className="section">
+      <h2 className="dsp">Catégories de tâches</h2>
+      {categories.map((c) => (
+        <div key={c.id} className="produit" style={{ opacity: c.actif ? 1 : 0.5 }}>
+          <span className="nom">{c.libelle}</span>
+          <button className="petit-bouton" onClick={() => renommer(c)}>Renommer</button>
+          <button className="petit-bouton" onClick={() => basculer(c)}>{c.actif ? 'Masquer' : 'Réactiver'}</button>
+        </div>
+      ))}
+      <form className="produit" onSubmit={ajouter}>
+        <input className="champ nom" maxLength={40} placeholder="Nouvelle catégorie" aria-label="Nouvelle catégorie" value={libelle} onChange={(e) => setLibelle(e.target.value)} />
+        <button className="petit-bouton plein" disabled={!libelle.trim()}>Ajouter</button>
+      </form>
+      <button className="petit-bouton" onClick={fermer}>Fermer</button>
+      {erreur && <p className="erreur">{erreur}</p>}
+    </section>
   )
 }

@@ -15,7 +15,7 @@ interface Inscription { membre_id: string }
 
 const h = (t: string) => enTexte(enMinutes(t.slice(0, 5)))
 
-/** Détail d'un évènement ou tournoi : inscription (jauge), bénévoles, déplacement. */
+/** Détail d'un évènement ou tournoi : qui y va (interne, ne remplace pas Coral), bénévoles, partenaires, déplacement. */
 export default function Evenement() {
   const id = Number(useParams().id)
   const { membre, peut } = useSession()
@@ -26,6 +26,7 @@ export default function Evenement() {
   const creneaux = useDonnees<Creneau[]>(() => supabase.from('creneaux_benevoles').select('*').eq('evenement_id', id).order('debut'), [id])
   const benevolats = useDonnees<Benevolat[]>(() => supabase.from('benevolats').select('creneau_id, membre_id'), [id])
   const e = evt.donnees
+  const tournoi = !!e?.type.startsWith('tournoi')
   const jeViens = (inscrits.donnees ?? []).some((i) => i.membre_id === membre?.id)
   const nb = inscrits.donnees?.length ?? 0
   const complet = !!e?.jauge && nb >= e.jauge
@@ -51,16 +52,24 @@ export default function Evenement() {
         {e && (
           <>
             {e.annule && <p className="alerte">Évènement annulé.</p>}
+            {tournoi && (
+              <p className="alerte" role="note">
+                L’inscription officielle au tournoi se fait sur <b>Coral</b> : cette page ne la remplace pas. Elle sert en interne au club,
+                pour voir qui y va, trouver un partenaire ou covoiturer.
+              </p>
+            )}
             <section className="section">
               <span><b>{h(e.debut)}{e.fin ? ` – ${h(e.fin)}` : ''}</b> · {e.lieu}</span>
               {e.description && <span style={{ whiteSpace: 'pre-wrap' }}>{e.description}</span>}
-              <span className="discret">{nb} inscrit{nb > 1 ? 's' : ''}{e.jauge ? ` sur ${e.jauge} places` : ''}</span>
+              <span className="discret">
+                {tournoi ? `${nb} membre${nb > 1 ? 's' : ''} du club y ${nb > 1 ? 'vont' : 'va'}` : `${nb} inscrit${nb > 1 ? 's' : ''}${e.jauge ? ` sur ${e.jauge} places` : ''}`}
+              </span>
               {(inscrits.donnees ?? []).length > 0 && (
                 <span className="discret">{(inscrits.donnees ?? []).map((i) => nom(i.membre_id, membre?.id)).join(', ')}</span>
               )}
               {!e.annule && peut('presence.declarer') && (
                 <button className={`bouton${jeViens ? ' bouton-contour' : ''}`} disabled={!jeViens && complet} onClick={() => inscrire(!jeViens)}>
-                  {jeViens ? 'Me désinscrire' : complet ? 'Complet' : 'Je m’inscris'}
+                  {tournoi ? (jeViens ? 'Je n’y vais plus' : 'J’y vais') : jeViens ? 'Me désinscrire' : complet ? 'Complet' : 'Je m’inscris'}
                 </button>
               )}
             </section>
@@ -90,10 +99,10 @@ export default function Evenement() {
               {peut('evenements.creer') && <NouveauCreneau evenementId={id} apres={creneaux.recharger} />}
             </section>
 
-            {e.exterieur && (
+            {(tournoi || e.exterieur) && (
               <section className="section">
-                <h2 className="dsp">Déplacement</h2>
-                <Annonces types={['covoiturage', 'hebergement', 'restaurant']} evenementId={id} />
+                <h2 className="dsp">{tournoi ? 'Partenaires et déplacement' : 'Déplacement'}</h2>
+                <Annonces types={[...(tournoi ? (['partenaire'] as const) : []), 'covoiturage', ...(e.exterieur ? (['hebergement', 'restaurant'] as const) : [])]} evenementId={id} />
               </section>
             )}
           </>

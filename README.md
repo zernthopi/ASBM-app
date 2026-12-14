@@ -2,9 +2,9 @@
 
 Appli du club de baby-foot ASBM (Marseille), à installer sur l'écran d'accueil du téléphone. Aucun paiement dans l'appli.
 
-- **Soirées** : agenda, créneau avec horloges arrivée/départ et courbe d'affluence, clés (ouverture, renfort, fermeture, « j'ouvre maintenant »), séances exceptionnelles, notifications.
-- **Vie du club** : tâches libres, signalements avec photo, salon par canaux, évènements et tournois (jauge, bénévoles, déplacements), entraide, bilan d'AG.
-- **Bureau** : trésorerie (caisse, banque, avances, journal), licences et versements partiels, buvette et stock, membres et accès.
+- **Soirées** : accueil (semaine en cours + prochain tournoi), agenda (séances, cours, tournois, évènements), créneau avec horloges arrivée/départ et courbe d'affluence (repères 🔑 d'ouverture et de fermeture par les porteurs de clé), clés (ouverture, renfort, fermeture, « j'ouvre maintenant »), séances exceptionnelles, notifications.
+- **Vie du club** : tâches (To-do / Mes tâches / Finies, durée, catégories éditables par le bureau), signalements avec photo, salon (Général, Compétitions, Bureau, Retours appli ; mentions @prenom.nom ; annonces automatiques dans Général), évènements et tournois (interne au club : ne remplace pas Coral ; partenaires, covoiturage, bénévoles), entraide, bilan d'AG en heures de bénévolat.
+- **Bureau** : membres et accès (dont « Responsable informatique »), licences de la saison (découverte, loisir, compétition, adhésion salle) : sans renouvellement validé par le bureau, l'accès est coupé le 1er septembre. Plus de comptabilité dans l'appli (les anciennes écritures restent en base, intactes).
 - **Plus** : cours techniques, boîte à idées.
 - **RGPD** : purge automatique, export et suppression de son compte.
 
@@ -63,7 +63,7 @@ Ensuite, chaque modification fusionnée sur `main` déploie la base (migrations 
 5. Database › Extensions : vérifier que `pg_cron` et `pg_net` sont activées (sinon les activer, puis relancer le déploiement).
 6. Le même `SECRET_CRON` sert à la fonction `maintenance` (effacement nocturne des photos purgées).
 
-Photos : le déploiement crée le bucket privé `photos` (signalements, tickets de caisse), limité à 3 Mo par fichier ;
+Photos : le déploiement crée le bucket privé `photos` (signalements), limité à 3 Mo par fichier ;
 les photos sont réduites sur le téléphone avant l'envoi.
 
 ### 5. Premier président (une seule fois)

@@ -5,7 +5,7 @@ import Horloge from '../components/Horloge.tsx'
 import { fenetre as calcFenetre, plagePic, tranches as calcTranches, type Personne } from '../lib/affluence.ts'
 import { config } from '../lib/config.ts'
 import { aujourdhuiParis, enHHMM, enMinutes, enTexte } from '../lib/heures.ts'
-import { fermeur, minutes, nomCourt, ouvreurs, salleOuverte, useSeance, type SeanceComplete } from '../lib/seances.ts'
+import { fermeur, minutes, nomCourt, ouvreurs, porteurCle, salleOuverte, useSeance, type SeanceComplete } from '../lib/seances.ts'
 import { useSession } from '../lib/session.tsx'
 import { messageErreur, supabase } from '../lib/supabase.ts'
 
@@ -156,13 +156,24 @@ function DetailSeance({ seance, recharger }: { seance: SeanceComplete; recharger
   const lacher = (idOuverture: number) => void action(() => supabase.from('ouvertures').delete().eq('id', idOuverture))
   const ouvrirMaintenant = () => void action(() => supabase.rpc('j_ouvre_maintenant', { p_seance: seance.id }))
 
+  // Porteurs de clé : première arrivée (salle ouverte) et dernier départ (fermeture)
+  const jeSuisPorteur = porteurCle(membre?.role)
+  const plagesCles = [
+    ...autres.filter((g) => porteurCle(g.membres?.role)).map((g) => ({ a: minutes(g.arrivee), d: minutes(g.depart) })),
+    ...(viens && jeSuisPorteur ? [{ a: arr, d: dep }] : []),
+    ...seance.ouvertures.map((o) => (o.type === 'fermeture' ? { a: null, d: minutes(o.heure) } : { a: minutes(o.heure), d: null })),
+  ]
+  const arrivees = plagesCles.map((c) => c.a).filter((v): v is number => v !== null)
+  const departs = plagesCles.map((c) => c.d).filter((v): v is number => v !== null)
+  const cles = { ouverture: arrivees.length ? Math.min(...arrivees) : null, fermeture: departs.length ? Math.max(...departs) : null }
+
   const lignesCles = liste.map((o, i) => ({ o, note: i === 0 ? 'ouvre en premier' : 'ouvre en renfort' }))
   if (ferme) lignesCles.push({ o: ferme, note: 'ferme la salle' })
 
   const gens = [...seance.presences]
     .filter((g) => g.membre_id !== membre?.id)
-    .map((g) => ({ id: g.membre_id, nom: nomCourt(g.membres), statut: g.statut, a: minutes(g.arrivee), d: minutes(g.depart), moi: false }))
-  if (viens && membre) gens.push({ id: membre.id, nom: 'Toi', statut: venir === 'oui' ? 'oui' : 'peut_etre', a: arr, d: dep, moi: true })
+    .map((g) => ({ id: g.membre_id, nom: nomCourt(g.membres), statut: g.statut, a: minutes(g.arrivee), d: minutes(g.depart), moi: false, cle: porteurCle(g.membres?.role) }))
+  if (viens && membre) gens.push({ id: membre.id, nom: 'Toi', statut: venir === 'oui' ? 'oui' : 'peut_etre', a: arr, d: dep, moi: true, cle: jeSuisPorteur })
   gens.sort((x, y) => x.a - y.a || x.d - y.d)
   const duree = f.t1 - f.t0
   const noteDe = (gid: string, statut: string) => {
@@ -185,10 +196,15 @@ function DetailSeance({ seance, recharger }: { seance: SeanceComplete; recharger
         </div>
         <CourbeAffluence
           tranches={ts} fenetre={f} echelle={echelle} officiel={{ debut, fin }}
-          moi={viens ? { a: arr, d: dep } : null}
+          moi={viens ? { a: arr, d: dep } : null} cles={cles}
           resume={`Courbe d’affluence de ${enTexte(f.t0)} à ${enTexte(f.t1)}, pic : ${pic}`}
         />
-        <span className="discret" style={{ fontSize: 12 }}>Pointillés : horaires officiels du club.</span>
+        <span className="discret" style={{ fontSize: 12 }}>
+          Pointillés gris : horaires officiels.{' '}
+          {cles.ouverture !== null && <><span style={{ color: '#1E8E4A', fontWeight: 700 }}>🔑 vert</span> : salle ouverte à {enTexte(cles.ouverture)} (1er porteur de clé). </>}
+          {cles.fermeture !== null && <><span style={{ color: '#C62828', fontWeight: 700 }}>🔑 rouge</span> : fermeture à {enTexte(cles.fermeture)} (dernier porteur de clé).</>}
+          {cles.ouverture === null && ' Aucun porteur de clé annoncé pour l’instant.'}
+        </span>
         <span style={{ fontSize: 14 }}><b>Pic</b> · {pic}</span>
         {viens && (
           <span style={{ fontSize: 14 }}>
@@ -300,7 +316,7 @@ function DetailSeance({ seance, recharger }: { seance: SeanceComplete; recharger
         {gens.map((g) => (
           <div key={g.id} className="personne">
             <div className="personne-ligne">
-              <span style={{ fontSize: 14, fontWeight: 700 }}>{g.nom}</span>
+              <span style={{ fontSize: 14, fontWeight: 700 }}>{g.nom}{g.cle && <span className="cle-tag" title="Porteur de clé" aria-label="porteur de clé"> 🔑</span>}</span>
               <span className="note">{noteDe(g.id, g.statut)}</span>
               <span className="plage">{enTexte(g.a)} – {enTexte(g.d)}</span>
             </div>

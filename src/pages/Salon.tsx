@@ -4,20 +4,28 @@ import EnTete from '../components/EnTete.tsx'
 import { useAnnuaire } from '../lib/annuaire.ts'
 import { config } from '../lib/config.ts'
 import { dateHeure } from '../lib/format.ts'
-import { useSession } from '../lib/session.tsx'
+import { useSession, type Membre } from '../lib/session.tsx'
 import { messageErreur, supabase } from '../lib/supabase.ts'
 
-interface Message { id: number; canal: string; auteur: string; texte: string; cree_le: string; supprime: boolean }
+interface Message { id: number; canal: string; auteur: string | null; texte: string; cree_le: string; supprime: boolean; systeme?: boolean }
+type Canal = (typeof config.salon.canaux)[number] & { licences?: string[] }
 
-/** Canaux que mon rôle peut lire (définis dans asbm.config.yaml) */
-export function mesCanaux(role: string | undefined) {
-  return config.salon.canaux.filter((c) => role && c.lire.includes(role))
+/** Canal accessible ? rôle (asbm.config.yaml) + type de licence pour les canaux réservés (ex. Compétitions) */
+function accessible(c: Canal, mode: 'lire' | 'ecrire', m: Pick<Membre, 'role' | 'type_licence'> | null, tousCanaux: boolean) {
+  if (!m || !c[mode].includes(m.role)) return false
+  return !c.licences || tousCanaux || (!!m.type_licence && c.licences.includes(m.type_licence))
+}
+
+/** Canaux que je peux lire (même règle que la base) */
+export function mesCanaux(m: Pick<Membre, 'role' | 'type_licence'> | null, tousCanaux = false) {
+  return (config.salon.canaux as Canal[]).filter((c) => accessible(c, 'lire', m, tousCanaux))
 }
 
 export default function Salon() {
   const { canal } = useParams()
-  const { membre } = useSession()
-  const canaux = mesCanaux(membre?.role)
+  const { membre, peut } = useSession()
+  const tous = peut('salon.tous_canaux')
+  const canaux = mesCanaux(membre, tous)
   const actif = canaux.find((c) => c.id === canal) ?? canaux[0]
   if (!actif) return <p className="contenu alerte">Aucun canal accessible.</p>
   return (
@@ -32,13 +40,14 @@ export default function Salon() {
             </Link>
           ))}
         </nav>
-        <Canal key={actif.id} id={actif.id} peutEcrire={!!membre && actif.ecrire.includes(membre.role)} />
+        {actif.licences && <p className="discret" style={{ margin: 0, fontSize: 13 }}>Réservé aux licences {actif.licences.join(', ')} et au bureau.</p>}
+        <FilCanal key={actif.id} id={actif.id} peutEcrire={accessible(actif, 'ecrire', membre, tous)} />
       </main>
     </div>
   )
 }
 
-function Canal({ id, peutEcrire }: { id: string; peutEcrire: boolean }) {
+function FilCanal({ id, peutEcrire }: { id: string; peutEcrire: boolean }) {
   const { membre } = useSession()
   const { nom, annuaire } = useAnnuaire()
   const [messages, setMessages] = useState<Message[] | null>(null)
@@ -82,11 +91,12 @@ function Canal({ id, peutEcrire }: { id: string; peutEcrire: boolean }) {
     else setMessages((l) => l?.map((x) => (x.id === m.id ? { ...x, supprime: true } : x)) ?? null)
   }
 
-  // met en valeur les @Prénom connus
-  const prenoms = [...new Set([...annuaire.values()].map((f) => f.prenom))]
+  // met en valeur les @prenom.nom (identifiant complet) puis les @Prénom connus
   const rendre = (t: string) => {
-    if (!prenoms.length) return t
-    const re = new RegExp(`(@(?:${prenoms.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')}))\\b`, 'gi')
+    const termes = [...annuaire.values()].flatMap((f) => [f.identifiant, f.prenom]).filter((x): x is string => !!x)
+    if (!termes.length) return t
+    const motifs = [...new Set(termes)].sort((a, b) => b.length - a.length).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    const re = new RegExp(`(@(?:${motifs.join('|')}))(?![\\p{L}\\d_-]|\\.[\\p{L}\\d])`, 'giu')
     return t.split(re).map((morceau, i) => (i % 2 ? <span key={i} className="mention">{morceau}</span> : <Fragment key={i}>{morceau}</Fragment>))
   }
 
@@ -96,6 +106,13 @@ function Canal({ id, peutEcrire }: { id: string; peutEcrire: boolean }) {
       {messages?.length === 0 && <p className="vide">Aucun message. Lance la conversation !</p>}
       <div className="liste" style={{ gap: 10 }}>
         {messages?.map((m) => {
+          if (m.systeme)
+            return (
+              <div key={m.id} className="message-systeme" role="note">
+                <span>{m.texte}</span>
+                <span className="meta">{dateHeure(m.cree_le)}</span>
+              </div>
+            )
           const moi = m.auteur === membre?.id
           return (
             <div key={m.id} className={`message${moi ? ' moi' : ''}`}>
@@ -112,7 +129,7 @@ function Canal({ id, peutEcrire }: { id: string; peutEcrire: boolean }) {
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
       {peutEcrire ? (
         <form className="composer" onSubmit={envoyer}>
-          <textarea className="champ" rows={1} maxLength={2000} placeholder="Message… (@Prénom)" aria-label="Message"
+          <textarea className="champ" rows={1} maxLength={2000} placeholder="Message… (@prenom.nom)" aria-label="Message"
             value={texte} onChange={(e) => setTexte(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer: fine)').matches) { e.preventDefault(); void envoyer() } }} />
           <button className="bouton" disabled={!texte.trim()} aria-label="Envoyer">Envoyer</button>

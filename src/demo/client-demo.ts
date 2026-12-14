@@ -1,19 +1,19 @@
 /**
  * Faux client Supabase pour le mode démo (VITE_DEMO=1) : données fictives en mémoire,
  * pour essayer toute l'appli sur téléphone avant de brancher Supabase. Rien n'est envoyé nulle part.
- * Les règles importantes (stock, reste dû, places…) sont imitées ; la vraie sécurité est dans la base.
+ * Les règles importantes (droits, licences, canaux, annonces dans Général…) sont imitées ; la vraie sécurité est dans la base.
  */
 import brut from '../config.generated.json'
 
 type Ligne = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 type Cfg = {
   droits: Record<string, string[]>
-  delegations: Record<string, { droits: string[] }>
   seances: { regulieres: { jour: number; debut: string; fin: string }[] }
-  tarifs: { licences: { id: string; prix_centimes: number | null }[]; adhesion_salle_centimes: number | null; versements_partiels_max: number }
-  buvette: { produits_depart: { nom: string; prix_vente_centimes: number }[] }
+  tarifs: { licences: { id: string; libelle: string }[] }
   club: { saison_debut: string }
-  roles: Record<string, { unique?: boolean }>
+  roles: Record<string, { unique?: boolean; libelle: string }>
+  acces: { roles_soumis_licence: string[] }
+  salon: { canal_annonces: string; canaux: { id: string; libelle: string; lire: string[]; ecrire: string[]; licences?: string[] }[] }
 }
 const config = brut as unknown as Cfg
 
@@ -35,6 +35,8 @@ const decaler = (jours: number) => {
 }
 const an = Number(auj.slice(0, 4))
 const saison = auj.slice(5) >= config.club.saison_debut ? `${an}-${an + 1}` : `${an - 1}-${an}`
+const finSaison = `${saison.slice(5)}-${config.club.saison_debut}` // lendemain de la fin
+const finAdhesion = new Date(new Date(`${finSaison}T00:00:00Z`).getTime() - 86_400_000).toISOString().slice(0, 10)
 
 // ---------------------------------------------------------------- données
 const db: Record<string, Ligne[]> = {}
@@ -44,7 +46,7 @@ const CLES: Record<string, string[]> = {
   presences: ['seance_id', 'membre_id'], signalement_votes: ['signalement_id', 'membre_id'],
   inscriptions_evenement: ['evenement_id', 'membre_id'], benevolats: ['creneau_id', 'membre_id'],
   annonce_participants: ['annonce_id', 'membre_id'], inscriptions_cours: ['cours_id', 'membre_id'],
-  idee_soutiens: ['idee_id', 'membre_id'], preferences_notifications: ['membre_id', 'type'], membre_delegations: ['membre_id', 'delegation'],
+  idee_soutiens: ['idee_id', 'membre_id'], preferences_notifications: ['membre_id', 'type'], categories_taches: ['id'],
 }
 function ajouter(t: string, l: Ligne): Ligne {
   const ligne = { ...l }
@@ -53,20 +55,21 @@ function ajouter(t: string, l: Ligne): Ligne {
   return ligne
 }
 
-const membres: [string, string, string, string][] = [
-  [MOI, 'Thomas', 'Démo', ROLE], ['m1', 'Sophie', 'Lambert', 'licencie'], ['m2', 'Karim', 'Benali', 'cle_salle'],
-  ['m3', 'Léa', 'Petit', 'invite'], ['m4', 'Marc', 'Durand', 'bureau'], ['m5', 'Nico', 'Thomas', 'licencie'],
-  ['m6', 'Julie', 'Roux', ROLE === 'president' ? 'bureau' : 'president'], ['m7', 'Paul', 'Garcia', 'adherent'],
+const slug = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9.]+/g, '')
+// [id, prénom, nom, rôle, licence] ; Sophie a une licence échue l'an dernier ? non : elle est à jour (sinon pas d'accès)
+const membres: [string, string, string, string, string | null][] = [
+  [MOI, 'Thomas', 'Démo', ROLE, 'competition'], ['m1', 'Sophie', 'Lambert', 'licencie', 'competition'], ['m2', 'Karim', 'Benali', 'cle_salle', 'loisir'],
+  ['m3', 'Léa', 'Petit', 'invite', null], ['m4', 'Marc', 'Durand', 'bureau', 'competition'], ['m5', 'Nico', 'Thomas', 'licencie', 'loisir'],
+  ['m6', 'Julie', 'Roux', ROLE === 'president' ? 'bureau' : 'president', 'loisir'], ['m7', 'Paul', 'Garcia', 'adherent', 'salle'],
+  ['m8', 'Hugo', 'Martin', ROLE === 'informatique' ? 'licencie' : 'informatique', 'decouverte'],
 ]
-for (const [id, prenom, nom, role] of membres)
-  ajouter('membres', { id, prenom, nom, role, actif: true, masquer_bilan: false, email: role === 'invite' ? null : `${prenom.toLowerCase()}@exemple.fr`,
-    type_licence: null, fin_adhesion: null, cree_le: maintenant() })
+for (const [id, prenom, nom, role, licence] of membres)
+  ajouter('membres', { id, prenom, nom, role, actif: true, masquer_bilan: false, email: null,
+    identifiant: role === 'invite' ? null : slug(`${prenom}.${nom}`), type_licence: licence, fin_adhesion: licence ? finAdhesion : null, cree_le: maintenant() })
 const gens = (id: string) => {
   const m = T('membres').find((x) => x.id === id)
-  return m ? { prenom: m.prenom, nom: m.nom } : null
+  return m ? { prenom: m.prenom, nom: m.nom, role: m.role } : null
 }
-const slug = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9.]+/g, '')
-const nomDe = (id: string) => `${gens(id)?.prenom ?? 'Ancien'} ${gens(id)?.nom ?? 'membre'}`
 
 // Séances (10 jours passés → 4 semaines à venir)
 for (let k = -10; k < 28; k++) {
@@ -110,68 +113,37 @@ ajouter('annonces', { type: 'covoiturage', evenement_id: evtLyon.id, seance_id: 
 ajouter('annonces', { type: 'hebergement', evenement_id: evtLyon.id, seance_id: null, titre: 'Airbnb 4 couchages près de la salle', details: '25 € par personne', places: 4, cree_par: 'm4', cree_le: maintenant() })
 ajouter('annonces', { type: 'partenaire', evenement_id: null, seance_id: null, titre: 'Cherche un gardien pour bosser les relances mercredi', details: null, places: 1, cree_par: 'm1', cree_le: maintenant() })
 ajouter('annonces', { type: 'covoiturage', evenement_id: null, seance_id: null, titre: 'Depuis Aubagne les vendredis, 2 places', details: 'Départ 17 h 30', places: 2, cree_par: 'm5', cree_le: maintenant() })
-ajouter('taches', { titre: 'Racheter des gobelets', categorie: 'gobelets', description: null, echeance: decaler(5), evenement_id: null, statut: 'libre', pris_par: null, fait_le: null })
-ajouter('taches', { titre: 'Nettoyer les barres des tables 1 à 4', categorie: 'nettoyage', description: 'Dégraissant dans le placard', echeance: null, evenement_id: null, statut: 'libre', pris_par: null, fait_le: null })
-ajouter('taches', { titre: 'Courses pour l’Open', categorie: 'nourriture', description: 'Chips, gâteaux, eau', echeance: decaler(11), evenement_id: evtOpen.id, statut: 'prise', pris_par: 'm6', fait_le: null })
-ajouter('taches', { titre: 'Sortir les poubelles', categorie: 'fermeture', description: null, echeance: null, evenement_id: null, statut: 'faite', pris_par: 'm2', fait_le: maintenant() })
-ajouter('taches', { titre: 'Changer les balles usées', categorie: 'bricolage', description: null, echeance: null, evenement_id: null, statut: 'faite', pris_par: 'm1', fait_le: maintenant() })
+for (const [ordre, [id, libelle]] of ([['nettoyage', 'Nettoyage'], ['courses', 'Courses'], ['maintenance_baby', 'Maintenance baby'], ['informatique', 'Informatique'],
+  ['administratif', 'Administratif'], ['bricolage', 'Bricolage']] as const).entries())
+  ajouter('categories_taches', { id, libelle, ordre: ordre + 1, actif: true })
+const tacheDemo = (titre: string, categorie: string, duree: number | null, extra: Ligne = {}) =>
+  ajouter('taches', { titre, categorie, description: null, echeance: null, evenement_id: null, statut: 'libre', pris_par: null, fait_le: null, duree_minutes: duree, ...extra })
+tacheDemo('Racheter des gobelets', 'courses', 30, { echeance: decaler(5) })
+tacheDemo('Nettoyer les barres des tables 1 à 4', 'nettoyage', 45, { description: 'Dégraissant dans le placard' })
+tacheDemo('Courses pour l’Open', 'courses', 60, { description: 'Chips, gâteaux, eau', echeance: decaler(11), evenement_id: evtOpen.id, statut: 'prise', pris_par: 'm6' })
+tacheDemo('Mettre à jour la liste des licenciés FFBF', 'administratif', 30, { statut: 'prise', pris_par: MOI })
+tacheDemo('Sortir les poubelles', 'nettoyage', 15, { statut: 'faite', pris_par: 'm2', fait_le: maintenant() })
+tacheDemo('Changer les balles usées', 'maintenance_baby', 60, { statut: 'faite', pris_par: 'm1', fait_le: maintenant() })
 ajouter('signalements', { titre: 'Barre des demis voilée', emplacement: 'Table 3', gravite: 'genant', description: 'Ça accroche en tournant', photo: null, statut: 'ouvert', cree_par: 'm1', cree_le: maintenant(), reponse: null })
 ajouter('signalements', { titre: 'Poignée gardien qui tourne dans le vide', emplacement: 'Table 1', gravite: 'bloquant', description: null, photo: null, statut: 'valide', cree_par: 'm5', cree_le: maintenant(), reponse: 'Pièce commandée' })
 ajouter('signalement_votes', { signalement_id: 1, membre_id: 'm2' })
 ajouter('signalement_votes', { signalement_id: 1, membre_id: 'm4' })
-const msg = (canal: string, auteur: string, texte: string, minutes: number) =>
-  ajouter('messages', { canal, auteur, texte, cree_le: new Date(Date.now() - minutes * 60_000).toISOString(), supprime: false })
+const msg = (canal: string, auteur: string | null, texte: string, minutes: number) =>
+  ajouter('messages', { canal, auteur, texte, systeme: auteur === null, cree_le: new Date(Date.now() - minutes * 60_000).toISOString(), supprime: false })
+msg('general', null, `🏆 Nouveau tournoi : Open Loisir de Marseille, le ${evtOpen.date.split('-').reverse().slice(0, 2).join('/')} (Au club)`, 400)
 msg('general', 'm1', 'Qui vient ce soir ? Je cherche un avant pour une revanche 😄', 180)
 msg('general', 'm2', 'Moi ! J’ouvre à 19 h si personne avant', 170)
-msg('general', 'm4', '@Thomas tu peux ramener la clé de la caisse ?', 60)
-msg('soirees', 'm6', 'Rappel : la salle ferme à 22 h pile vendredi.', 300)
-msg('bureau', 'm6', 'Point trésorerie jeudi après la séance ?', 90)
+msg('general', null, '🧹 Tâche finie par Karim B. : Sortir les poubelles (15 min)', 120)
+msg('general', 'm4', '@thomas.demo tu peux ramener la grille de rechange ? Merci @Nico', 60)
+msg('competitions', 'm1', 'Qui fait l’Open de Lyon en doublette ? Je cherche un gardien.', 240)
+msg('bureau', 'm6', 'Point licences jeudi après la séance ?', 90)
+msg('retours', 'm5', 'Ce serait bien de voir la météo de la salle sur l’accueil 🙂', 600)
 
-// Bureau : trésorerie, licences, buvette
-function mvt(montant: number, sens: string, compte: string, moyen: string | null, categorie: string, libelle: string, extra: Ligne = {}) {
-  return ajouter('mouvements', { date: auj, montant_centimes: montant, sens, compte, moyen, categorie, libelle, membre_avance: null,
-    annule_mouvement: null, ticket: null, cree_par: MOI, cree_le: maintenant(), ...extra })
-}
-mvt(42000, 'entree', 'banque', 'virement', 'subventions', 'Subvention mairie 13004')
-mvt(8500, 'entree', 'caisse', 'especes', 'divers', 'Fond de caisse')
-for (const p of config.buvette.produits_depart)
-  ajouter('produits', { nom: p.nom, prix_vente_centimes: p.prix_vente_centimes, prix_achat_centimes: Math.round(p.prix_vente_centimes * 0.45), seuil_alerte: 5, actif: true })
-ajouter('produits', { nom: 'Orangina', prix_vente_centimes: 150, prix_achat_centimes: 60, seuil_alerte: 5, actif: true })
-for (const p of T('produits')) {
-  const q = p.nom === 'Orangina' ? 6 : 24
-  const m = mvt(p.prix_achat_centimes * q, 'sortie', 'caisse', 'especes', 'achats_stock', `Achat ${q} × ${p.nom}`)
-  ajouter('achats_stock', { produit_id: p.id, quantite: q, prix_achat_unitaire_centimes: p.prix_achat_centimes, paye_avec: 'caisse', avance_par: null, mouvement_id: m.id, cree_le: maintenant() })
-}
-function vente(produit: Ligne, q: number) {
-  const m = mvt(produit.prix_vente_centimes * q, 'entree', 'caisse', 'especes', 'buvette', `Vente ${q} × ${produit.nom}`)
-  return ajouter('ventes', { produit_id: produit.id, quantite: q, prix_unitaire_centimes: produit.prix_vente_centimes, seance_id: null, mouvement_id: m.id,
-    annulee: false, vendu_par: MOI, cree_le: maintenant() })
-}
-vente(T('produits')[0]!, 3)
-vente(T('produits')[1]!, 5)
-const libLicence = (type: string) => (brut as unknown as { tarifs: { licences: { id: string; libelle: string }[] } }).tarifs.licences.find((l) => l.id === type)?.libelle ?? 'Adhésion salle'
-const prixLicence = (type: string) => (type === 'salle' ? config.tarifs.adhesion_salle_centimes : config.tarifs.licences.find((l) => l.id === type)?.prix_centimes) ?? 0
-function adhesion(membre_id: string, type: string, verses: [number, string][]) {
-  const a = ajouter('adhesions', { membre_id, saison, type, montant_centimes: prixLicence(type), formulaire_signe: verses.length > 0, saisie_ffbf: verses.length > 1,
-    autorisation_photo: true, note: null })
-  for (const [montant, moyen] of verses) {
-    const m = mvt(montant, 'entree', moyen === 'virement' ? 'banque' : 'caisse', moyen, 'licences', `${libLicence(type)} ${saison} – ${nomDe(membre_id)}`)
-    ajouter('versements', { adhesion_id: a.id, montant_centimes: montant, moyen, date: auj, mouvement_id: m.id })
-  }
-}
-adhesion('m1', 'competition', [[11000, 'virement']])
-adhesion('m2', 'loisir', [[3500, 'cheque'], [3500, 'especes']])
-adhesion('m4', 'competition', [[5000, 'cheque']])
-adhesion('m5', 'loisir', [])
-adhesion('m7', 'salle', [[7500, 'especes']])
-adhesion(MOI, 'competition', [[6000, 'cheque']])
-ajouter('contenu_caisse', { type: 'formulaire_licence', description: 'Formulaire de Nico T. (à compléter)', membre_id: 'm5', ajoute_le: maintenant(), ajoute_par: 'm6', retire_le: null })
-ajouter('contenu_caisse', { type: 'cheque', description: 'Chèque licence Marc Durand – 50,00 €', membre_id: 'm4', ajoute_le: maintenant(), ajoute_par: 'm6', retire_le: null })
 ajouter('codes_invitation', { code: 'ASBM2026', expire_le: new Date(Date.now() + 10 * 86_400_000).toISOString(), utilisations: 3 })
 
 // Plus
-ajouter('cours', { titre: 'La pissette pour débuter', niveau: 'debutant', description: 'Prise de balle et tir de base.', date: decaler(4), debut: '18:00:00', fin: '19:00:00', places: 6, animateur: 'm4', annule: false })
-ajouter('cours', { titre: 'Relances et passes à la 5', niveau: 'intermediaire', description: null, date: decaler(9), debut: '18:00:00', fin: '19:00:00', places: 4, animateur: 'm2', annule: false })
+ajouter('cours', { titre: 'La grille pour débuter', niveau: 'debutant', description: 'Prise de balle et tir de base.', date: decaler(2), debut: '18:00:00', fin: '19:00:00', places: null, animateur: 'm4', annule: false })
+ajouter('cours', { titre: 'Relances et passes à la 5', niveau: 'intermediaire', description: null, date: decaler(9), debut: '18:00:00', fin: '19:00:00', places: null, animateur: 'm2', annule: false })
 ajouter('inscriptions_cours', { cours_id: 1, membre_id: 'm1' })
 ajouter('inscriptions_cours', { cours_id: 2, membre_id: 'm5' })
 ajouter('idees', { titre: 'Un tableau des scores dans la salle', texte: 'Pour les matchs en 10 points', statut: 'proposee', reponse: null, cree_par: 'm5', cree_le: maintenant() })
@@ -181,12 +153,23 @@ ajouter('idee_soutiens', { idee_id: 2, membre_id: 'm2' })
 ajouter('idee_soutiens', { idee_id: 2, membre_id: 'm4' })
 
 // ---------------------------------------------------------------- droits
-const mesDroits = () => {
-  const role = T('membres').find((m) => m.id === MOI)!.role
-  const d = new Set(Object.entries(config.droits).filter(([, r]) => r.includes(role)).map(([k]) => k))
-  for (const l of T('membre_delegations').filter((x) => x.membre_id === MOI)) for (const k of config.delegations[l.delegation]?.droits ?? []) d.add(k)
-  return d
+const moi = () => T('membres').find((m) => m.id === MOI)!
+const licenceEchue = (m: Ligne) => config.acces.roles_soumis_licence.includes(m.role) && !!m.fin_adhesion && m.fin_adhesion < auj
+const droitsDe = (m: Ligne) => new Set(licenceEchue(m) ? [] : Object.entries(config.droits).filter(([, r]) => r.includes(m.role)).map(([k]) => k))
+const mesDroits = () => droitsDe(moi())
+const peutCanal = (m: Ligne, canal: string, mode: 'lire' | 'ecrire') => {
+  const c = config.salon.canaux.find((x) => x.id === canal)
+  if (!c || !c[mode].includes(m.role) || licenceEchue(m)) return false
+  return !c.licences || c.licences.includes(m.type_licence) || droitsDe(m).has('salon.tous_canaux')
 }
+const nomCourt = (id: string | null) => {
+  const g = id ? gens(id) : null
+  return g ? `${g.prenom} ${g.nom.charAt(0)}.` : 'Quelqu’un'
+}
+const dateFr = (iso: string) => iso.split('-').reverse().slice(0, 2).join('/')
+/** Annonce automatique dans le canal Général (comme les triggers de la base) */
+const annoncer = (texte: string) =>
+  ajouter('messages', { canal: config.salon.canal_annonces, auteur: null, texte, systeme: true, cree_le: maintenant(), supprime: false })
 class ErreurDemo {
   constructor(public message: string, public code = 'P0001') {}
 }
@@ -197,6 +180,20 @@ const exiger = (droit: string) => {
 // ---------------------------------------------------------------- temps réel
 const ecouteurs = new Map<string, Set<() => void>>()
 const prevenir = () => setTimeout(() => ecouteurs.forEach((s) => s.forEach((f) => f())), 30)
+
+/** Ce que les triggers « annonce_auto » publient dans Général */
+function annonceAuto(t: string, l: Ligne) {
+  if (t === 'evenements')
+    annoncer(`${l.type.startsWith('tournoi') ? '🏆 Nouveau tournoi' : '📅 Nouvel évènement'} : ${l.titre}, le ${dateFr(l.date)} (${l.lieu ?? 'Au club'})`)
+  if (t === 'cours') annoncer(`🎯 Nouveau cours : ${l.titre}, le ${dateFr(l.date)} à ${String(l.debut).slice(0, 5).replace(':', ' h ')}`)
+  if (t === 'annonces') annoncer(`🤝 ${nomCourt(l.cree_par)} : ${l.titre}`)
+  if (t === 'taches') annoncer(`🧹 Nouvelle tâche à prendre : ${l.titre}`)
+  if (t === 'idees') annoncer(`💡 Nouvelle idée : ${l.titre}`)
+  if (t === 'signalements') annoncer(`⚠️ Signalement : ${l.titre}${l.emplacement ? ` (${l.emplacement})` : ''}`)
+  if (t === 'seances') annoncer(`📅 Séance exceptionnelle le ${dateFr(l.date)} de ${String(l.debut).slice(0, 5)} à ${String(l.fin).slice(0, 5)}`)
+  if (t === 'ouvertures' && l.type !== 'fermeture') annoncer(`🔑 ${nomCourt(l.membre_id)} ouvre la salle à ${String(l.heure).slice(0, 5)}`)
+  if (t === 'ouvertures' && l.type === 'fermeture') annoncer(`🔑 ${nomCourt(l.membre_id)} fermera la salle à ${String(l.heure).slice(0, 5)}`)
+}
 
 // ---------------------------------------------------------------- requêtes
 type Filtre = (l: Ligne) => boolean
@@ -252,13 +249,14 @@ class Requete implements PromiseLike<{ data: unknown; error: unknown }> {
     }
     if (t === 'inscriptions_cours') {
       const c = T('cours').find((x) => x.id === l.cours_id)
-      if (c && T(t).filter((x) => x.cours_id === c.id).length >= c.places) throw new ErreurDemo('Cours complet.')
+      if (c?.places && T(t).filter((x) => x.cours_id === c.id).length >= c.places) throw new ErreurDemo('Cours complet.')
     }
     if (t === 'benevolats') {
       const c = T('creneaux_benevoles').find((x) => x.id === l.creneau_id)
       if (c && T(t).filter((x) => x.creneau_id === c.id).length >= c.places) throw new ErreurDemo('Ce créneau est déjà couvert.')
     }
-    if (t === 'messages' && l.canal === 'bureau' && !mesDroits().has('caisse.cle')) throw new ErreurDemo('Droit insuffisant', '42501')
+    if (t === 'messages' && !peutCanal(moi(), l.canal, 'ecrire')) throw new ErreurDemo('Droit insuffisant', '42501')
+    if (t === 'categories_taches') exiger('taches.categories')
     if (t === 'taches') exiger('taches.creer')
     if (t === 'seances') exiger('seances.exceptionnelles')
     if (t === 'ouvertures') exiger('cles.prendre')
@@ -268,8 +266,7 @@ class Requete implements PromiseLike<{ data: unknown; error: unknown }> {
       const t = this.table
       if (this.op === 'select') {
         let r = this.lignes().slice(0, this.max).map((l) => this.enrichir(l))
-        if (t === 'mouvements' && !mesDroits().has('tresorerie.lire')) r = []
-        if (t === 'messages') r = r.filter((m) => m.canal !== 'bureau' || mesDroits().has('caisse.cle'))
+        if (t === 'messages') r = r.filter((m) => peutCanal(moi(), m.canal, 'lire'))
         if (t === 'membres') r = r.filter((m) => m.actif)
         if (this.unique === 'single' && !r[0]) return { data: null, error: new ErreurDemo('Introuvable') }
         return { data: structuredClone(this.unique ? r[0] ?? null : r), error: null }
@@ -285,13 +282,15 @@ class Requete implements PromiseLike<{ data: unknown; error: unknown }> {
           if (['messages', 'annonces', 'idees', 'signalements'].includes(t)) l.cree_le = maintenant()
           if (t === 'signalements') Object.assign(l, { statut: 'ouvert', reponse: null })
           if (t === 'idees') Object.assign(l, { statut: 'proposee', reponse: null })
-          if (t === 'taches') Object.assign(l, { statut: 'libre', pris_par: null, fait_le: null })
-          if (t === 'messages') l.supprime = false
-          if (t === 'contenu_caisse') Object.assign(l, { ajoute_le: maintenant(), retire_le: null })
+          if (t === 'taches') Object.assign(l, { statut: 'libre', pris_par: null, fait_le: null, duree_minutes: l.duree_minutes ?? null })
+          if (t === 'messages') Object.assign(l, { supprime: false, systeme: false })
+          if (t === 'categories_taches') Object.assign(l, { actif: true })
           const cles = CLES[t]
           if (cles && T(t).some((x) => cles.every((c) => x[c] === l[c]))) throw new ErreurDemo('Déjà fait.')
           this.controler(l)
-          return ajouter(t, l)
+          const ajoutee = ajouter(t, l)
+          annonceAuto(t, ajoutee)
+          return ajoutee
         })
         prevenir()
         const d = structuredClone(liste)
@@ -308,6 +307,7 @@ class Requete implements PromiseLike<{ data: unknown; error: unknown }> {
         return { data: null, error: null }
       }
       if (this.op === 'update') {
+        if (t === 'categories_taches') exiger('taches.categories')
         for (const l of this.lignes()) Object.assign(l, this.valeur)
         prevenir()
         return { data: null, error: null }
@@ -326,11 +326,6 @@ class Requete implements PromiseLike<{ data: unknown; error: unknown }> {
 }
 
 // ---------------------------------------------------------------- fonctions (RPC)
-const stock = (id: number) =>
-  T('achats_stock').filter((a) => a.produit_id === id).reduce((s, a) => s + a.quantite, 0) -
-  T('ventes').filter((v) => v.produit_id === id && !v.annulee).reduce((s, v) => s + v.quantite, 0) +
-  T('inventaires').filter((i) => i.produit_id === id).reduce((s, i) => s + i.ecart, 0)
-const soldeCompte = (c: string) => T('mouvements').filter((m) => m.compte === c).reduce((s, m) => s + (m.sens === 'entree' ? 1 : -1) * m.montant_centimes, 0)
 const tache = (id: number) => T('taches').find((t) => t.id === id)!
 
 const rpcs: Record<string, (a: Ligne) => unknown> = {
@@ -359,130 +354,40 @@ const rpcs: Record<string, (a: Ligne) => unknown> = {
     exiger('taches.prendre')
     const t = tache(a.p_tache)
     if (t.statut === 'prise' && t.pris_par !== MOI) throw new ErreurDemo('Cette tâche est prise par quelqu’un d’autre.')
-    Object.assign(t, { statut: 'faite', pris_par: t.pris_par ?? MOI, fait_le: maintenant() })
+    Object.assign(t, { statut: 'faite', pris_par: t.pris_par ?? MOI, fait_le: maintenant(), duree_minutes: a.p_duree_minutes ?? t.duree_minutes })
+    annoncer(`✅ Tâche finie par ${nomCourt(MOI)} : ${t.titre}${t.duree_minutes ? ` (${t.duree_minutes} min)` : ''}`)
   },
   traiter_signalement: (a) => {
     exiger('signalements.valider')
     const s = T('signalements').find((x) => x.id === a.p_id)!
     Object.assign(s, { statut: a.p_statut, reponse: a.p_reponse || null })
     if (a.p_creer_tache && a.p_statut === 'valide')
-      ajouter('taches', { titre: `Réparer : ${s.titre}`, categorie: 'bricolage', description: s.description, echeance: null, statut: 'libre', pris_par: null, fait_le: null })
+      ajouter('taches', { titre: `Réparer : ${s.titre}`, categorie: 'maintenance_baby', description: s.description, echeance: null, statut: 'libre', pris_par: null, fait_le: null, duree_minutes: null })
   },
   bilan_ag: () => {
     exiger('bilan_ag.voir')
     return T('membres')
       .map((m) => {
-        const taches = T('taches').filter((t) => t.statut === 'faite' && t.pris_par === m.id).length
+        const faites = T('taches').filter((t) => t.statut === 'faite' && t.pris_par === m.id)
         const ouvertures = T('ouvertures').filter((o) => o.membre_id === m.id && T('seances').find((s) => s.id === o.seance_id)!.date <= auj).length
-        const benevolats = T('benevolats').filter((b) => b.membre_id === m.id).length
-        return { membre: m.masquer_bilan ? 'Membre anonyme' : `${m.prenom} ${m.nom}`, taches, ouvertures, benevolats, total: taches + ouvertures + benevolats }
+        const bens = T('benevolats').filter((b) => b.membre_id === m.id)
+        const mnBen = bens.reduce((s, b) => {
+          const c = T('creneaux_benevoles').find((x) => x.id === b.creneau_id)!
+          const mn = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5))
+          return s + mn(c.fin) - mn(c.debut)
+        }, 0)
+        const taches = faites.length
+        const benevolats = bens.length
+        return { membre: m.masquer_bilan ? 'Membre anonyme' : `${m.prenom} ${m.nom}`, taches, ouvertures, benevolats, total: taches + ouvertures + benevolats,
+          minutes: faites.reduce((s, t) => s + (t.duree_minutes ?? 0), 0) + mnBen }
       })
       .filter((l) => l.total > 0)
-      .sort((a, b) => b.total - a.total)
-  },
-  soldes: () => {
-    if (!mesDroits().has('tresorerie.lire') && !mesDroits().has('caisse.cle')) throw new ErreurDemo('Droit insuffisant', '42501')
-    return [{ compte: 'caisse', solde_centimes: soldeCompte('caisse') }, { compte: 'banque', solde_centimes: soldeCompte('banque') },
-      { compte: 'avances', solde_centimes: -soldeCompte('avance') }]
-  },
-  avances_a_rembourser: () => {
-    const par = new Map<string, number>()
-    for (const m of T('mouvements').filter((x) => x.compte === 'avance'))
-      par.set(m.membre_avance, (par.get(m.membre_avance) ?? 0) + (m.sens === 'sortie' ? 1 : -1) * m.montant_centimes)
-    return [...par].filter(([, v]) => v > 0).map(([id, v]) => ({ membre_id: id, nom: nomDe(id), du_centimes: v }))
-  },
-  ajouter_mouvement: (a) => {
-    exiger('tresorerie.ecrire')
-    mvt(a.p_montant, a.p_sens, a.p_compte, a.p_moyen, a.p_categorie, a.p_libelle, { date: a.p_date })
-  },
-  annuler_mouvement: (a) => {
-    exiger('tresorerie.ecrire')
-    const m = T('mouvements').find((x) => x.id === a.p_id)!
-    if (m.annule_mouvement || T('mouvements').some((x) => x.annule_mouvement === m.id)) throw new ErreurDemo('Déjà annulé.')
-    mvt(m.montant_centimes, m.sens === 'entree' ? 'sortie' : 'entree', m.compte, m.moyen, m.categorie, `Annulation : ${m.libelle}`,
-      { annule_mouvement: m.id, membre_avance: m.membre_avance })
-  },
-  deposer_banque: (a) => {
-    exiger('caisse.cle')
-    mvt(a.p_montant, 'sortie', 'caisse', a.p_moyen, 'transferts', 'Dépôt en banque')
-    mvt(a.p_montant, 'entree', 'banque', a.p_moyen, 'transferts', 'Dépôt de la caisse')
-  },
-  rembourser_avance: (a) => {
-    exiger('tresorerie.ecrire')
-    mvt(a.p_montant, 'sortie', a.p_compte, a.p_moyen, 'remboursements', `Remboursement avance ${nomDe(a.p_membre)}`, { membre_avance: a.p_membre })
-    mvt(a.p_montant, 'entree', 'avance', null, 'remboursements', `Avance remboursée à ${nomDe(a.p_membre)}`, { membre_avance: a.p_membre })
-  },
-  compter_caisse: (a) => {
-    exiger('caisse.cle')
-    return a.p_montant - soldeCompte('caisse')
-  },
-  creer_adhesion: (a) => {
-    exiger('licences.ecrire')
-    const prix = a.p_type === 'salle' ? config.tarifs.adhesion_salle_centimes : config.tarifs.licences.find((l) => l.id === a.p_type)?.prix_centimes
-    if (prix == null) throw new ErreurDemo(`Tarif « ${a.p_type} » à compléter dans asbm.config.yaml.`)
-    if (T('adhesions').some((x) => x.membre_id === a.p_membre && x.saison === a.p_saison)) throw new ErreurDemo('Déjà une adhésion cette saison.')
-    const m = T('membres').find((x) => x.id === a.p_membre)!
-    if (m.role === 'invite') m.role = a.p_type === 'salle' ? 'adherent' : 'licencie'
-    return ajouter('adhesions', { membre_id: a.p_membre, saison: a.p_saison, type: a.p_type, montant_centimes: prix, formulaire_signe: false,
-      saisie_ffbf: false, autorisation_photo: false, note: null }).id
-  },
-  encaisser_versement: (a) => {
-    exiger('licences.ecrire')
-    const ad = T('adhesions').find((x) => x.id === a.p_adhesion)!
-    const vs = T('versements').filter((v) => v.adhesion_id === ad.id)
-    const reste = ad.montant_centimes - vs.reduce((s, v) => s + v.montant_centimes, 0)
-    if (a.p_montant > reste) throw new ErreurDemo(`Le versement dépasse le reste dû (${(reste / 100).toFixed(2)} €).`)
-    if (vs.length >= config.tarifs.versements_partiels_max) throw new ErreurDemo('Nombre maximum de versements atteint.')
-    const m = mvt(a.p_montant, 'entree', a.p_moyen === 'virement' ? 'banque' : 'caisse', a.p_moyen, 'licences', `${libLicence(ad.type)} ${ad.saison} – ${nomDe(ad.membre_id)}`)
-    if (a.p_moyen === 'cheque')
-      ajouter('contenu_caisse', { type: 'cheque', description: `Chèque licence ${nomDe(ad.membre_id)} – ${(a.p_montant / 100).toFixed(2)} €`,
-        membre_id: ad.membre_id, ajoute_le: maintenant(), ajoute_par: MOI, retire_le: null })
-    return ajouter('versements', { adhesion_id: ad.id, montant_centimes: a.p_montant, moyen: a.p_moyen, date: auj, mouvement_id: m.id }).id
-  },
-  relancer_adhesion: () => exiger('licences.ecrire'),
-  stock_buvette: () => {
-    if (!mesDroits().has('buvette.vendre') && !mesDroits().has('buvette.stock')) throw new ErreurDemo('Droit insuffisant', '42501')
-    return T('produits')
-      .filter((p) => p.actif)
-      .map((p) => ({ ...p, stock: stock(p.id), vendus_mois: T('ventes').filter((v) => v.produit_id === p.id && !v.annulee).reduce((s, v) => s + v.quantite, 0) }))
-      .sort((a: Ligne, b: Ligne) => a.nom.localeCompare(b.nom))
-  },
-  vendre: (a) => {
-    exiger('buvette.vendre')
-    const p = T('produits').find((x) => x.id === a.p_produit)!
-    if (stock(p.id) < a.p_quantite) throw new ErreurDemo(`Plus de « ${p.nom} » en stock.`)
-    const v = vente(p, a.p_quantite)
-    if (stock(p.id) <= p.seuil_alerte && !T('taches').some((t) => t.titre === `Racheter : ${p.nom}` && t.statut !== 'faite'))
-      ajouter('taches', { titre: `Racheter : ${p.nom}`, categorie: 'achats', description: null, echeance: null, statut: 'libre', pris_par: null, fait_le: null })
-    return v.id
-  },
-  annuler_vente: (a) => {
-    const v = T('ventes').find((x) => x.id === a.p_vente)!
-    v.annulee = true
-    mvt(v.prix_unitaire_centimes * v.quantite, 'sortie', 'caisse', 'especes', 'buvette', `Annulation vente n° ${v.id}`, { annule_mouvement: v.mouvement_id })
-  },
-  ajouter_stock: (a) => {
-    exiger('buvette.stock')
-    let p = T('produits').find((x) => x.id === a.p_produit)
-    if (!p) p = ajouter('produits', { nom: a.p_nom, prix_vente_centimes: a.p_prix_vente, prix_achat_centimes: a.p_prix_achat, seuil_alerte: 5, actif: true })
-    else Object.assign(p, { prix_vente_centimes: a.p_prix_vente, prix_achat_centimes: a.p_prix_achat })
-    const m = mvt(a.p_prix_achat * a.p_quantite, 'sortie', a.p_paye_avec, a.p_paye_avec === 'caisse' ? 'especes' : a.p_paye_avec === 'banque' ? 'virement' : null,
-      'achats_stock', `Achat ${a.p_quantite} × ${p.nom}`, { membre_avance: a.p_paye_avec === 'avance' ? a.p_avance_par : null })
-    for (const t of T('taches').filter((x) => x.titre === `Racheter : ${p!.nom}` && x.statut !== 'faite'))
-      Object.assign(t, { statut: 'faite', pris_par: MOI, fait_le: maintenant() })
-    return ajouter('achats_stock', { produit_id: p.id, quantite: a.p_quantite, prix_achat_unitaire_centimes: a.p_prix_achat, paye_avec: a.p_paye_avec,
-      avance_par: a.p_avance_par, mouvement_id: m.id }).id
-  },
-  faire_inventaire: (a) => {
-    exiger('buvette.stock')
-    const ecart = a.p_stock_compte - stock(a.p_produit)
-    if (ecart) ajouter('inventaires', { produit_id: a.p_produit, ecart })
-    return ecart
+      .sort((a, b) => b.minutes - a.minutes || b.total - a.total)
   },
   liste_membres: () => {
     exiger('membres.inviter')
     return T('membres')
-      .map((m) => ({ ...m, delegations: T('membre_delegations').filter((d) => d.membre_id === m.id).map((d) => d.delegation),
+      .map((m) => ({ ...m, delegations: [],
         identifiant: m.identifiant ?? (m.role === 'invite' ? null : slug(`${m.prenom}.${m.nom}`)),
       compte: m.role !== 'invite',
       seances_venues: T('presences').filter((p) => p.membre_id === m.id && T('seances').find((s) => s.id === p.seance_id)!.date <= auj).length }))
@@ -492,14 +397,20 @@ const rpcs: Record<string, (a: Ligne) => unknown> = {
     exiger('membres.changer_role')
     const m = T('membres').find((x) => x.id === a.p_membre)!
     if (config.roles[m.role]?.unique) throw new ErreurDemo(`Pour quitter le rôle « ${m.role} », donnez-le à quelqu'un d'autre.`)
+    if (config.roles[a.p_role]?.unique && moi().role !== a.p_role) throw new ErreurDemo('Seul le président actuel peut transmettre la présidence.')
     if (config.roles[a.p_role]?.unique) for (const x of T('membres').filter((y) => y.role === a.p_role)) x.role = 'bureau'
     m.role = a.p_role
+    annoncer(`👤 ${nomCourt(m.id)} est maintenant « ${config.roles[a.p_role]?.libelle ?? a.p_role} »`)
   },
-  changer_delegation: (a) => {
-    exiger('membres.changer_role')
-    db.membre_delegations = T('membre_delegations').filter((d) => !(d.membre_id === a.p_membre && d.delegation === a.p_delegation))
-    if (a.p_accorder) ajouter('membre_delegations', { membre_id: a.p_membre, delegation: a.p_delegation })
+  valider_licence: (a) => {
+    exiger('licences.ecrire')
+    if (a.p_type !== 'salle' && !config.tarifs.licences.some((l) => l.id === a.p_type)) throw new ErreurDemo(`Type de licence inconnu : ${a.p_type}`)
+    const m = T('membres').find((x) => x.id === a.p_membre)!
+    Object.assign(m, { type_licence: a.p_type, fin_adhesion: finAdhesion, actif: true })
+    if (m.role === 'invite') m.role = a.p_type === 'salle' ? 'adherent' : 'licencie'
+    return finAdhesion
   },
+  fin_saison: () => finAdhesion,
   activer_membre: (a) => {
     exiger('membres.changer_role')
     T('membres').find((m) => m.id === a.p_membre)!.actif = a.p_actif
@@ -581,8 +492,10 @@ export const clientDemo = {
         return { data: { identifiant: m.identifiant, code }, error: null }
       }
       const identifiant = slug(`${body.prenom}.${body.nom}`)
-      ajouter('membres', { id: `m${Date.now()}`, prenom: body.prenom, nom: body.nom, identifiant, email: null, role: body.role, actif: true,
-        masquer_bilan: false, cree_le: maintenant() })
+      const nouveau = ajouter('membres', { id: `m${Date.now()}`, prenom: body.prenom, nom: body.nom, identifiant, email: null, role: body.role, actif: true,
+        masquer_bilan: false, type_licence: body.type_licence ?? null, fin_adhesion: body.type_licence ? finAdhesion : null, cree_le: maintenant() })
+      if (body.role !== 'invite') annoncer(`👋 Bienvenue à ${nomCourt(nouveau.id)} !`)
+      prevenir()
       return { data: { identifiant, code }, error: null }
     },
   },

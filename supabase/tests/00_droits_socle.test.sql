@@ -36,7 +36,8 @@ select is_empty($$ select p.proname from pg_proc p join pg_namespace n on n.oid 
 -- 2. La matrice en base correspond au fichier config (échantillon)
 select ok(exists (select 1 from public.role_droits where role = 'president' and droit = 'tournois.officiels.creer'), 'président : tournois officiels');
 select ok(not exists (select 1 from public.role_droits where role = 'bureau' and droit = 'tournois.officiels.creer'), 'bureau : pas de tournoi officiel');
-select ok(exists (select 1 from public.delegation_droits where delegation = 'compta' and droit = 'tresorerie.lire'), 'délégation compta');
+select is_empty($$ select droit from public.role_droits where droit like 'tresorerie.%' or droit like 'buvette.%' or droit = 'caisse.cle' $$,
+  'compta retirée : personne n''a de droit de trésorerie, caisse ou buvette');
 
 -- ---------- Anonyme ----------
 set local role anon;
@@ -103,7 +104,8 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000001"}';
 select throws_ok($$ select public.changer_role('10000000-0000-0000-0000-000000000001', 'bureau') $$, 'P0001', null,
   'président : ne quitte pas son rôle sans le transmettre');
-select lives_ok($$ select public.changer_delegation('10000000-0000-0000-0000-000000000002', 'compta', true) $$, 'président : délègue la compta');
+select throws_ok($$ select public.changer_delegation('10000000-0000-0000-0000-000000000002', 'compta', true) $$, '23503', null,
+  'plus de délégation compta');
 select lives_ok($$ select public.changer_role('10000000-0000-0000-0000-000000000002', 'president') $$, 'président : transmet le rôle');
 reset role;
 select is((select string_agg(role, ',' order by id) from public.membres where id in

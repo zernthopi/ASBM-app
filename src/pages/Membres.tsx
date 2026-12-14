@@ -4,6 +4,7 @@ import EnTete from '../components/EnTete.tsx'
 import { chargerAnnuaire } from '../lib/annuaire.ts'
 import { config } from '../lib/config.ts'
 import { dateCourte } from '../lib/format.ts'
+import { libelleLicence, licenceEchue, saisonCourante, soumisLicence } from '../lib/licence.ts'
 import { useSession } from '../lib/session.tsx'
 import { messageErreur, supabase } from '../lib/supabase.ts'
 import { tenter, useDonnees } from '../lib/useDonnees.ts'
@@ -16,18 +17,17 @@ const roles = Object.entries(config.roles) as [string, { libelle: string; unique
 const libelleRole = (r: string) => config.roles[r as keyof typeof config.roles]?.libelle ?? r
 
 /** Ce que chaque accréditation permet (lisible), d'après la matrice des droits */
-function droitsDe(role: string, delegations: string[]) {
-  const d = new Set(Object.entries(config.droits).filter(([, rs]) => rs.includes(role)).map(([k]) => k))
-  for (const dl of delegations) for (const k of config.delegations[dl as keyof typeof config.delegations]?.droits ?? []) d.add(k)
-  return d
+function droitsDe(role: string) {
+  return new Set(Object.entries(config.droits).filter(([, rs]) => (rs as string[]).includes(role)).map(([k]) => k))
 }
 const RESUMES: [string, string][] = [
-  ['cles.prendre', 'prendre les clés'], ['caisse.cle', 'tenir la caisse'], ['tresorerie.ecrire', 'faire la compta'],
-  ['licences.ecrire', 'gérer les licences'], ['buvette.vendre', 'vendre à la buvette'], ['taches.creer', 'créer des tâches'],
-  ['tournois.officiels.creer', 'créer les tournois officiels'], ['membres.changer_role', 'changer les accès'], ['salon.ecrire', 'écrire dans le salon'],
+  ['cles.prendre', 'prendre les clés'], ['licences.ecrire', 'valider les licences'], ['taches.creer', 'créer des tâches'],
+  ['tournois.officiels.creer', 'créer les tournois officiels'], ['membres.inviter', 'créer des comptes et des codes'],
+  ['membres.changer_role', 'changer les accès'], ['salon.ecrire', 'écrire dans le salon'], ['bilan_ag.voir', 'voir le bilan d’AG'],
 ]
+const TYPES_LICENCE: [string, string][] = [...config.tarifs.licences.map((l) => [l.id, l.libelle] as [string, string]), ['salle', 'Adhésion salle']]
 
-/** Membres et accès : accréditations (président), délégation compta, invitations, code du club. */
+/** Membres et accès : comptes et codes, accréditations, licences de la saison, code du club. */
 export default function Membres() {
   const { peut, membre: moi } = useSession()
   const liste = useDonnees<Membre[]>(() => supabase.rpc('liste_membres'))
@@ -66,13 +66,14 @@ export default function Membres() {
                 aria-expanded={ouvert === m.id} onClick={() => setOuvert(ouvert === m.id ? null : m.id)}>
                 <span className="titre">{m.prenom} {m.nom}{m.id === moi?.id ? ' (toi)' : ''}</span>
                 <span className={`etiquette${m.role === 'president' || m.role === 'bureau' ? ' sombre' : ''}`}>{libelleRole(m.role)}</span>
-                {m.delegations.includes('compta') && <span className="etiquette ok">compta</span>}
+                {licenceEchue(m) && <span className="etiquette attention">licence échue</span>}
               </button>
               <span className="discret">
                 {m.identifiant ? `Identifiant : ${m.identifiant}` : m.role === 'invite' ? 'invité (code du club)' : 'pas encore de code'}{m.role === 'invite' ? ` · ${m.seances_venues}/${config.invites.seances_essai} séances d'essai` : ''}
-                {m.fin_adhesion ? ` · adhésion jusqu'au ${dateCourte(m.fin_adhesion)}` : ''}
+                {m.role !== 'invite' && ` · ${libelleLicence(m.type_licence)}${m.fin_adhesion ? ` jusqu'au ${dateCourte(m.fin_adhesion)}` : soumisLicence(m.role) ? ' (à valider)' : ''}`}
               </span>
               {ouvert === m.id && m.role !== 'invite' && <NouveauCode m={m} apres={recharger} />}
+              {ouvert === m.id && peut('licences.ecrire') && <FicheLicence m={m} apres={recharger} />}
               {ouvert === m.id && peut('membres.changer_role') && <FicheAcces m={m} estMoi={m.id === moi?.id} apres={recharger} setErreur={setErreur} />}
             </div>
           ))}
@@ -82,11 +83,42 @@ export default function Membres() {
   )
 }
 
+/** Licence de la saison : sans validation, l'accès est coupé à la rentrée suivante (config acces.roles_soumis_licence). */
+function FicheLicence({ m, apres }: { m: Membre; apres: () => Promise<void> }) {
+  const saison = saisonCourante()
+  const [type, setType] = useState(m.type_licence ?? config.tarifs.licences[0]!.id)
+  const [erreur, setErreur] = useState<string | null>(null)
+  const [ok, setOk] = useState<string | null>(null)
+  async function valider() {
+    setErreur(null)
+    const { data, error } = await supabase.rpc('valider_licence', { p_membre: m.id, p_type: type, p_saison: saison })
+    if (error) return setErreur(messageErreur(error))
+    setOk(`Licence ${libelleLicence(type)} validée jusqu'au ${dateCourte(String(data))}.`)
+    await apres()
+  }
+  return (
+    <div className="formulaire" style={{ marginTop: 6 }}>
+      <span style={{ fontWeight: 700 }}>Licence {saison}</span>
+      <div className="produit">
+        <select className="champ nom" aria-label="Type de licence" value={type} onChange={(e) => setType(e.target.value)}>
+          {TYPES_LICENCE.map(([id, l]) => <option key={id} value={id}>{l}</option>)}
+        </select>
+        <button className="petit-bouton plein" onClick={valider}>Valider</button>
+      </div>
+      {soumisLicence(m.role) && (
+        <span className="discret" style={{ fontSize: 12 }}>Sans licence validée pour la saison, l'accès à l'appli est coupé le 1er septembre.</span>
+      )}
+      {ok && <p className="discret" role="status" style={{ margin: 0 }}>{ok}</p>}
+      {erreur && <p className="erreur">{erreur}</p>}
+    </div>
+  )
+}
+
 function FicheAcces({ m, estMoi, apres, setErreur }: { m: Membre; estMoi: boolean; apres: () => Promise<void>; setErreur: (e: string | null) => void }) {
   const [role, setRole] = useState(m.role)
-  const [compta, setCompta] = useState(m.delegations.includes('compta'))
-  const avant = droitsDe(m.role, m.delegations)
-  const apresChgt = droitsDe(role, compta ? ['compta'] : [])
+  const { membre: moi } = useSession()
+  const avant = droitsDe(m.role)
+  const apresChgt = droitsDe(role)
   const gagne = RESUMES.filter(([d]) => apresChgt.has(d) && !avant.has(d)).map(([, l]) => l)
   const perd = RESUMES.filter(([d]) => avant.has(d) && !apresChgt.has(d)).map(([, l]) => l)
   const changeUnique = config.roles[role as keyof typeof config.roles]?.unique && role !== m.role
@@ -94,8 +126,6 @@ function FicheAcces({ m, estMoi, apres, setErreur }: { m: Membre; estMoi: boolea
   async function enregistrer() {
     if (changeUnique && !window.confirm(`${m.prenom} devient ${libelleRole(role)}. Le titulaire actuel passe au bureau. Continuer ?`)) return
     if (role !== m.role && !(await tenter(() => supabase.rpc('changer_role', { p_membre: m.id, p_role: role }), setErreur))) return
-    if (compta !== m.delegations.includes('compta') &&
-        !(await tenter(() => supabase.rpc('changer_delegation', { p_membre: m.id, p_delegation: 'compta', p_accorder: compta }), setErreur))) return
     await apres()
   }
   const activer = async () => {
@@ -107,22 +137,21 @@ function FicheAcces({ m, estMoi, apres, setErreur }: { m: Membre; estMoi: boolea
         {roles.map(([id, r]) => (
           <label key={id} className="interrupteur" style={{ minHeight: 40 }}>
             <span>{r.libelle}</span>
-            <input type="radio" name={`role-${m.id}`} checked={role === id} disabled={estMoi && !!config.roles[m.role as keyof typeof config.roles]?.unique}
+            <input type="radio" name={`role-${m.id}`} checked={role === id}
+              disabled={(estMoi && !!config.roles[m.role as keyof typeof config.roles]?.unique)
+                || (!!config.roles[m.role as keyof typeof config.roles]?.unique && !estMoi)
+                || (!!r.unique && moi?.role !== id)}
               onChange={() => setRole(id)} style={{ width: 22, height: 22 }} />
           </label>
         ))}
       </div>
-      {(role === 'bureau' || role === 'president') && (
-        <label className="interrupteur"><span>Délégation compta (trésorier)</span>
-          <input type="checkbox" role="switch" checked={compta} onChange={(e) => setCompta(e.target.checked)} /></label>
-      )}
       {(gagne.length > 0 || perd.length > 0) && (
         <p className="alerte" style={{ margin: 0 }}>
           {gagne.length > 0 && <>Pourra : {gagne.join(', ')}. </>}{perd.length > 0 && <>Ne pourra plus : {perd.join(', ')}.</>}
         </p>
       )}
       <div className="actions">
-        <button className="petit-bouton plein" disabled={role === m.role && compta === m.delegations.includes('compta')} onClick={enregistrer}>Enregistrer</button>
+        <button className="petit-bouton plein" disabled={role === m.role} onClick={enregistrer}>Enregistrer</button>
         {!estMoi && <button className="petit-bouton" onClick={activer}>{m.actif ? 'Désactiver' : 'Réactiver'}</button>}
       </div>
       <span className="discret" style={{ fontSize: 12 }}>Chaque changement est enregistré (qui, quand, quoi).</span>
@@ -174,6 +203,7 @@ function Invitation({ apres }: { apres: () => Promise<void> }) {
   const [prenom, setPrenom] = useState('')
   const [nom, setNom] = useState('')
   const [role, setRole] = useState('licencie')
+  const [licence, setLicence] = useState(config.tarifs.licences.find((l) => l.id === 'loisir')?.id ?? config.tarifs.licences[0]!.id)
   const [erreur, setErreur] = useState<string | null>(null)
   const [occupe, setOccupe] = useState(false)
   const [resultat, setResultat] = useState<{ identifiant: string; code: string; nom: string } | null>(null)
@@ -181,7 +211,7 @@ function Invitation({ apres }: { apres: () => Promise<void> }) {
     e.preventDefault()
     setOccupe(true)
     setErreur(null)
-    const { data, error } = await supabase.functions.invoke('inviter', { body: { action: 'creer', prenom, nom, role } })
+    const { data, error } = await supabase.functions.invoke('inviter', { body: { action: 'creer', prenom, nom, role, type_licence: licence || null } })
     setOccupe(false)
     const r = data as { identifiant?: string; code?: string; erreur?: string } | null
     if (error || r?.erreur || !r?.code) return setErreur(r?.erreur ?? messageErreur(error))
@@ -200,6 +230,10 @@ function Invitation({ apres }: { apres: () => Promise<void> }) {
       </div>
       <select className="champ" aria-label="Accréditation" value={role} onChange={(e) => setRole(e.target.value)}>
         {roles.filter(([id, r]) => !r.unique && id !== 'invite').map(([id, r]) => <option key={id} value={id}>{r.libelle}</option>)}
+      </select>
+      <select className="champ" aria-label="Licence" value={licence} onChange={(e) => setLicence(e.target.value)}>
+        {TYPES_LICENCE.map(([id, l]) => <option key={id} value={id}>{l} {saisonCourante()}</option>)}
+        <option value="">Pas de licence</option>
       </select>
       <span className="discret" style={{ fontSize: 12 }}>Pas d'e-mail : l'appli crée un identifiant et un code à 6 chiffres à lui donner en main propre (ou par SMS).</span>
       <button className="bouton" disabled={occupe}>{occupe ? 'Création…' : 'Créer le compte'}</button>

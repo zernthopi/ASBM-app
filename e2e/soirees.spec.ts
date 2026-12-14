@@ -9,7 +9,7 @@ test('agenda : les soirées à venir et leur clé', async ({ page }) => {
 
 test('créneau : je viens 17 h 15 – 23 h et je prends la clé', async ({ page }) => {
   await page.goto('/#/agenda')
-  await page.locator('a.carte-seance:not(.passee)').first().click()
+  await page.locator('a.carte-seance:not(.passee):not([class*=rdv-])').first().click()
   await expect(page.getByRole('heading', { name: 'Affluence prévue' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Oui', exact: true }).click()
@@ -33,10 +33,22 @@ test('créneau : je viens 17 h 15 – 23 h et je prends la clé', async ({ page 
 
 test('créneau : la courbe suit mes horaires', async ({ page }) => {
   await page.goto('/#/agenda')
-  await page.locator('a.carte-seance:not(.passee)').nth(1).click()
+  await page.locator('a.carte-seance:not(.passee):not([class*=rdv-])').nth(1).click()
   const pic = page.getByText(/^Pic/).locator('..')
   const avant = await page.locator('span', { hasText: /^Pic/ }).innerText()
   await page.getByRole('button', { name: 'Oui', exact: true }).click()
   await expect(page.locator('span', { hasText: /^Pic/ })).not.toHaveText(avant)
   await expect(pic).toBeVisible()
+})
+
+test('créneau : clés des porteurs et repères d’ouverture / fermeture sur la courbe', async ({ page }) => {
+  await page.goto('/#/agenda')
+  await page.locator('a.carte-seance:not(.passee):not([class*=rdv-])').first().click()
+  // Karim (clé de la salle) arrive le premier des porteurs de clé à 19 h, Marc (bureau) ferme à 22 h
+  await expect(page.locator('.personne', { hasText: 'Karim' }).getByLabel('porteur de clé')).toBeVisible()
+  await expect(page.locator('.personne', { hasText: 'Sophie' }).getByLabel('porteur de clé')).toHaveCount(0)
+  await expect(page.locator('path[data-cle="ouverture"]')).toHaveAttribute('stroke-dasharray', '5 3')
+  await expect(page.locator('path[data-cle="fermeture"]')).toHaveCount(1)
+  await expect(page.getByText(/salle ouverte à 19 h/)).toBeVisible()
+  await expect(page.getByText(/fermeture à 22 h/)).toBeVisible()
 })

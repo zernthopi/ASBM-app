@@ -8,6 +8,7 @@ import { CHAMPS_SEANCE, fermeur, minutes, nomCourt, ouvreurs, versPersonnes, typ
 import { useSession } from '../lib/session.tsx'
 import { messageErreur, supabase } from '../lib/supabase.ts'
 import { titreCourt } from './Creneau.tsx'
+import { libelleGenre, useAutres, type AutreRendezVous } from '../lib/agenda.ts'
 
 /** Lundi de la semaine d'une date ISO */
 function lundi(iso: string) {
@@ -42,11 +43,17 @@ export default function Agenda() {
       .then(({ data, error }) => (error ? setErreur(messageErreur(error)) : setSeances(data as unknown as SeanceComplete[])))
   }, [lunAuj])
 
+  const autres = useAutres(lunAuj)
   const visibles = (seances ?? []).filter((s) => !miennes || s.presences.some((p) => p.membre_id === membre?.id))
-  const semaines = new Map<string, SeanceComplete[]>()
-  for (const s of visibles) {
-    const k = lundi(s.date)
-    semaines.set(k, [...(semaines.get(k) ?? []), s])
+  type Element = { k: 'seance'; date: string; debut: number; s: SeanceComplete } | { k: 'autre'; date: string; debut: number; a: AutreRendezVous }
+  const elements: Element[] = [
+    ...visibles.map((s) => ({ k: 'seance' as const, date: s.date, debut: minutes(s.debut), s })),
+    ...(miennes ? [] : autres.map((a) => ({ k: 'autre' as const, date: a.date, debut: a.debut, a }))),
+  ].sort((x, y) => x.date.localeCompare(y.date) || x.debut - y.debut)
+  const semaines = new Map<string, Element[]>()
+  for (const e of elements) {
+    const k = lundi(e.date)
+    semaines.set(k, [...(semaines.get(k) ?? []), e])
   }
   const { pas_minutes, poids_peut_etre, echelle } = config.affluence
 
@@ -54,7 +61,7 @@ export default function Agenda() {
     <div className="ecran">
       <header className="entete">
         <h1 className="dsp">Agenda</h1>
-        <p>Soirées du club et séances exceptionnelles</p>
+        <p>Entraînements, cours techniques, tournois et évènements</p>
       </header>
       <main className="contenu">
         <div role="group" aria-label="Filtre" className="choix">
@@ -68,13 +75,28 @@ export default function Agenda() {
         )}
         {erreur && <p className="erreur">{erreur}</p>}
         {seances === null && !erreur && <p className="discret">Chargement…</p>}
-        {seances && visibles.length === 0 && (
+        {seances && elements.length === 0 && (
           <div className="carte">{miennes ? 'Tu n’es inscrit·e à aucune séance pour l’instant.' : 'Aucune séance prévue.'}</div>
         )}
         {[...semaines.entries()].map(([lun, liste]) => (
           <section key={lun} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h2 className="titre-semaine dsp">{titreSemaine(lun, lunAuj)}</h2>
-            {liste.map((s) => {
+            {liste.map((el) => {
+              if (el.k === 'autre') {
+                const a = el.a
+                return (
+                  <Link key={a.cle} to={a.lien} className={`carte-seance rdv-${a.genre}${a.date < auj ? ' passee' : ''}`}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+                      <span className="dsp" style={{ fontSize: 20, lineHeight: 1 }}>{titreCourt(a.date).replace(/ \S+$/, '')}</span>
+                      <span style={{ fontSize: 14, fontWeight: 700 }}>{enTexte(a.debut)}{a.fin !== null ? ` – ${enTexte(a.fin)}` : ''}</span>
+                      <span className="badge" style={{ marginLeft: 'auto' }}>{libelleGenre[a.genre]}</span>
+                    </div>
+                    <span style={{ fontWeight: 700 }}>{a.annule ? `Annulé · ${a.titre}` : a.titre}</span>
+                    {a.lieu && a.lieu !== 'Au club' && <span className="discret">{a.lieu}</span>}
+                  </Link>
+                )
+              }
+              const s = el.s
               const titre = titreCourt(s.date).replace(/ \S+$/, '')
               const premier = ouvreurs(s)[0]
               const ferme = fermeur(s)

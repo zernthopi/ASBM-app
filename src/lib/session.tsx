@@ -2,7 +2,15 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Session } from '@supabase/supabase-js'
 import { supabase, supabaseConfigure } from './supabase.ts'
 
-export interface Membre { id: string; prenom: string; nom: string; role: string }
+export interface Membre {
+  id: string
+  prenom: string
+  nom: string
+  role: string
+  identifiant: string | null
+  type_licence: string | null
+  fin_adhesion: string | null
+}
 
 interface Etat {
   chargement: boolean
@@ -32,7 +40,7 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
     }
     const [{ data: id }, { data: liste }] = await Promise.all([supabase.rpc('mon_membre_id'), supabase.rpc('mes_droits')])
     const { data: m } = id
-      ? await supabase.from('membres').select('id, prenom, nom, role').eq('id', id as string).maybeSingle()
+      ? await supabase.from('membres').select('id, prenom, nom, role, identifiant, type_licence, fin_adhesion').eq('id', id as string).maybeSingle()
       : { data: null }
     setMembre((m as Membre | null) ?? null)
     setDroits(new Set((liste as string[] | null) ?? []))

@@ -1,6 +1,6 @@
 # CLAUDE.md – appli ASBM
 
-Appli web installable (PWA) du club de baby-foot ASBM (Marseille) : soirées, clés, tâches, salon, trésorerie.
+Appli web installable (PWA) du club de baby-foot ASBM (Marseille) : soirées, clés, tâches, salon, licences.
 Skills du dépôt : `.claude/skills/asbm-club-app` (règles métier, à lire d'abord), `pwa-supabase-app-builder` (méthode), `app-rights-money-review` (revue avant fusion).
 
 ## Stack
@@ -34,10 +34,11 @@ PGURL=postgresql://postgres@localhost:54329/postgres scripts/db/test-local.sh   
 - [x] Soirées : Agenda, Créneau (horloges, courbe), clés, séances exceptionnelles, mode démo, tests Playwright
 - [x] Notifications push : abonnements, préférences, file d'envoi, salle ouverte, alertes de clés (veille / jour même)
 - [x] Vie du club : tâches, signalements (photos), salon (canaux, mentions), évènements et tournois (jauge, bénévoles, déplacement), entraide, bilan AG
-- [x] Bureau : trésorerie (journal immuable, caisse, dépôts, avances), licences (versements partiels, relances), buvette (vente, stock, inventaire), membres (accès, délégation, invitations, code du club)
+- [x] Bureau : membres (accès, invitations, code du club), licences de la saison (`valider_licence`, accès coupé à la rentrée si non renouvelée)
+- [x] Évolutions 15/12 : compta retirée (écrans, droits, config ; tables gardées en base), rôle Responsable informatique, onglet Paramètres, canaux Général/Compétitions/Bureau/Retours, annonces automatiques dans Général (`annonce_auto`), tâches avec durée et catégories en base (`categories_taches`), repères de clés sur la courbe, cours et évènements dans l'agenda
 - [x] Plus : cours techniques, boîte à idées
 - [x] RGPD : purge nocturne, statistiques anonymes, export et suppression de compte, page « Tes données »
 
-Tests : 123 pgTAP (droits, argent, RGPD), 14 Vitest, 13 parcours Playwright (mode démo).
+Tests : 128 pgTAP (droits, licences, salon, RGPD), 14 Vitest, 17 parcours Playwright (mode démo).
 Connexion (02/12) : plus d'e-mail ni de SMTP ; identifiant `prenom.nom` + code à 6 chiffres donné par le bureau ; anciens comptes : e-mail complet comme identifiant.
 Pistes : classements FFBF, annulation de séance avec notification, rappel des bénévoles (evenements.rappel_benevoles_jours_avant), rappel des tâches (taches.rappel_tache_prise_heures_avant) — les réglages existent déjà dans la config.

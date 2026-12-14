@@ -8,6 +8,8 @@ interface Props {
   echelle: Palier[]
   officiel: { debut: number; fin: number }
   moi?: { a: number; d: number } | null
+  /** Première arrivée / dernier départ d'un porteur de clé (salle ouverte / fermée) */
+  cles?: { ouverture: number | null; fermeture: number | null }
   compact?: boolean
   resume: string
 }
@@ -15,7 +17,7 @@ interface Props {
 const r1 = (x: number) => Math.round(x * 10) / 10
 
 /** Courbe d'affluence remplie d'un dégradé (échelle absolue commune à toutes les soirées). */
-export default function CourbeAffluence({ tranches, fenetre, echelle, officiel, moi, compact, resume }: Props) {
+export default function CourbeAffluence({ tranches, fenetre, echelle, officiel, moi, cles, compact, resume }: Props) {
   const idGrad = useId().replace(/:/g, '')
   const W = 300
   const H = compact ? 56 : 110
@@ -44,8 +46,26 @@ export default function CourbeAffluence({ tranches, fenetre, echelle, officiel, 
   // n'afficher qu'une heure sur deux si la soirée est longue
   const etiquettes = heures.length > 7 ? heures.filter((_, i) => i % 2 === 0) : heures
 
+  type Marque = { type: 'ouverture' | 'fermeture'; m: number; couleur: string }
+  const marques: Marque[] = []
+  if (!compact && cles) {
+    if (cles.ouverture !== null) marques.push({ type: 'ouverture', m: cles.ouverture, couleur: '#1E8E4A' })
+    if (cles.fermeture !== null) marques.push({ type: 'fermeture', m: cles.fermeture, couleur: '#C62828' })
+  }
+  const visibles = marques.filter((k) => k.m >= fenetre.t0 && k.m <= fenetre.t1)
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      {visibles.length > 0 && (
+        <div style={{ position: 'relative', height: 18, marginLeft: 30 }} aria-hidden="true">
+          {visibles.map(({ type, m, couleur }) => (
+            <span key={type} className="marque-cle"
+              style={{ left: `${(x(m) / W) * 100}%`, color: couleur, transform: `translateX(${x(m) / W > 0.85 ? '-100%' : x(m) / W < 0.15 ? '0' : '-50%'})` }}>
+              🔑 {enTexte(m % 1440)}
+            </span>
+          ))}
+        </div>
+      )}
       <div style={{ display: 'flex', gap: 6 }}>
         {!compact && (
           <div aria-hidden="true" className="axe-y" style={{ height: H }}>
@@ -69,6 +89,10 @@ export default function CourbeAffluence({ tranches, fenetre, echelle, officiel, 
             d={`M ${x(officiel.debut)} 0 V ${H} M ${x(officiel.fin)} 0 V ${H}`}
             stroke="#3F5470" strokeWidth="1" strokeDasharray="3 3" fill="none" vectorEffect="non-scaling-stroke"
           />
+          {visibles.map(({ type, m, couleur }) => (
+            <path key={type} data-cle={type} d={`M ${x(m)} 0 V ${H}`} stroke={couleur} strokeWidth="2.5"
+              strokeDasharray={type === 'ouverture' ? '5 3' : undefined} fill="none" vectorEffect="non-scaling-stroke" />
+          ))}
         </svg>
       </div>
       {moi && !compact && (

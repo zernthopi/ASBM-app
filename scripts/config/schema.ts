@@ -51,9 +51,10 @@ export const ConfigSchema = z
     }),
     invites: z.object({ seances_essai: z.number().int().min(0), code_invitation_valide_jours: z.number().int().min(1) }),
     taches: z.object({
-      categories: z.array(z.object({ id, libelle: z.string() })).min(1),
+      durees_minutes: z.array(z.number().int().min(5).max(1440)).min(1),
       rappel_tache_prise_heures_avant: z.number().min(0),
     }),
+    acces: z.object({ roles_soumis_licence: listeRoles }),
     signalements: z.object({
       gravites: z.array(id).min(1),
       votes_pour_remonter: z.number().int().min(1),
@@ -61,25 +62,17 @@ export const ConfigSchema = z
     }),
     salon: z.object({
       canaux: z
-        .array(z.object({ id, libelle: z.string(), lire: listeRoles.optional(), ecrire: listeRoles }))
+        .array(z.object({ id, libelle: z.string(), lire: listeRoles.optional(), ecrire: listeRoles, licences: z.array(id).optional() }))
         .min(1),
+      canal_annonces: id,
       messages_conserves_jours: z.number().int().min(1),
     }),
     evenements: z.object({ rappel_benevoles_jours_avant: z.number().int().min(0) }),
-    cours: z.object({ niveaux: z.array(id).min(1), places_par_defaut: z.number().int().min(1) }),
+    cours: z.object({ niveaux: z.array(id).min(1) }),
     entraide: z.object({ annonces_conservees_jours: z.number().int().min(1) }),
     tarifs: z.object({
       licences: z.array(z.object({ id, libelle: z.string(), prix: z.number().min(0).nullable() })).min(1),
       adhesion_salle: z.number().min(0).nullable(),
-      versements_partiels_max: z.number().int().min(1),
-    }),
-    moyens_paiement: z.array(id).min(1),
-    comptes: z.array(id).min(1),
-    categories_mouvements: z.array(id).min(1),
-    contenu_caisse_types: z.array(id).min(1),
-    buvette: z.object({
-      alerte_stock_bas: z.number().int().min(0),
-      produits_depart: z.array(z.object({ nom: z.string(), prix_vente: z.number().min(0) })),
     }),
     notifications: z.object({
       par_defaut: z.record(id, listeRoles),
@@ -137,7 +130,16 @@ export const ConfigSchema = z
     if (paliers.some((p, i) => i > 0 && p <= paliers[i - 1]!))
       ctx.addIssue({ code: 'custom', path: ['affluence', 'echelle'], message: 'paliers croissants attendus' })
     // Droits indispensables : le code s'appuie sur ces noms
-    for (const requis of ['membres.changer_role', 'tresorerie.lire', 'cles.prendre', 'presence.declarer'])
+    verifier(c.acces.roles_soumis_licence, ['acces', 'roles_soumis_licence'])
+    if (!c.salon.canaux.some((k) => k.id === c.salon.canal_annonces))
+      ctx.addIssue({ code: 'custom', path: ['salon', 'canal_annonces'], message: 'doit être un des canaux' })
+    const typesLicence = new Set(c.tarifs.licences.map((l) => l.id))
+    c.salon.canaux.forEach((k, i) =>
+      (k.licences ?? []).forEach((t, j) => {
+        if (!typesLicence.has(t)) ctx.addIssue({ code: 'custom', path: ['salon', 'canaux', i, 'licences', j], message: `type de licence inconnu : « ${t} »` })
+      }),
+    )
+    for (const requis of ['membres.changer_role', 'cles.prendre', 'presence.declarer', 'licences.ecrire', 'salon.tous_canaux'])
       if (!(requis in c.droits)) ctx.addIssue({ code: 'custom', path: ['droits'], message: `droit obligatoire manquant : ${requis}` })
   })
 

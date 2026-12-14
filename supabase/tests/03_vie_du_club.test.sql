@@ -17,7 +17,7 @@ insert into public.membres (id, user_id, prenom, nom, email, role) values
 -- ---------- Bureau : tâches et évènements ----------
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d2"}';
-select lives_ok($$ insert into public.taches (id, titre, categorie) overriding system value values (5001, 'Racheter des gobelets', 'gobelets') $$, 'bureau : crée une tâche');
+select lives_ok($$ insert into public.taches (id, titre, categorie) overriding system value values (5001, 'Racheter des gobelets', 'courses') $$, 'bureau : crée une tâche');
 select throws_ok($$ insert into public.taches (titre, categorie) values ('X', 'inconnue') $$, null, null, 'catégorie inconnue refusée');
 select throws_ok($$ insert into public.evenements (type, titre, date, debut) values ('tournoi_officiel', 'Open', '2030-03-01', '10:00') $$,
   '42501', null, 'bureau : pas de tournoi officiel');
@@ -30,7 +30,7 @@ reset role;
 -- ---------- Licenciée ----------
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d3"}';
-select throws_ok($$ insert into public.taches (titre, categorie) values ('Moi', 'gobelets') $$, '42501', null, 'licenciée : ne crée pas de tâche');
+select throws_ok($$ insert into public.taches (titre, categorie) values ('Moi', 'courses') $$, '42501', null, 'licenciée : ne crée pas de tâche');
 select lives_ok($$ select public.prendre_tache(5001) $$, 'licenciée : prend la tâche');
 update public.taches set statut = 'faite' where id = 5001;
 select is((select statut from public.taches where id = 5001), 'prise', 'pas de modification directe');

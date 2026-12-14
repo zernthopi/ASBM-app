@@ -1,5 +1,7 @@
 # ASBM – Plan de développement de l'appli (12/11/2026, révisé le 14/11)
 
+> **Mise à jour du 15/12/2026** : la comptabilité (trésorerie, caisse, buvette, versements, délégation « compta ») a été retirée de l'appli. Le bureau valide seulement la licence de la saison ; sans renouvellement, l'accès est coupé le 1er septembre. Nouveau rôle « Responsable informatique », onglet Paramètres, canaux Général / Compétitions / Bureau / Retours appli, annonces automatiques dans Général. Les passages ci-dessous sur l'argent sont historiques ; la référence à jour est `asbm.config.yaml` et `.claude/skills/asbm-club-app/SKILL.md`.
+
 Base : cahier des charges `claude/app-mobile.md` et canevas « App ASBM – maquettes » (19 écrans).
 
 ## Solution retenue (proposée)

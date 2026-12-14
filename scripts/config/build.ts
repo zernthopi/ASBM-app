@@ -53,11 +53,6 @@ export function normaliser(c: Config) {
     tarifs: {
       licences: c.tarifs.licences.map((l) => ({ id: l.id, libelle: l.libelle, prix_centimes: enCentimes(l.prix) })),
       adhesion_salle_centimes: enCentimes(c.tarifs.adhesion_salle),
-      versements_partiels_max: c.tarifs.versements_partiels_max,
-    },
-    buvette: {
-      ...c.buvette,
-      produits_depart: c.buvette.produits_depart.map((p) => ({ nom: p.nom, prix_vente_centimes: enCentimes(p.prix_vente) })),
     },
   }
 }
@@ -103,10 +98,6 @@ export function genererSql(n: ConfigNormalisee): string {
     `select key, value from jsonb_each($cfg$${json}$cfg$::jsonb) where key in (${sections.map(lit).join(', ')})`,
     `on conflict (cle) do update set valeur = excluded.valeur, modifie_le = now();`,
     `delete from public.parametres where cle not in (${sections.map(lit).join(', ')});`,
-    `-- produits de départ de la buvette (ajoutés une seule fois, ensuite gérés dans l'appli)`,
-    `insert into public.produits (nom, prix_vente_centimes)`,
-    `select p ->> 'nom', (p ->> 'prix_vente_centimes')::bigint from jsonb_array_elements(public.param('buvette') -> 'produits_depart') p`,
-    `on conflict (nom) do nothing;`,
     'commit;',
     '',
   )
