@@ -287,5 +287,6 @@ details.ligne > summary::-webkit-details-marker { display: none; }
 .tournoi-texte { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
 .credit-tables { font-size: 11px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.tournoi-gauche { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 80px; flex: none; }
-.tournoi-gauche .pastille-cat { white-space: normal; text-align: center; max-width: 80px; line-height: 1.2; border-radius: 10px; }
+.tournoi-gauche { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 74px; flex: none; }
+.pastille-bloc { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 74px; height: 36px; box-sizing: border-box; padding: 2px 4px; border-radius: 10px; line-height: 1.15; text-align: center; }
+.pastille-bloc span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; white-space: nowrap; }

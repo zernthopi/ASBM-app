@@ -73,12 +73,25 @@ function Pastille({ categorie }: { categorie: string }) {
   return <span className={`pastille-cat cat-${classeCategorie(categorie)}`}>{libelleCategorie(categorie)}</span>
 }
 
+/** Pastille de taille fixe sur deux lignes, au-dessus de la vignette : « Open / Loisir », « ITSF / 500 », « World / Series » */
+function PastilleBloc({ categorie }: { categorie: string }) {
+  const libelle = libelleCategorie(categorie)
+  const i = libelle.indexOf(' ')
+  const [l1, l2] = i < 0 ? [libelle, ''] : [libelle.slice(0, i), libelle.slice(i + 1)]
+  return (
+    <span className={`pastille-cat pastille-bloc cat-${classeCategorie(categorie)}`} title={libelle}>
+      <span>{l1}</span>
+      <span>{l2}</span>
+    </span>
+  )
+}
+
 function CarteTournoi({ t, club, extra }: { t: TournoiFfbf | TournoiItsf; club?: boolean; extra?: string }) {
   return (
     <li className={`tournoi${club ? ' tournoi-club' : ''}`}>
       <div className="tournoi-corps">
         <div className="tournoi-gauche">
-          <Pastille categorie={t.categorie} />
+          <PastilleBloc categorie={t.categorie} />
           <VignetteTable nom={t.table || 'Other'} />
         </div>
         <div className="tournoi-texte">
