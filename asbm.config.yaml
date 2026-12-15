@@ -26,6 +26,9 @@ club:
   email_contact: "à compléter (e-mail du club)"
   site_web: "https://asbm13.github.io"   # lien « Site de l'ASBM » dans l'appli
   regles_itsf: "https://tablesoccer.org/rules"   # règles officielles ITSF (page tenue à jour par la fédération)
+  ffbf: "https://ffbabyfoot.fr/"                 # Fédération française de baby-foot
+  coral: "https://coral.ffbabyfoot.fr/"          # Coral, l'appli de la FFBF (inscriptions aux tournois, classements)
+  coral_iphone: "https://apps.apple.com/us/app/id6746067576"   # Coral Tournaments sur l'App Store
   saison_debut: "09-01"          # la saison commence le 1er septembre
 
 # ---------------------------------------------------------------------

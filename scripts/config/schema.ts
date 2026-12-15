@@ -23,6 +23,9 @@ export const ConfigSchema = z
       email_contact: z.string(),
       site_web: z.string().url(),
       regles_itsf: z.string().url(),
+      ffbf: z.string().url(),
+      coral: z.string().url(),
+      coral_iphone: z.string().url(),
       saison_debut: z.string().regex(/^\d{2}-\d{2}$/),
     }),
     competitions: z.object({

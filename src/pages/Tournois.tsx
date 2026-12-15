@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import EnTete from '../components/EnTete.tsx'
+import VignetteTable from '../components/VignetteTable.tsx'
+import tablesInfo from '../data/tables.json'
 import {
   classeCategorie, drapeau, GROUPES_FFBF, libelleCategorie, libelleTable, marquesPresentes, nomPays, parMois, place, plageDates,
   slugTable, useCompetitions, type Competitions, type Joueur, type Podium, type TournoiFfbf, type TournoiItsf,
@@ -37,6 +39,7 @@ export default function Tournois() {
           <p className="discret" style={{ fontSize: 12, margin: 0 }}>
             Mise à jour {majLe ? `du ${majLe}` : 'quotidienne'} · sources : <a href={donnees.sources.ffbf} target="_blank" rel="noopener">FFBF (Coral)</a> et{' '}
             <a href={donnees.sources.itsf} target="_blank" rel="noopener">ITSF</a>. L’inscription aux tournois se fait sur Coral.
+            <span className="credit-tables" style={{ display: 'block' }}>{tablesInfo.credit}</span>
           </p>
         )}
       </main>
@@ -47,14 +50,14 @@ export default function Tournois() {
 // ---------------------------------------------------------------- filtres (boutons, comme sur le site)
 
 function Filtres({ titre, valeur, options, onChange }: {
-  titre: string; valeur: string; options: { id: string; libelle: string; nombre?: number }[]; onChange: (v: string) => void
+  titre: string; valeur: string; options: { id: string; libelle: string; nombre?: number; table?: string }[]; onChange: (v: string) => void
 }) {
   return (
     <div className="filtres" role="group" aria-label={titre}>
       <span className="filtres-etiquette">{titre}</span>
       {options.map((o) => (
-        <button key={o.id} type="button" aria-pressed={valeur === o.id} onClick={() => onChange(o.id)}>
-          {o.libelle}{o.nombre !== undefined && <span className="nums"> ({o.nombre})</span>}
+        <button key={o.id} type="button" aria-pressed={valeur === o.id} onClick={() => onChange(o.id)} className={o.table ? 'avec-vignette' : undefined}>
+          {o.table && <VignetteTable nom={o.table} taille="filtre" />}{o.libelle}{o.nombre !== undefined && <span className="nums"> ({o.nombre})</span>}
         </button>
       ))}
     </div>
@@ -63,7 +66,7 @@ function Filtres({ titre, valeur, options, onChange }: {
 
 const optionsTables = (liste: { table: string }[]) => [
   { id: 'tous', libelle: 'Toutes' },
-  ...marquesPresentes(liste).map((m) => ({ id: m.slug, libelle: libelleTable(m.nom), nombre: m.nombre })),
+  ...marquesPresentes(liste).map((m) => ({ id: m.slug, libelle: libelleTable(m.nom), nombre: m.nombre, table: m.nom })),
 ]
 
 function Pastille({ categorie }: { categorie: string }) {
@@ -73,16 +76,21 @@ function Pastille({ categorie }: { categorie: string }) {
 function CarteTournoi({ t, club, extra }: { t: TournoiFfbf | TournoiItsf; club?: boolean; extra?: string }) {
   return (
     <li className={`tournoi${club ? ' tournoi-club' : ''}`}>
-      <div className="tournoi-haut">
-        <span className="tournoi-date">{plageDates(t.debut, t.fin)}</span>
-        <Pastille categorie={t.categorie} />
+      <div className="tournoi-corps">
+        <VignetteTable nom={t.table || 'Other'} />
+        <div className="tournoi-texte">
+          <div className="tournoi-haut">
+            <span className="tournoi-date">{plageDates(t.debut, t.fin)}</span>
+            <Pastille categorie={t.categorie} />
+          </div>
+          <span className="tournoi-nom">{t.lien ? <a href={t.lien} target="_blank" rel="noopener">{t.nom}</a> : t.nom}</span>
+          <span className="discret">
+            {drapeau(t.pays)} {[t.ville, t.pays !== 'FR' ? nomPays(t.pays) : ''].filter(Boolean).join(', ') || nomPays(t.pays)}
+            {` · table ${libelleTable(t.table)}`}{extra ? ` · ${extra}` : ''}
+          </span>
+          {'info' in t && t.info && <a className="discret" href={t.info} target="_blank" rel="noopener">Dossier d’info</a>}
+        </div>
       </div>
-      <span className="tournoi-nom">{t.lien ? <a href={t.lien} target="_blank" rel="noopener">{t.nom}</a> : t.nom}</span>
-      <span className="discret">
-        {drapeau(t.pays)} {[t.ville, t.pays !== 'FR' ? nomPays(t.pays) : ''].filter(Boolean).join(', ') || nomPays(t.pays)}
-        {t.table && ` · ${libelleTable(t.table)}`}{extra ? ` · ${extra}` : ''}
-      </span>
-      {'info' in t && t.info && <a className="discret" href={t.info} target="_blank" rel="noopener">Dossier d’info</a>}
     </li>
   )
 }
@@ -223,6 +231,9 @@ function OngletResultats({ d }: { d: Competitions }) {
                 {t.categorie && <Pastille categorie={t.categorie} />}
               </div>
               <span className="tournoi-nom"><a href={t.lien} target="_blank" rel="noopener">{t.nom}</a></span>
+              <span className="discret" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <VignetteTable nom={t.table || 'Other'} taille="filtre" />{drapeau(t.pays)} {t.ville || nomPays(t.pays)} · table {libelleTable(t.table)}
+              </span>
               {t.epreuves.map((e) => (
                 <div key={e.nom} className="epreuve">
                   <span className="epreuve-nom">{e.nom}{e.equipes ? <span className="discret"> · {e.equipes} équipes</span> : null}</span>
@@ -244,7 +255,10 @@ function OngletResultats({ d }: { d: Competitions }) {
             <Pastille categorie={t.categorie} />
           </div>
           <span className="tournoi-nom"><a href={t.lien} target="_blank" rel="noopener">{t.nom}</a></span>
-          <span className="discret">{drapeau(t.pays)} {t.ville || nomPays(t.pays)} · {sources.map((s) => s.toUpperCase()).join(' + ')}</span>
+          <span className="discret" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <VignetteTable nom={t.table || 'Other'} taille="filtre" />
+            {drapeau(t.pays)} {t.ville || nomPays(t.pays)} · table {libelleTable(t.table)} · {sources.map((s) => s.toUpperCase()).join(' + ')}
+          </span>
           {t.epreuves.map((e) => (
             <div key={e.nom} className="epreuve">
               <span className="epreuve-nom">{e.nom}</span>

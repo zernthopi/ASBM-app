@@ -33,6 +33,16 @@ export default function Club() {
             <Lien to="/idees" titre="Boîte à idées" />
           </>
         )}
+        <h2 className="titre-semaine dsp">Fédérations</h2>
+        <a href={config.club.ffbf} target="_blank" rel="noopener" className="lien-carte">
+          <span>FFBF<span className="discret" style={{ display: 'block', fontWeight: 400 }}>Fédération française de baby-foot : licences, règlements, actualités</span></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+        </a>
+        <a href={config.club.coral} target="_blank" rel="noopener" className="lien-carte">
+          <span>Coral, l'appli de la FFBF<span className="discret" style={{ display: 'block', fontWeight: 400 }}>Inscriptions aux tournois, résultats, classements</span></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+        </a>
+        <a href={config.club.coral_iphone} target="_blank" rel="noopener" className="discret" style={{ textAlign: 'right', fontSize: 13 }}>Coral sur iPhone (App Store) →</a>
         <a href={config.club.regles_itsf} target="_blank" rel="noopener" className="lien-carte">
           <span>Règles officielles ITSF<span className="discret" style={{ display: 'block', fontWeight: 400 }}>Dernière version, sur le site de la fédération internationale</span></span>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>

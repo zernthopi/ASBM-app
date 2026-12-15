@@ -19,6 +19,8 @@ test('tous les tournois : filtres FFBF (type, région, table) et ITSF (France)',
   await page.goto('/#/tournois')
   const liste = page.locator('.liste-tournois .tournoi')
   await expect(liste).toHaveCount(4)
+  await expect(liste.first().locator('.vignette-table img')).toHaveAttribute('src', /tables\/bonzini\.webp$/)
+  await expect(page.getByRole('group', { name: 'Table' }).getByRole('button', { name: /Leonhart/ }).locator('img')).toHaveAttribute('src', /leonhart\.webp$/)
   const zone = page.getByRole('group', { name: 'Zone' })
   await zone.getByRole('button', { name: /Région PACA/ }).click()
   await expect(liste).toHaveCount(2)
