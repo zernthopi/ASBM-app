@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { createContext, useContext, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import EnTete from '../components/EnTete.tsx'
 import VignetteTable from '../components/VignetteTable.tsx'
 import tablesInfo from '../data/tables.json'
 import {
   classeCategorie, drapeau, GROUPES_FFBF, libelleCategorie, libelleTable, marquesPresentes, nomPays, parMois, place, plageDates,
-  slugTable, useCompetitions, type Competitions, type Joueur, type Podium, type TournoiFfbf, type TournoiItsf,
+  slugTable, urlLogo, useCompetitions, type Competitions, type Joueur, type Podium, type TournoiFfbf, type TournoiItsf,
 } from '../lib/competitions.ts'
 import { config } from '../lib/config.ts'
 import { aujourdhuiParis } from '../lib/heures.ts'
@@ -31,10 +31,12 @@ export default function Tournois() {
         </div>
         {erreur && <p className="erreur" role="alert">{erreur}</p>}
         {!donnees && !erreur && <p className="discret">Chargement…</p>}
-        {donnees && onglet === 'club' && <OngletClub d={donnees} />}
-        {donnees && onglet === 'ffbf' && <OngletFfbf d={donnees} />}
-        {donnees && onglet === 'itsf' && <OngletItsf d={donnees} />}
-        {donnees && onglet === 'resultats' && <OngletResultats d={donnees} />}
+        <Logos.Provider value={donnees?.logos ?? {}}>
+          {donnees && onglet === 'club' && <OngletClub d={donnees} />}
+          {donnees && onglet === 'ffbf' && <OngletFfbf d={donnees} />}
+          {donnees && onglet === 'itsf' && <OngletItsf d={donnees} />}
+          {donnees && onglet === 'resultats' && <OngletResultats d={donnees} />}
+        </Logos.Provider>
         {donnees && (
           <p className="discret" style={{ fontSize: 12, margin: 0 }}>
             Mise à jour {majLe ? `du ${majLe}` : 'quotidienne'} · sources : <a href={donnees.sources.ffbf} target="_blank" rel="noopener">FFBF (Coral)</a> et{' '}
@@ -69,21 +71,15 @@ const optionsTables = (liste: { table: string }[]) => [
   ...marquesPresentes(liste).map((m) => ({ id: m.slug, libelle: libelleTable(m.nom), nombre: m.nombre, table: m.nom })),
 ]
 
-function Pastille({ categorie }: { categorie: string }) {
-  return <span className={`pastille-cat cat-${classeCategorie(categorie)}`}>{libelleCategorie(categorie)}</span>
-}
+const Logos = createContext<Record<string, string>>({})
 
-/** Pastille de taille fixe sur deux lignes, au-dessus de la vignette : « Open / Loisir », « ITSF / 500 », « World / Series » */
-function PastilleBloc({ categorie }: { categorie: string }) {
-  const libelle = libelleCategorie(categorie)
-  const i = libelle.indexOf(' ')
-  const [l1, l2] = i < 0 ? [libelle, ''] : [libelle.slice(0, i), libelle.slice(i + 1)]
-  return (
-    <span className={`pastille-cat pastille-bloc cat-${classeCategorie(categorie)}`} title={libelle}>
-      <span>{l1}</span>
-      <span>{l2}</span>
-    </span>
-  )
+/** Catégorie sur une ligne : logo officiel ITSF s'il existe, sinon pastille de couleur */
+function Pastille({ categorie }: { categorie: string }) {
+  const logo = urlLogo(useContext(Logos)[categorie])
+  const [echec, setEchec] = useState(false)
+  if (logo && !echec)
+    return <img className="logo-categorie" src={logo} alt={libelleCategorie(categorie)} title={categorie} height={24} loading="lazy" onError={() => setEchec(true)} />
+  return <span className={`pastille-cat cat-${classeCategorie(categorie)}`}>{libelleCategorie(categorie)}</span>
 }
 
 function CarteTournoi({ t, club, extra }: { t: TournoiFfbf | TournoiItsf; club?: boolean; extra?: string }) {
@@ -91,17 +87,19 @@ function CarteTournoi({ t, club, extra }: { t: TournoiFfbf | TournoiItsf; club?:
     <li className={`tournoi${club ? ' tournoi-club' : ''}`}>
       <div className="tournoi-corps">
         <div className="tournoi-gauche">
-          <PastilleBloc categorie={t.categorie} />
           <VignetteTable nom={t.table || 'Other'} />
+          {'info' in t && t.info && <a className="lien-info" href={t.info} target="_blank" rel="noopener">Dossier d’info</a>}
         </div>
         <div className="tournoi-texte">
-          <span className="tournoi-date">{plageDates(t.debut, t.fin)}</span>
+          <div className="tournoi-haut">
+            <span className="tournoi-date">{plageDates(t.debut, t.fin)}</span>
+            <Pastille categorie={t.categorie} />
+          </div>
           <span className="tournoi-nom">{t.lien ? <a href={t.lien} target="_blank" rel="noopener">{t.nom}</a> : t.nom}</span>
           <span className="discret">
             {drapeau(t.pays)} {[t.ville, t.pays !== 'FR' ? nomPays(t.pays) : ''].filter(Boolean).join(', ') || nomPays(t.pays)}
             {` · table ${libelleTable(t.table)}`}{extra ? ` · ${extra}` : ''}
           </span>
-          {'info' in t && t.info && <a className="discret" href={t.info} target="_blank" rel="noopener">Dossier d’info</a>}
         </div>
       </div>
     </li>

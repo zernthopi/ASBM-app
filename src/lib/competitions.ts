@@ -26,7 +26,11 @@ export interface Competitions {
   itsf?: { calendrier: TournoiItsf[]; resultats: (TournoiItsf & { epreuves: Podium[] })[] }
   ffbf?: { saison: string; calendrier: TournoiFfbf[]; resultats: (TournoiFfbf & { epreuves: Podium[] })[] }
   club?: { sigle: string; joueurs: { code: string; prenom: string; nom: string; pays: string }[]; resultats: ResultatClub[] }
+  /** Logos officiels des catégories ITSF : chemin dans public/ (copié au build) ou adresse d'origine */
+  logos?: Record<string, string>
 }
+
+export const urlLogo = (chemin: string | undefined) => (!chemin ? null : /^https?:/.test(chemin) ? chemin : `${import.meta.env.BASE_URL}${chemin}`)
 
 let cache: Promise<Competitions> | null = null
 /** Charge public/competitions.json une fois par session (toujours la dernière version publiée). */
@@ -69,6 +73,7 @@ export const GROUPES_FFBF = [
 
 /** Classe de couleur d'une catégorie de tournoi (ITSF ou FFBF). */
 export function classeCategorie(nom: string) {
+  if (/gold/i.test(nom)) return 'gold'
   if (/world series/i.test(nom)) return 'ws'
   if (/ITSF (500|750|1000)|World Cup|Champions League/i.test(nom)) return 'i500'
   if (/ITSF 250/i.test(nom)) return 'i250'
@@ -127,7 +132,8 @@ export function plageDates(debut: string, fin: string) {
   const jour = (x: Date) => `${JOURS[x.getUTCDay()]} ${x.getUTCDate()}`
   if (debut === fin || !fin) return `${jour(a)} ${MOIS[a.getUTCMonth()]}`
   if (a.getUTCMonth() === b.getUTCMonth()) return `${jour(a)} – ${jour(b)} ${MOIS[a.getUTCMonth()]}`
-  return `${jour(a)} ${MOIS[a.getUTCMonth()]} – ${jour(b)} ${MOIS[b.getUTCMonth()]}`
+  const court = (x: Date) => MOIS[x.getUTCMonth()]!.replace(/^(janv|févr|avr|juil|sept|oct|nov|déc)\p{L}*/u, '$1.')
+  return `${jour(a)} ${court(a)} – ${jour(b)} ${court(b)}`
 }
 
 export function parMois<T extends { debut: string }>(liste: T[]) {
