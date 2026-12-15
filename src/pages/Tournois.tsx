@@ -82,7 +82,7 @@ function Pastille({ categorie }: { categorie: string }) {
   return <span className={`pastille-cat cat-${classeCategorie(categorie)}`}>{libelleCategorie(categorie)}</span>
 }
 
-function CarteTournoi({ t, club, extra }: { t: TournoiFfbf | TournoiItsf; club?: boolean; extra?: string }) {
+function CarteTournoi({ t, club, extra, sansTable }: { t: TournoiFfbf | TournoiItsf; club?: boolean; extra?: string; sansTable?: boolean }) {
   return (
     <li className={`tournoi${club ? ' tournoi-club' : ''}`}>
       <div className="tournoi-corps">
@@ -98,7 +98,7 @@ function CarteTournoi({ t, club, extra }: { t: TournoiFfbf | TournoiItsf; club?:
           <span className="tournoi-nom">{t.lien ? <a href={t.lien} target="_blank" rel="noopener">{t.nom}</a> : t.nom}</span>
           <span className="discret">
             {drapeau(t.pays)} {[t.ville, t.pays !== 'FR' ? nomPays(t.pays) : ''].filter(Boolean).join(', ') || nomPays(t.pays)}
-            {` · table ${libelleTable(t.table)}`}{extra ? ` · ${extra}` : ''}
+            {sansTable ? '' : ` · table ${libelleTable(t.table)}`}{extra ? ` · ${extra}` : ''}
           </span>
         </div>
       </div>
@@ -135,12 +135,12 @@ function OngletClub({ d }: { d: Competitions }) {
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
       </Link>
       <h2 className="titre-semaine dsp">Organisés par l’{config.club.nom_court}</h2>
-      {aVenir.length ? <ul className="liste-tournois">{aVenir.map((t) => <CarteTournoi key={t.code} t={t} club />)}</ul>
+      {aVenir.length ? <ul className="liste-tournois">{aVenir.map((t) => <CarteTournoi key={t.code} t={t} club sansTable />)}</ul>
         : <p className="vide">Aucun tournoi du club au calendrier FFBF pour l’instant.</p>}
       {joues.length > 0 && (
         <>
           <h2 className="titre-semaine dsp">Déjà joués cette saison</h2>
-          <ul className="liste-tournois">{joues.map((t) => <CarteTournoi key={t.code} t={t} club />)}</ul>
+          <ul className="liste-tournois">{joues.map((t) => <CarteTournoi key={t.code} t={t} club sansTable />)}</ul>
         </>
       )}
     </>
@@ -167,7 +167,7 @@ function OngletFfbf({ d }: { d: Competitions }) {
       </div>
       <p className="sr-only" aria-live="polite">{visibles.length} tournoi{visibles.length > 1 ? 's' : ''}</p>
       <ListeParMois liste={visibles} vide="Aucun tournoi ne correspond à ces filtres pour le moment."
-        rendu={(t) => <CarteTournoi key={t.code} t={t} club={t.organisateur.sigle === sigle_ffbf} extra={t.codeRegion === region_ffbf ? libelle_region : t.region} />} />
+        rendu={(t) => <CarteTournoi key={t.code} t={t} club={t.organisateur.sigle === sigle_ffbf} sansTable extra={t.codeRegion === region_ffbf ? libelle_region : t.region} />} />
     </>
   )
 }

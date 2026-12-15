@@ -26,6 +26,7 @@ export const ConfigSchema = z
       ffbf: z.string().url(),
       coral: z.string().url(),
       coral_iphone: z.string().url(),
+      reseaux: z.array(z.object({ nom: z.string().min(1), compte: z.string(), lien: z.string().url() })),
       saison_debut: z.string().regex(/^\d{2}-\d{2}$/),
     }),
     competitions: z.object({

@@ -162,6 +162,8 @@ test('club : liens vers le site de l’ASBM et les règles ITSF', async ({ page 
   await page.goto('/#/club')
   await expect(page.getByRole('link', { name: /Règles officielles ITSF/ })).toHaveAttribute('href', 'https://tablesoccer.org/rules')
   await expect(page.getByRole('link', { name: /^FFBF/ })).toHaveAttribute('href', 'https://ffbabyfoot.fr/')
+  await expect(page.getByRole('link', { name: /^Facebook/ })).toHaveAttribute('href', /facebook\.com/)
+  await expect(page.getByRole('link', { name: /^YouTube/ })).toHaveAttribute('href', 'https://www.youtube.com/@babyfootmarseille')
   await expect(page.getByRole('link', { name: /Coral, l'appli de la FFBF/ })).toHaveAttribute('href', 'https://coral.ffbabyfoot.fr/')
   await expect(page.getByRole('link', { name: /Site de l'ASBM/ })).toHaveAttribute('href', 'https://asbm13.github.io')
 })
