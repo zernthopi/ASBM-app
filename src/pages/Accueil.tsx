@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { config, moduleActif } from '../lib/config.ts'
 import { dateCourte } from '../lib/format.ts'
-import { courbeAffluence, couleurAffluence, pic } from '../lib/affluence.ts'
+import { fenetre, tranches } from '../lib/affluence.ts'
+import CourbeAffluence from '../components/CourbeAffluence.tsx'
 import { aujourdhuiParis, dateLongue, enMinutes, enTexte } from '../lib/heures.ts'
 import { estInstallee, estIOS, useInstallation } from '../lib/installation.ts'
 import { useSession } from '../lib/session.tsx'
-import { clesDe, invitesAttendus, type Gens } from '../lib/seances.ts'
+import { clesDe, invitesAttendus, versPersonnes, type Gens } from '../lib/seances.ts'
 import { dimanche, horaire, libelleGenre, useAutres, type AutreRendezVous } from '../lib/agenda.ts'
 import LienRdv from '../components/LienRdv.tsx'
 import { chargerCompetitions, libelleCategorie, tournoisAgenda } from '../lib/competitions.ts'
@@ -77,7 +78,6 @@ export default function Accueil() {
   ].sort((x, y) => x.date.localeCompare(y.date) || x.debut - y.debut)
 
   const { pas_minutes, poids_peut_etre, echelle } = config.affluence
-  const max = echelle[echelle.length - 1]!.personnes
 
   return (
     <div className="ecran">
@@ -129,11 +129,13 @@ export default function Accueil() {
             )
           }
           const s = item.s
-          const points = courbeAffluence(
-            s.presences.map((p) => ({ statut: p.statut, arrivee: hhmm(p.arrivee), depart: hhmm(p.depart) })),
-            hhmm(s.debut), hhmm(s.fin), pas_minutes, poids_peut_etre,
-          )
-          const p = pic(points)
+          const deb = enMinutes(hhmm(s.debut))
+          const finS = enMinutes(hhmm(s.fin))
+          const personnes = versPersonnes(s.presences)
+          const fen = fenetre(personnes, deb, finS)
+          const ts = tranches(personnes, fen, pas_minutes, poids_peut_etre)
+          const nbOui = s.presences.filter((x) => x.statut === 'oui').length
+          const nbPeut = s.presences.length - nbOui
           const moi = s.presences.find((x) => x.membre_id === membre?.id)
           const cles = clesDe(s)
           const [, mois, jour] = s.date.split('-')
@@ -153,17 +155,20 @@ export default function Accueil() {
                     <span className="pastille-invite" style={{ display: 'inline-block', margin: '4px 0' }}>👋 invité à accueillir</span>
                   )}
                   {s.note && <div className="discret">📝 {s.note}</div>}
-                  <div className="discret">
-                    {s.presences.filter((x) => x.statut === 'oui').length} viennent
-                    {s.presences.some((x) => x.statut === 'peut_etre') &&
-                      `, ${s.presences.filter((x) => x.statut === 'peut_etre').length} peut-être`}
-                    {moi && ` · toi : ${enTexte(enMinutes(hhmm(moi.arrivee)))} – ${enTexte(enMinutes(hhmm(moi.depart)))}`}
-                  </div>
+                  {moi && <div className="discret">Toi : {enTexte(enMinutes(hhmm(moi.arrivee)))} – {enTexte(enMinutes(hhmm(moi.depart)))}</div>}
                 </div>
+                {!s.annulee && (
+                  <div className="nb-presents" aria-label={`${nbOui} présent${nbOui > 1 ? 's' : ''}${nbPeut ? `, ${nbPeut} peut-être` : ''}`}>
+                    <span className="dsp chiffre-presents">{nbOui}</span>
+                    <span className="discret">présent{nbOui > 1 ? 's' : ''}</span>
+                    {nbPeut > 0 && <span className="discret">+ {nbPeut} peut-être</span>}
+                  </div>
+                )}
               </div>
-              <div className="jauge" aria-label={`Affluence maximale prévue : ${p?.valeur ?? 0} personnes`}>
-                <span style={{ width: `${Math.min(100, ((p?.valeur ?? 0) / max) * 100)}%`, background: couleurAffluence(p?.valeur ?? 0, echelle) }} />
-              </div>
+              {!s.annulee && s.presences.length > 0 && (
+                <CourbeAffluence compact tranches={ts} fenetre={fen} echelle={echelle} officiel={{ debut: deb, fin: finS }}
+                  resume={`Affluence prévue, ${nbOui} présents`} />
+              )}
               {!s.annulee && (
                 <p className={cles.ouverture ? 'discret' : 'alerte'} style={{ margin: '8px 0 0' }}>
                   {cles.ouverture

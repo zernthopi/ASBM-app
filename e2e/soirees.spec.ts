@@ -104,3 +104,23 @@ test('créneau : clés des porteurs et repères d’ouverture / fermeture sur la
   await expect(page.getByText(/fermeture à 22 h par/)).toBeVisible()
   await expect(page.locator('.marque-cle').first()).toContainText('Karim B.')
 })
+
+test('créneau (porteur de clé) : je reste après le dernier autre porteur, pas d’alerte', async ({ page }) => {
+  await page.goto('/#/agenda')
+  await page.locator('a.carte-seance:not(.passee):not([class*=rdv-])').first().click()
+  await page.getByRole('button', { name: 'Oui', exact: true }).click()
+  await page.getByRole('button', { name: 'Je pars à : 15 minutes plus tard' }).click()
+  await page.getByRole('button', { name: 'Je pars à : 15 minutes plus tard' }).click()
+  await expect(page.getByRole('group', { name: /Je pars à 22 h 30/ })).toBeVisible()
+  await expect(page.getByText('Enregistré ✓')).toBeVisible()
+  await expect(page.getByText(/Pour rester jusqu’à/)).toHaveCount(0)
+  await expect(page.getByText(/fermeture à 22 h 30 par toi/)).toBeVisible()
+})
+
+test('accueil : courbe d’affluence et nombre de présents sur chaque séance', async ({ page }) => {
+  await page.goto('/')
+  const carte = page.locator('a.carte', { has: page.locator('.nb-presents') }).first()
+  await expect(carte.locator('.chiffre-presents')).toHaveText('4')
+  await expect(carte.locator('.nb-presents')).toContainText('+ 1 peut-être')
+  await expect(carte.locator('svg')).toBeVisible()
+})

@@ -270,3 +270,6 @@ details.ligne > summary::-webkit-details-marker { display: none; }
 .joueur-club { font-weight: 700; color: var(--bleu-fort, #0f4c81); background: #e3f0fb; border-radius: 4px; padding: 0 3px; }
 .mois-tournois h2 { text-transform: capitalize; }
 .rdv-externe { border-left: 4px dashed var(--marine); }
+.nb-presents { display: flex; flex-direction: column; align-items: center; min-width: 64px; line-height: 1.1; text-align: center; }
+.chiffre-presents { font-size: 40px; line-height: 1; color: var(--marine); }
+.nb-presents .discret { font-size: 12px; }
