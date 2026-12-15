@@ -12,6 +12,28 @@ function Lien({ to, titre, detail }: { to: string; titre: string; detail?: strin
   )
 }
 
+const FLECHE = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+
+function Externe({ href, titre, detail }: { href: string; titre: string; detail?: string }) {
+  return (
+    <a href={href} target="_blank" rel="noopener" className="lien-carte">
+      <span>{titre}{detail && <span className="discret" style={{ display: 'block', fontWeight: 400 }}>{detail}</span>}</span>
+      {FLECHE}
+    </a>
+  )
+}
+
+/** Pictogrammes génériques (mêmes que la page « Nos réseaux » du site), pas les logos des marques */
+const PICTOS: Record<string, JSX.Element> = {
+  site: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></>,
+  bulle: <><path d="M4 5h16v11H10l-5 4v-4H4z" /><path d="M8 9.5h8M8 12.5h5" /></>,
+  photo: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7l1.5-3h5L16 7" /><circle cx="12" cy="13.5" r="3.5" /></>,
+  video: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9 5 3-5 3z" /></>,
+}
+function Picto({ nom }: { nom: string }) {
+  return <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{PICTOS[nom]}</svg>
+}
+
 /** Club : la vie du club (tournois, cours, entraide, signalements, idées) et la gestion des membres. */
 export default function Club() {
   const { peut } = useSession()
@@ -34,30 +56,27 @@ export default function Club() {
           </>
         )}
         <h2 className="titre-semaine dsp">L’{config.club.nom_court} en ligne</h2>
-        <a href={config.club.site_web} target="_blank" rel="noopener" className="lien-carte">
-          <span>Site de l'{config.club.nom_court}<span className="discret" style={{ display: 'block', fontWeight: 400 }}>{config.club.site_web.replace(/^https?:\/\//, '')}</span></span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
-        </a>
-        {config.club.reseaux.map((r) => (
-          <a key={r.nom} href={r.lien} target="_blank" rel="noopener" className="lien-carte">
-            <span>{r.nom}<span className="discret" style={{ display: 'block', fontWeight: 400 }}>{r.compte}</span></span>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
-          </a>
-        ))}
-        <h2 className="titre-semaine dsp">Fédérations</h2>
-        <a href={config.club.ffbf} target="_blank" rel="noopener" className="lien-carte">
-          <span>FFBF<span className="discret" style={{ display: 'block', fontWeight: 400 }}>Fédération française de baby-foot : licences, règlements, actualités</span></span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
-        </a>
-        <a href={config.club.coral} target="_blank" rel="noopener" className="lien-carte">
-          <span>Coral, l'appli de la FFBF<span className="discret" style={{ display: 'block', fontWeight: 400 }}>Inscriptions aux tournois, résultats, classements</span></span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
-        </a>
+        <ul className="reseaux">
+          <li>
+            <a href={config.club.site_web} target="_blank" rel="noopener" className="reseau" aria-label={`Site de l’${config.club.nom_court}`} title={config.club.site_web}>
+              <Picto nom="site" />
+            </a>
+          </li>
+          {config.club.reseaux.map((r) => (
+            <li key={r.nom}>
+              <a href={r.lien} target="_blank" rel="noopener" className="reseau" aria-label={r.nom} title={`${r.nom} · ${r.compte}`}>
+                <Picto nom={r.icone} />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <h2 className="titre-semaine dsp">FFBF</h2>
+        <Externe href={config.club.ffbf} titre="Site de la FFBF" detail="Fédération française de baby-foot : licences, règlements, actualités" />
+        <Externe href={config.club.ffbf_appli} titre="L’appli de la FFBF" detail={config.club.ffbf_appli.replace(/^https?:\/\/|\/$/g, '')} />
+        <h2 className="titre-semaine dsp">Coral · ITSF</h2>
+        <Externe href={config.club.coral} titre="Coral" detail="Tournois FFBF et ITSF : inscriptions, résultats, classements" />
         <a href={config.club.coral_iphone} target="_blank" rel="noopener" className="discret" style={{ textAlign: 'right', fontSize: 13 }}>Coral sur iPhone (App Store) →</a>
-        <a href={config.club.regles_itsf} target="_blank" rel="noopener" className="lien-carte">
-          <span>Règles officielles ITSF<span className="discret" style={{ display: 'block', fontWeight: 400 }}>Dernière version, sur le site de la fédération internationale</span></span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
-        </a>
+        <Externe href={config.club.regles_itsf} titre="Règles officielles ITSF" detail="Dernière version, sur le site de la fédération internationale" />
         {(peut('membres.inviter') || (peut('bilan_ag.voir') && moduleActif('vie_du_club'))) && <h2 className="titre-semaine dsp">Gestion</h2>}
         {peut('membres.inviter') && <Lien to="/membres" titre="Membres et accès" detail="Comptes, codes, accréditations, licences" />}
         {peut('bilan_ag.voir') && moduleActif('vie_du_club') && <Lien to="/bilan" titre="Bilan d'AG" detail="Tâches, clés et heures de bénévolat" />}

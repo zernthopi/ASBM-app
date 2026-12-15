@@ -24,9 +24,10 @@ export const ConfigSchema = z
       site_web: z.string().url(),
       regles_itsf: z.string().url(),
       ffbf: z.string().url(),
+      ffbf_appli: z.string().url(),
       coral: z.string().url(),
       coral_iphone: z.string().url(),
-      reseaux: z.array(z.object({ nom: z.string().min(1), compte: z.string(), lien: z.string().url() })),
+      reseaux: z.array(z.object({ nom: z.string().min(1), icone: z.enum(['bulle', 'photo', 'video']), compte: z.string(), lien: z.string().url() })),
       saison_debut: z.string().regex(/^\d{2}-\d{2}$/),
     }),
     competitions: z.object({

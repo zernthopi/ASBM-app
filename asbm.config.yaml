@@ -27,12 +27,13 @@ club:
   site_web: "https://asbm13.github.io"   # lien « Site de l'ASBM » dans l'appli
   regles_itsf: "https://tablesoccer.org/rules"   # règles officielles ITSF (page tenue à jour par la fédération)
   ffbf: "https://ffbabyfoot.fr/"                 # Fédération française de baby-foot
-  coral: "https://coral.ffbabyfoot.fr/"          # Coral, l'appli de la FFBF (inscriptions aux tournois, classements)
+  ffbf_appli: "https://app.ffbabyfoot.fr/"       # l'appli de la FFBF
+  coral: "https://app.tablesoccer.org/"          # Coral (ITSF) : tournois, inscriptions, résultats
   coral_iphone: "https://apps.apple.com/us/app/id6746067576"   # Coral Tournaments sur l'App Store
   reseaux:                       # mêmes liens que la page « Nos réseaux » du site
-    - { nom: Facebook,  compte: "Babyfoot Marseille ASBM",  lien: "https://www.facebook.com/p/Babyfoot-Marseille-ASBM-100027268282850/?locale=fr_FR" }
-    - { nom: Instagram, compte: "Lieu « Babyfoot Marseille ASBM »", lien: "https://www.instagram.com/explore/locations/280810199624/babyfoot-marseille-asbm/" }
-    - { nom: YouTube,   compte: "@babyfootmarseille",       lien: "https://www.youtube.com/@babyfootmarseille" }
+    - { nom: Facebook,  icone: bulle, compte: "Babyfoot Marseille ASBM",  lien: "https://www.facebook.com/p/Babyfoot-Marseille-ASBM-100027268282850/?locale=fr_FR" }
+    - { nom: Instagram, icone: photo, compte: "Lieu « Babyfoot Marseille ASBM »", lien: "https://www.instagram.com/explore/locations/280810199624/babyfoot-marseille-asbm/" }
+    - { nom: YouTube,   icone: video, compte: "@babyfootmarseille",       lien: "https://www.youtube.com/@babyfootmarseille" }
   saison_debut: "09-01"          # la saison commence le 1er septembre
 
 # ---------------------------------------------------------------------
