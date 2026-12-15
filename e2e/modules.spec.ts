@@ -168,3 +168,20 @@ test('club : site et réseaux en pictos, sections FFBF et Coral', async ({ page 
   await expect(page.getByRole('link', { name: /^Coral Tournois/ })).toHaveAttribute('href', 'https://app.tablesoccer.org/')
   await expect(page.getByRole('link', { name: /Règles officielles ITSF/ })).toHaveAttribute('href', 'https://tablesoccer.org/rules')
 })
+
+test('salon : le bureau efface n’importe quel message, un licencié seulement les siens', async ({ page }) => {
+  await page.goto('/#/salon/general')
+  page.on('dialog', (d) => void d.accept())
+  const sophie = page.locator('.message', { hasText: 'Qui vient ce soir' })
+  await sophie.getByRole('button', { name: 'Effacer' }).click()
+  await expect(sophie).toHaveCount(0)
+  await expect(page.locator('.message', { hasText: 'message effacé' }).first()).toBeVisible()
+  const auto = page.locator('.message-systeme', { hasText: 'Sortir les poubelles' })
+  await auto.getByRole('button', { name: 'Effacer' }).click()
+  await expect(auto).toHaveCount(0)
+
+  await page.evaluate(() => localStorage.setItem('demo-role', 'licencie'))
+  await page.reload()
+  await expect(page.locator('.message', { hasText: 'Moi ! J’ouvre' }).getByRole('button', { name: 'Effacer' })).toHaveCount(0)
+  await expect(page.locator('.message-systeme').getByRole('button', { name: 'Effacer' })).toHaveCount(0)
+})

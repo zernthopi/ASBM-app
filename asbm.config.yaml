@@ -95,6 +95,7 @@ droits:
   deplacements.proposer:      [president, bureau, informatique, cle_salle, licencie, adherent]
   bilan_ag.voir:              [president, bureau]
   salon.tous_canaux:          [president, bureau]          # lire tous les canaux, même réservés (ex. Compétitions)
+  salon.moderer:              [president, bureau]          # effacer n'importe quel message du salon (annonces automatiques comprises)
   # Administration (la compta n'est plus dans l'appli)
   licences.ecrire:            [president, bureau]          # valider la licence d'un membre pour la saison
   membres.inviter:            [president, bureau, informatique]   # créer un compte, donner un nouveau code

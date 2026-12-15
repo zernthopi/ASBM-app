@@ -322,6 +322,7 @@ class Requete implements PromiseLike<{ data: unknown; error: unknown }> {
       }
       if (this.op === 'update') {
         if (t === 'categories_taches') exiger('taches.categories')
+        if (t === 'messages' && this.lignes().some((m) => m.auteur !== MOI) && !mesDroits().has('salon.moderer')) return { data: null, error: null }
         for (const l of this.lignes()) Object.assign(l, this.valeur)
         prevenir()
         return { data: null, error: null }

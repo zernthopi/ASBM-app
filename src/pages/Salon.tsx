@@ -48,7 +48,8 @@ export default function Salon() {
 }
 
 function FilCanal({ id, peutEcrire }: { id: string; peutEcrire: boolean }) {
-  const { membre } = useSession()
+  const { membre, peut } = useSession()
+  const moderateur = peut('salon.moderer')
   const { nom, annuaire } = useAnnuaire()
   const [messages, setMessages] = useState<Message[] | null>(null)
   const [texte, setTexte] = useState('')
@@ -85,7 +86,8 @@ function FilCanal({ id, peutEcrire }: { id: string; peutEcrire: boolean }) {
     }
   }
   async function effacer(m: Message) {
-    if (!window.confirm('Effacer ce message ?')) return
+    const autre = m.auteur !== membre?.id
+    if (!window.confirm(autre ? `Effacer ce message${m.systeme ? ' automatique' : ` de ${nom(m.auteur)}`} pour tout le monde ?` : 'Effacer ce message ?')) return
     const { error } = await supabase.from('messages').update({ supprime: true }).eq('id', m.id)
     if (error) setErreur(messageErreur(error))
     else setMessages((l) => l?.map((x) => (x.id === m.id ? { ...x, supprime: true } : x)) ?? null)
@@ -106,19 +108,24 @@ function FilCanal({ id, peutEcrire }: { id: string; peutEcrire: boolean }) {
       {messages?.length === 0 && <p className="vide">Aucun message. Lance la conversation !</p>}
       <div className="liste" style={{ gap: 10 }}>
         {messages?.map((m) => {
-          if (m.systeme)
+          if (m.systeme) {
+            if (m.supprime) return null
             return (
               <div key={m.id} className="message-systeme" role="note">
                 <span>{m.texte}</span>
-                <span className="meta">{dateHeure(m.cree_le)}</span>
+                <span className="meta">
+                  {dateHeure(m.cree_le)}
+                  {moderateur && <> · <button className="lien-bouton" style={{ fontSize: 11 }} onClick={() => effacer(m)}>Effacer</button></>}
+                </span>
               </div>
             )
+          }
           const moi = m.auteur === membre?.id
           return (
             <div key={m.id} className={`message${moi ? ' moi' : ''}`}>
               <span className="meta">{moi ? 'Toi' : nom(m.auteur)} · {dateHeure(m.cree_le)}</span>
               <div className="bulle">{m.supprime ? <i>message effacé</i> : rendre(m.texte)}</div>
-              {moi && !m.supprime && (
+              {(moi || moderateur) && !m.supprime && (
                 <button className="lien-bouton" style={{ alignSelf: 'flex-end', fontSize: 12 }} onClick={() => effacer(m)}>Effacer</button>
               )}
             </div>
