@@ -8,7 +8,8 @@ import { CHAMPS_SEANCE, type SeanceComplete, clesDe, invitesAttendus, minutes, v
 import { useSession } from '../lib/session.tsx'
 import { messageErreur, supabase } from '../lib/supabase.ts'
 import { titreCourt } from './Creneau.tsx'
-import { libelleGenre, useAutres, type AutreRendezVous } from '../lib/agenda.ts'
+import { horaire, libelleGenre, useAutres, type AutreRendezVous } from '../lib/agenda.ts'
+import LienRdv from '../components/LienRdv.tsx'
 
 /** Lundi de la semaine d'une date ISO */
 function lundi(iso: string) {
@@ -61,7 +62,7 @@ export default function Agenda() {
     <div className="ecran">
       <header className="entete">
         <h1 className="dsp">Agenda</h1>
-        <p>Entraînements, cours techniques, tournois et évènements</p>
+        <p>Entraînements, cours, tournois du club, tournois {config.competitions.libelle_region} et ITSF en France</p>
       </header>
       <main className="contenu">
         <div role="group" aria-label="Filtre" className="choix">
@@ -73,6 +74,10 @@ export default function Agenda() {
             + Séance exceptionnelle
           </Link>
         )}
+        <Link to="/tournois" className="lien-carte">
+          <span>Tous les tournois<span className="discret" style={{ display: 'block', fontWeight: 400 }}>France et monde, filtres, résultats</span></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </Link>
         {erreur && <p className="erreur">{erreur}</p>}
         {seances === null && !erreur && <p className="discret">Chargement…</p>}
         {seances && elements.length === 0 && (
@@ -85,15 +90,15 @@ export default function Agenda() {
               if (el.k === 'autre') {
                 const a = el.a
                 return (
-                  <Link key={a.cle} to={a.lien} className={`carte-seance rdv-${a.genre}${a.date < auj ? ' passee' : ''}`}>
+                  <LienRdv key={a.cle} a={a} className={`carte-seance rdv-${a.genre}${a.date < auj ? ' passee' : ''}`}>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
                       <span className="dsp" style={{ fontSize: 20, lineHeight: 1 }}>{titreCourt(a.date).replace(/ \S+$/, '')}</span>
-                      <span style={{ fontSize: 14, fontWeight: 700 }}>{enTexte(a.debut)}{a.fin !== null ? ` – ${enTexte(a.fin)}` : ''}</span>
-                      <span className="badge" style={{ marginLeft: 'auto' }}>{libelleGenre[a.genre]}</span>
+                      <span style={{ fontSize: 14, fontWeight: 700 }}>{horaire(a, enTexte)}</span>
+                      <span className="badge" style={{ marginLeft: 'auto' }}>{a.categorie ?? libelleGenre[a.genre]}</span>
                     </div>
                     <span style={{ fontWeight: 700 }}>{a.annule ? `Annulé · ${a.titre}` : a.titre}</span>
-                    {a.lieu && a.lieu !== 'Au club' && <span className="discret">{a.lieu}</span>}
-                  </Link>
+                    {a.lieu && a.lieu !== 'Au club' && <span className="discret">{a.lieu}{a.externe ? ' · inscription sur Coral' : ''}</span>}
+                  </LienRdv>
                 )
               }
               const s = el.s

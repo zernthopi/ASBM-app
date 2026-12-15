@@ -25,6 +25,13 @@ export const ConfigSchema = z
       regles_itsf: z.string().url(),
       saison_debut: z.string().regex(/^\d{2}-\d{2}$/),
     }),
+    competitions: z.object({
+      sigle_ffbf: z.string().min(1),
+      region_ffbf: z.string().regex(/^FR[A-Z]{3}$/),
+      libelle_region: z.string().min(1),
+      agenda_itsf_min: z.number().int().min(0),
+      agenda_jours: z.number().int().min(7).max(400),
+    }),
     roles: z.record(id, z.object({ libelle: z.string(), unique: z.boolean().optional() })),
     delegations: z.record(id, z.object({ libelle: z.string(), droits: z.array(z.string()) })),
     droits: z.record(z.string().regex(/^[a-z_]+(\.[a-z_]+)+$/), listeRoles),

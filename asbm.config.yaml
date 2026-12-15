@@ -29,6 +29,16 @@ club:
   saison_debut: "09-01"          # la saison commence le 1er septembre
 
 # ---------------------------------------------------------------------
+# Compétitions FFBF / ITSF (même source que le site : api.tablesoccer.org, mise à jour chaque jour)
+# ---------------------------------------------------------------------
+competitions:
+  sigle_ffbf: ASBM               # sigle du club sur CORAL (tournois organisés par le club)
+  region_ffbf: FRPAC             # région affichée dans l'agenda et le filtre « Région »
+  libelle_region: PACA
+  agenda_itsf_min: 250           # tournois ITSF en France dans l'agenda : ITSF 250 et plus (+ World Series / Cup)
+  agenda_jours: 120              # jusqu'où l'agenda montre ces tournois
+
+# ---------------------------------------------------------------------
 # Accréditations (ordre = du plus large au plus restreint)
 # ---------------------------------------------------------------------
 roles:

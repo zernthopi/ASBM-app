@@ -47,6 +47,11 @@ Settings › Secrets and variables › Actions :
 
 Ensuite, chaque modification fusionnée sur `main` déploie la base (migrations + config) puis l'appli.
 
+### Tournois FFBF / ITSF
+Rien à configurer : au déploiement et chaque matin (vers 6 h), `npm run competitions` récupère les calendriers et résultats
+sur l'API publique api.tablesoccer.org (comme le site asbm13.github.io) et les met dans `public/competitions.json`.
+Région de l'agenda, niveau ITSF minimum et horizon : section `competitions` de `asbm.config.yaml`.
+
 ### 4. Notifications push
 1. Générer les clés (une fois, sur ton ordinateur) : `npx @pushforge/builder vapid`.
    Garde la clé privée (JSON) pour toi : elle ne va jamais dans le dépôt.

@@ -4,6 +4,7 @@
   "description": "Appli du club ASBM (baby-foot, Marseille)",
   "scripts": {
     "config": "tsx scripts/config/build.ts",
+    "competitions": "node scripts/competitions/maj.mjs",
     "dev": "npm run config && vite",
     "build": "npm run config && tsc --noEmit && vite build",
     "preview": "vite preview",

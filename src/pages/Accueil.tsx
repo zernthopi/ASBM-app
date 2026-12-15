@@ -7,7 +7,9 @@ import { aujourdhuiParis, dateLongue, enMinutes, enTexte } from '../lib/heures.t
 import { estInstallee, estIOS, useInstallation } from '../lib/installation.ts'
 import { useSession } from '../lib/session.tsx'
 import { clesDe, invitesAttendus, type Gens } from '../lib/seances.ts'
-import { dimanche, libelleGenre, useAutres, type AutreRendezVous } from '../lib/agenda.ts'
+import { dimanche, horaire, libelleGenre, useAutres, type AutreRendezVous } from '../lib/agenda.ts'
+import LienRdv from '../components/LienRdv.tsx'
+import { chargerCompetitions, libelleCategorie, tournoisAgenda } from '../lib/competitions.ts'
 import { messageErreur, supabase } from '../lib/supabase.ts'
 
 interface SeanceListe {
@@ -46,6 +48,7 @@ export default function Accueil() {
 
   const [mesTaches, setMesTaches] = useState<{ id: number; titre: string }[]>([])
   const [tournoi, setTournoi] = useState<{ id: number; titre: string; date: string; lieu: string } | null>(null)
+  const [externe, setExterne] = useState<{ nom: string; debut: string; ville: string; lien: string; categorie: string } | null>(null)
   useEffect(() => {
     if (!moduleActif('vie_du_club') || !membre) return
     if (peut('taches.prendre'))
@@ -55,6 +58,12 @@ export default function Accueil() {
       .gte('date', aujourdhuiParis()).eq('annule', false).order('date').limit(1)
       .then(({ data }) => setTournoi(((data ?? []) as { id: number; titre: string; date: string; lieu: string }[])[0] ?? null))
   }, [membre])
+  // Prochain tournoi de la région ou ITSF en France (calendrier FFBF / ITSF), s'il passe avant celui du club
+  useEffect(() => {
+    const du = aujourdhuiParis()
+    const au = new Date(Date.now() + config.competitions.agenda_jours * 864e5).toISOString().slice(0, 10)
+    chargerCompetitions().then((c) => setExterne(tournoisAgenda(c, du, au)[0] ?? null)).catch(() => setExterne(null))
+  }, [])
 
   // Semaine en cours : séances jusqu'à dimanche (sinon les 2 prochaines), cours et évènements de la semaine
   const auj = aujourdhuiParis()
@@ -104,19 +113,19 @@ export default function Accueil() {
             const a = item.a
             const [, mois, jour] = a.date.split('-')
             return (
-              <Link key={a.cle} to={a.lien} className={`carte rdv-${a.genre}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+              <LienRdv key={a.cle} a={a} className={`carte rdv-${a.genre}`} style={{ textDecoration: 'none', color: 'inherit' }}>
                 <div className="seance">
                   <div className="seance-date dsp" aria-hidden="true"><strong>{jour}</strong>{mois}</div>
                   <div style={{ flex: 1 }}>
-                    <span className="badge">{libelleGenre[a.genre]}</span>
+                    <span className="badge">{a.categorie ?? libelleGenre[a.genre]}</span>
                     <div style={{ fontWeight: 700, marginTop: 4 }}>{a.titre}</div>
                     <div className="discret">
-                      {dateLongue(a.date).replace(/^./, (c) => c.toUpperCase())} · {enTexte(a.debut)}{a.fin !== null ? ` – ${enTexte(a.fin)}` : ''}
+                      {dateLongue(a.date).replace(/^./, (c) => c.toUpperCase())} · {horaire(a, enTexte)}
                       {a.lieu && a.lieu !== 'Au club' ? ` · ${a.lieu}` : ''}
                     </div>
                   </div>
                 </div>
-              </Link>
+              </LienRdv>
             )
           }
           const s = item.s
@@ -165,7 +174,17 @@ export default function Accueil() {
             </Link>
           )
         })}
-        {tournoi && (
+        {externe && (!tournoi || externe.debut < tournoi.date) && (
+          <>
+            <h2 className="titre-semaine dsp">Prochain tournoi</h2>
+            <a href={externe.lien || '#/tournois'} target="_blank" rel="noopener" className="lien-carte" style={{ background: 'var(--ciel)', borderColor: 'var(--ciel)' }}>
+              <span><span className="dsp" style={{ display: 'block', fontSize: 15 }}>{dateCourte(externe.debut)}{externe.ville ? ` · ${externe.ville}` : ''} · {libelleCategorie(externe.categorie)}</span>
+                <span className="dsp" style={{ fontSize: 22 }}>{externe.nom}</span></span>
+            </a>
+            <Link to="/tournois" className="discret" style={{ textAlign: 'right' }}>Tous les tournois →</Link>
+          </>
+        )}
+        {tournoi && !(externe && externe.debut < tournoi.date) && (
           <>
             <h2 className="titre-semaine dsp">Prochain tournoi</h2>
             <Link to={`/evenement/${tournoi.id}`} className="lien-carte" style={{ background: 'var(--ciel)', borderColor: 'var(--ciel)' }}>

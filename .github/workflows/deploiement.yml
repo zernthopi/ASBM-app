@@ -1,15 +1,18 @@
 name: Déploiement
 # À chaque fusion sur main : migrations + config vers Supabase, puis appli vers GitHub Pages.
+# Chaque matin : appli seule, pour rafraîchir les calendriers et résultats FFBF / ITSF.
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '37 4 * * *'   # vers 5 h 30 – 6 h 30 à Paris
   workflow_dispatch:
 concurrency: { group: deploiement, cancel-in-progress: false }
 jobs:
   base:
     name: Base Supabase (migrations + config)
     runs-on: ubuntu-latest
-    if: ${{ vars.SUPABASE_PROJECT_REF != '' }}
+    if: ${{ vars.SUPABASE_PROJECT_REF != '' && github.event_name != 'schedule' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -39,6 +42,8 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - name: Tournois et résultats FFBF / ITSF (données précédentes gardées si l'API ne répond pas)
+        run: npm run competitions
       - run: npm run build
         env:
           BASE_PATH: ${{ vars.BASE_PATH || format('/{0}/', github.event.repository.name) }}

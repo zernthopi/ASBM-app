@@ -37,9 +37,10 @@ PGURL=postgresql://postgres@localhost:54329/postgres scripts/db/test-local.sh   
 - [x] Bureau : membres (accès, invitations, code du club), licences de la saison (`valider_licence`, accès coupé à la rentrée si non renouvelée)
 - [x] Évolutions 15/12 : compta retirée (écrans, droits, config ; tables gardées en base), rôle Responsable informatique, onglet Paramètres, canaux Général/Compétitions/Bureau/Retours, annonces automatiques dans Général (`annonce_auto`), tâches avec durée et catégories en base (`categories_taches`), repères de clés sur la courbe, cours et évènements dans l'agenda
 - [x] Séances (15/12 après-midi) : « je joue / je m'entraîne » (`presences.jeu`), mot du bureau (`noter_seance`, droit `seances.note`), suppression des séances exceptionnelles (`supprimer_seance`), rubrique clés retirée (porteurs repérés par leur présence, noms sur la courbe), invités à accueillir (pastille + annonce dans Général), tâches cachées aux invités, lien règles ITSF
+- [x] Tournois (15/12) : page « Tous les tournois » (onglets Club / FFBF / ITSF / Résultats, filtres type, région, table, pays, joueurs du club) reprise du site asbm13.github.io ; `public/competitions.json` régénéré par `npm run competitions` (scripts/competitions, copie du collecteur du site) au déploiement et chaque matin ; agenda et accueil : tournois de la région (config `competitions`) + ITSF 250+ en France
 - [x] Plus : cours techniques, boîte à idées
 - [x] RGPD : purge nocturne, statistiques anonymes, export et suppression de compte, page « Tes données »
 
-Tests : 144 pgTAP (droits, licences, salon, séances, RGPD), 14 Vitest, 23 parcours Playwright (mode démo).
+Tests : 144 pgTAP (droits, licences, salon, séances, RGPD), 14 Vitest, 27 parcours Playwright (mode démo ; calendriers FFBF / ITSF fictifs via `e2e/competitions-fixture.ts`).
 Connexion (02/12) : plus d'e-mail ni de SMTP ; identifiant `prenom.nom` + code à 6 chiffres donné par le bureau ; anciens comptes : e-mail complet comme identifiant.
 Pistes : classements FFBF, annulation de séance avec notification, rappel des bénévoles (evenements.rappel_benevoles_jours_avant), rappel des tâches (taches.rappel_tache_prise_heures_avant) — les réglages existent déjà dans la config.

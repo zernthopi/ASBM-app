@@ -242,3 +242,31 @@ details.ligne > summary::-webkit-details-marker { display: none; }
 .alerte-invite { border-left: 4px solid var(--ambre, #f0b429); }
 .mot-bureau { border-left: 4px solid var(--marine); }
 .bouton-danger { color: #a61b1b; border-color: #e3a3a3; }
+/* Tous les tournois (repris de la page Compétitions du site) */
+.barre-filtres { display: flex; flex-direction: column; gap: 10px; }
+.filtres { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.filtres-etiquette { flex-basis: 100%; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--doux); }
+.filtres button { min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--doux); background: var(--blanc); font-size: 14px; font-weight: 600; cursor: pointer; }
+.filtres button[aria-pressed='true'] { background: var(--marine); border-color: var(--marine); color: var(--blanc); }
+.filtres .nums { font-weight: 400; }
+.liste-tournois { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tournoi, .resultat { background: var(--blanc); border: 1px solid var(--bord, #d7e2ef); border-radius: var(--rayon); padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+.tournoi-club, .resultat-club { border-left: 4px solid var(--ciel); }
+.tournoi-haut { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tournoi-date { font-size: 13px; font-weight: 700; color: var(--marine); text-transform: capitalize; }
+.tournoi-nom { font-weight: 700; }
+.tournoi-nom a { color: inherit; }
+.pastille-cat { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; white-space: nowrap; background: #e8eef6; color: var(--marine); }
+.cat-ws { background: #0b1f3a; color: #fff; }
+.cat-i500 { background: #1c4f8f; color: #fff; }
+.cat-i250 { background: #2e7dd1; color: #fff; }
+.cat-loisir { background: #dff3e6; color: #135c2f; }
+.cat-regional { background: #e3f0fb; color: #0f4c81; }
+.cat-national { background: #fde9c9; color: #6b3d00; }
+.cat-championnat { background: #f9dede; color: #7a1b1b; }
+.epreuve { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; font-size: 14px; }
+.epreuve-nom { font-weight: 700; font-size: 13px; color: var(--marine); }
+.rang.podium b { color: #9a6b00; }
+.joueur-club { font-weight: 700; color: var(--bleu-fort, #0f4c81); background: #e3f0fb; border-radius: 4px; padding: 0 3px; }
+.mois-tournois h2 { text-transform: capitalize; }
+.rdv-externe { border-left: 4px dashed var(--marine); }

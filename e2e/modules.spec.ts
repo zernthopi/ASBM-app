@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { brancherCompetitions } from './competitions-fixture.ts'
+
+test.beforeEach(({ page }) => brancherCompetitions(page))
 
 test('tâches : je prends une tâche puis je la termine', async ({ page }) => {
   await page.goto('/#/taches')

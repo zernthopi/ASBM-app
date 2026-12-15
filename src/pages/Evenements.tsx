@@ -41,6 +41,10 @@ export default function Evenements() {
         <p className="discret" style={{ margin: 0, fontSize: 13 }}>
           Les inscriptions officielles aux tournois restent sur Coral. Ici, c’est l’organisation interne du club : qui y va, partenaires, covoiturage.
         </p>
+        <Link to="/tournois" className="lien-carte">
+          <span>Tous les tournois et résultats<span className="discret" style={{ display: 'block', fontWeight: 400 }}>Calendriers FFBF et ITSF, filtres par région, type, table</span></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </Link>
         {peutCreer && !creation && <button className="bouton bouton-contour" onClick={() => setCreation(true)}>+ Nouvel évènement</button>}
         {creation && <NouvelEvenement fermer={() => setCreation(false)} />}
         {erreur && <p className="erreur">{erreur}</p>}

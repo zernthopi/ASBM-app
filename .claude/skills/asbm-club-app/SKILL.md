@@ -48,7 +48,9 @@ Président (unique, ne se transmet que par lui ; tout, tournois officiels) › B
 
 **Séances** : chaque présence dit « je joue » ou « je m'entraîne, je ne joue pas » (`presences.jeu`). Mot du bureau (`seances.note`, 1000 car., `noter_seance`, droit `seances.note`) : annonce avant, retour après ; publié dans Général. Le bureau supprime une séance exceptionnelle (`supprimer_seance` : inscrits prévenus, annonce) ; une soirée club s'annule. Invités (rôle `invite`) : pastille « invité · à accueillir », bandeau sur la séance, badge dans l'agenda et à l'accueil, annonce dans Général ; pas d'accès aux tâches. Présences des porteurs de clé et des invités annoncées dans Général (`annonce_presence`), pas celles des autres.
 
-**Tournois** : l'inscription officielle reste sur Coral ; l'appli dit « J'y vais » (interne), annonces partenaire + covoiturage (+ hébergement, resto si extérieur).
+**Tous les tournois** (`/tournois`) : mêmes données et filtres que la page Compétitions du site du club (api.tablesoccer.org, collecteur `scripts/competitions/core.mjs` = copie de celui du site, à garder identique). Fichier statique `public/competitions.json` régénéré au déploiement et chaque matin (workflow Déploiement, planifié) ; si l'API ne répond pas, les données précédentes restent. L'agenda et l'accueil montrent les tournois FFBF de `competitions.region_ffbf` et les ITSF ≥ `agenda_itsf_min` en France (lien vers la page officielle), sans doublon avec un tournoi du club le même jour.
+
+**Tournois du club** : l'inscription officielle reste sur Coral ; l'appli dit « J'y vais » (interne), annonces partenaire + covoiturage (+ hébergement, resto si extérieur).
 
 **Signalements** : tout licencié signale (table, gravité, photo compressée), votes, validation bureau.
 
