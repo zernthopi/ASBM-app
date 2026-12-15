@@ -58,14 +58,18 @@ export default function Club() {
         <h2 className="titre-semaine dsp">L’{config.club.nom_court} en ligne</h2>
         <ul className="reseaux">
           <li>
-            <a href={config.club.site_web} target="_blank" rel="noopener" className="reseau" aria-label={`Site de l’${config.club.nom_court}`} title={config.club.site_web}>
-              <Picto nom="site" />
+            <a href={config.club.site_web} target="_blank" rel="noopener" className="reseau" title={config.club.site_web}>
+              <span className="reseau-rond"><Picto nom="site" /></span>
+              <span className="reseau-nom">Site</span>
             </a>
           </li>
           {config.club.reseaux.map((r) => (
             <li key={r.nom}>
-              <a href={r.lien} target="_blank" rel="noopener" className="reseau" aria-label={r.nom} title={`${r.nom} · ${r.compte}`}>
-                <Picto nom={r.icone} />
+              <a href={r.lien} target="_blank" rel="noopener" className="reseau" title={`${r.nom} · ${r.compte}`}>
+                <span className={`reseau-rond${'image' in r && r.image ? ' avec-image' : ''}`}>
+                  {'image' in r && r.image ? <img src={`${import.meta.env.BASE_URL}${r.image}`} alt="" width={60} height={60} /> : <Picto nom={r.icone} />}
+                </span>
+                <span className="reseau-nom">{r.nom}</span>
               </a>
             </li>
           ))}

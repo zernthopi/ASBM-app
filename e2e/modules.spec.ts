@@ -160,7 +160,7 @@ test('membres : décompte par rôle et par licence (clé et bureau compris)', as
 
 test('club : site et réseaux en pictos, sections FFBF et Coral', async ({ page }) => {
   await page.goto('/#/club')
-  await expect(page.getByRole('link', { name: 'Site de l’ASBM' })).toHaveAttribute('href', 'https://asbm13.github.io')
+  await expect(page.getByRole('link', { name: 'Site', exact: true })).toHaveAttribute('href', 'https://asbm13.github.io')
   await expect(page.getByRole('link', { name: 'Facebook', exact: true })).toHaveAttribute('href', /facebook\.com/)
   await expect(page.getByRole('link', { name: 'YouTube', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/@babyfootmarseille')
   await expect(page.getByRole('link', { name: /Site de la FFBF/ })).toHaveAttribute('href', 'https://ffbabyfoot.fr/')

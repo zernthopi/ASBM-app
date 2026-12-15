@@ -296,5 +296,9 @@ details.ligne > summary::-webkit-details-marker { display: none; }
 .tournoi-texte .tournoi-date { flex: 1; min-width: 0; }
 .tournoi-texte .tournoi-haut > :last-child { flex: none; }
 .reseaux { display: flex; gap: 12px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
-.reseau { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--marine); color: var(--blanc); text-decoration: none; }
+.reseau { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: var(--marine); }
+.reseau-rond { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--marine); color: var(--blanc); overflow: hidden; }
+.reseau-rond.avec-image { background: transparent; }
+.reseau-rond img { width: 100%; height: 100%; object-fit: contain; }
+.reseau-nom { font-size: 12px; font-weight: 700; }
 .reseau:active { transform: scale(.96); }
