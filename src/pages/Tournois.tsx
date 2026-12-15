@@ -77,12 +77,12 @@ function CarteTournoi({ t, club, extra }: { t: TournoiFfbf | TournoiItsf; club?:
   return (
     <li className={`tournoi${club ? ' tournoi-club' : ''}`}>
       <div className="tournoi-corps">
-        <VignetteTable nom={t.table || 'Other'} />
+        <div className="tournoi-gauche">
+          <Pastille categorie={t.categorie} />
+          <VignetteTable nom={t.table || 'Other'} />
+        </div>
         <div className="tournoi-texte">
-          <div className="tournoi-haut">
-            <span className="tournoi-date">{plageDates(t.debut, t.fin)}</span>
-            <Pastille categorie={t.categorie} />
-          </div>
+          <span className="tournoi-date">{plageDates(t.debut, t.fin)}</span>
           <span className="tournoi-nom">{t.lien ? <a href={t.lien} target="_blank" rel="noopener">{t.nom}</a> : t.nom}</span>
           <span className="discret">
             {drapeau(t.pays)} {[t.ville, t.pays !== 'FR' ? nomPays(t.pays) : ''].filter(Boolean).join(', ') || nomPays(t.pays)}
