@@ -75,6 +75,7 @@ export const ConfigSchema = z
       photo_max_mo: z.number().positive(),
     }),
     salon: z.object({
+      delai_annonces_minutes: z.number().int().min(0).max(120),
       canaux: z
         .array(z.object({ id, libelle: z.string(), lire: listeRoles.optional(), ecrire: listeRoles, licences: z.array(id).optional() }))
         .min(1),

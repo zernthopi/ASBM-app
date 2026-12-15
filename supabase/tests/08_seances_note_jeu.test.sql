@@ -32,12 +32,16 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a3"}';
 select lives_ok($$ insert into public.presences (seance_id, membre_id, statut, arrivee, depart)
   values (9801, '90000000-0000-0000-0000-0000000000a3', 'oui', '06:00', '07:00') $$, 'porteur de clé : vient');
 reset role;
+update public.annonces_differees set publier_apres = now() - interval '1 minute';
+select public.publier_annonces_differees();
 select is((select count(*)::int from public.messages where systeme and texte like '🔑 Karim C. a la clé%'), 1, 'annonce : porteur de clé');
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a4"}';
 select lives_ok($$ insert into public.presences (seance_id, membre_id, statut, arrivee, depart)
   values (9801, '90000000-0000-0000-0000-0000000000a4', 'oui', '06:00', '07:00') $$, 'invité : vient');
 reset role;
+update public.annonces_differees set publier_apres = now() - interval '1 minute';
+select public.publier_annonces_differees();
 select is((select count(*)::int from public.messages where systeme and texte like '👋 Invité à accueillir : Ines I.%'), 1, 'annonce : invité à accueillir');
 
 -- ---------- Alertes de clés ----------

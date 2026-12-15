@@ -155,6 +155,7 @@ signalements:
   photo_max_mo: 2
 
 salon:
+  delai_annonces_minutes: 5     # présences des porteurs de clé / invités : une seule annonce, avec la dernière valeur, 5 min après la dernière modif
   canaux:
     # licences : réservé aux membres ayant ce type de licence (en cours de validité) ; salon.tous_canaux y voit tout
     - { id: general,      libelle: "Général",       ecrire: [president, bureau, informatique, cle_salle, licencie, adherent] }

@@ -41,6 +41,8 @@ PGURL=postgresql://postgres@localhost:54329/postgres scripts/db/test-local.sh   
 - [x] Plus : cours techniques, boîte à idées
 - [x] RGPD : purge nocturne, statistiques anonymes, export et suppression de compte, page « Tes données »
 
-Tests : 144 pgTAP (droits, licences, salon, séances, RGPD), 14 Vitest, 29 parcours Playwright (mode démo ; calendriers FFBF / ITSF fictifs via `e2e/competitions-fixture.ts`).
+- [x] Annonces de présence différées (15/12) : `annonces_differees` + `publier_annonces_differees()` (pg_cron chaque minute), une seule annonce avec la dernière valeur `salon.delai_annonces_minutes` après la dernière modif
+
+Tests : 153 pgTAP (droits, licences, salon, séances, annonces, RGPD), 14 Vitest, 29 parcours Playwright (mode démo ; calendriers FFBF / ITSF fictifs via `e2e/competitions-fixture.ts`).
 Connexion (02/12) : plus d'e-mail ni de SMTP ; identifiant `prenom.nom` + code à 6 chiffres donné par le bureau ; anciens comptes : e-mail complet comme identifiant.
 Pistes : classements FFBF, annulation de séance avec notification, rappel des bénévoles (evenements.rappel_benevoles_jours_avant), rappel des tâches (taches.rappel_tache_prise_heures_avant) — les réglages existent déjà dans la config.
