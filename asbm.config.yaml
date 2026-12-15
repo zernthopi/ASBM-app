@@ -25,6 +25,7 @@ club:
   adresse_salle: "à compléter"
   email_contact: "à compléter (e-mail du club)"
   site_web: "https://asbm13.github.io"   # lien « Site de l'ASBM » dans l'appli
+  regles_itsf: "https://tablesoccer.org/rules"   # règles officielles ITSF (page tenue à jour par la fédération)
   saison_debut: "09-01"          # la saison commence le 1er septembre
 
 # ---------------------------------------------------------------------
@@ -53,7 +54,8 @@ droits:
   # Soirées
   seances.voir:               [tous]
   presence.declarer:          [president, bureau, informatique, cle_salle, licencie, adherent, invite]
-  seances.exceptionnelles:    [president, bureau]
+  seances.exceptionnelles:    [president, bureau]          # créer, annuler, supprimer les séances exceptionnelles
+  seances.note:               [president, bureau]          # mot du bureau sur une séance (avant / retour après)
   cles.prendre:               [president, bureau, cle_salle]
   salle.ouvrir_maintenant:    [president, bureau, cle_salle]
   # Vie du club
@@ -176,6 +178,7 @@ notifications:
     tache_rappel:        [tous]
     signalement_nouveau: [president, bureau]
     evenement_nouveau:   [tous]
+    seance_modifiee:     [tous]
     licence_relance:     [tous]
   silence: { de: "23:00", a: "08:00" }
 

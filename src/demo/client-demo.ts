@@ -79,24 +79,24 @@ for (let k = -10; k < 28; k++) {
     ajouter('seances', { date: iso, debut: `${r.debut}:00`, fin: `${r.fin}:00`, exceptionnelle: false, annulee: false, note: null })
 }
 const futures = T('seances').filter((s) => s.date >= auj)
-const pres = (s: Ligne, membre_id: string, statut: string, a: string, d: string) =>
-  ajouter('presences', { seance_id: s.id, membre_id, statut, arrivee: `${a}:00`, depart: `${d}:00` })
-const ouv = (s: Ligne, membre_id: string, type: string, heure: string) =>
-  ajouter('ouvertures', { seance_id: s.id, membre_id, type, heure: `${heure}:00`, ouverte_a: null })
+const pres = (s: Ligne, membre_id: string, statut: string, a: string, d: string, jeu = 'joue') =>
+  ajouter('presences', { seance_id: s.id, membre_id, statut, arrivee: `${a}:00`, depart: `${d}:00`, jeu })
+// Les porteurs de clé (Karim : clé de la salle, Marc : bureau…) se repèrent par leur présence, plus par une rubrique « clés »
 if (futures[0]) {
   pres(futures[0], 'm1', 'oui', '18:30', '21:00'); pres(futures[0], 'm2', 'oui', '19:00', '22:00')
   pres(futures[0], 'm3', 'oui', '19:00', '20:30'); pres(futures[0], 'm4', 'oui', '20:00', '22:00')
-  pres(futures[0], 'm5', 'peut_etre', '20:30', '22:00')
-  ouv(futures[0], 'm2', 'renfort', '19:00'); ouv(futures[0], 'm4', 'fermeture', '22:00')
+  pres(futures[0], 'm5', 'peut_etre', '20:30', '22:00', 'entrainement')
+  futures[0].note = 'Léa vient pour sa première séance d’essai : accueillez-la et proposez-lui une partie !'
 }
 if (futures[1]) {
   for (const [m, a, d] of [['m1', '18:00', '22:00'], ['m2', '18:00', '21:30'], ['m4', '18:30', '22:00'], ['m5', '19:00', '22:00'], ['m6', '18:00', '20:00']] as const)
     pres(futures[1], m, 'oui', a, d)
-  ouv(futures[1], 'm6', 'ouverture', '18:00'); ouv(futures[1], 'm2', 'fermeture', '22:00')
 }
 for (const s of T('seances').filter((x) => x.date < auj)) {
-  pres(s, 'm1', 'oui', '18:00', '22:00'); pres(s, 'm2', 'oui', '18:00', '22:00'); ouv(s, 'm2', 'ouverture', '18:00')
+  pres(s, 'm1', 'oui', '18:00', '22:00'); pres(s, 'm2', 'oui', '18:00', '22:00')
 }
+// Une séance exceptionnelle (stage du samedi après-midi)
+ajouter('seances', { date: decaler(5), debut: '14:00:00', fin: '17:00:00', exceptionnelle: true, annulee: false, note: 'Stage technique ouvert à tous' })
 
 // Vie du club
 const evtOpen = ajouter('evenements', { type: 'tournoi_officiel', titre: 'Open Loisir de Marseille', date: decaler(12), debut: '10:00:00', fin: '19:00:00',
@@ -180,6 +180,16 @@ const exiger = (droit: string) => {
 // ---------------------------------------------------------------- temps réel
 const ecouteurs = new Map<string, Set<() => void>>()
 const prevenir = () => setTimeout(() => ecouteurs.forEach((s) => s.forEach((f) => f())), 30)
+
+/** Présences publiées dans Général : porteurs de clé et invités seulement (trigger annonce_presence) */
+function annoncePresence(p: Ligne) {
+  const m = T('membres').find((x) => x.id === p.membre_id)
+  if (!m || p.statut !== 'oui') return
+  const date = dateFr(T('seances').find((s) => s.id === p.seance_id)!.date)
+  const plage = `le ${date} de ${String(p.arrivee).slice(0, 5)} à ${String(p.depart).slice(0, 5)}`
+  if (config.droits['cles.prendre']!.includes(m.role)) annoncer(`🔑 ${nomCourt(m.id)} a la clé, ${plage}`)
+  else if (m.role === 'invite') annoncer(`👋 Invité à accueillir : ${nomCourt(m.id)}, ${plage}`)
+}
 
 /** Ce que les triggers « annonce_auto » publient dans Général */
 function annonceAuto(t: string, l: Ligne) {
@@ -267,6 +277,7 @@ class Requete implements PromiseLike<{ data: unknown; error: unknown }> {
       if (this.op === 'select') {
         let r = this.lignes().slice(0, this.max).map((l) => this.enrichir(l))
         if (t === 'messages') r = r.filter((m) => peutCanal(moi(), m.canal, 'lire'))
+        if ((t === 'taches' || t === 'categories_taches') && !mesDroits().has('taches.prendre')) r = []
         if (t === 'membres') r = r.filter((m) => m.actif)
         if (this.unique === 'single' && !r[0]) return { data: null, error: new ErreurDemo('Introuvable') }
         return { data: structuredClone(this.unique ? r[0] ?? null : r), error: null }
@@ -302,7 +313,10 @@ class Requete implements PromiseLike<{ data: unknown; error: unknown }> {
         if (t === 'presences') Object.assign(v, { arrivee: `${String(v.arrivee).slice(0, 5)}:00`, depart: `${String(v.depart).slice(0, 5)}:00` })
         const existant = T(t).find((x) => cles.every((c) => x[c] === v[c]))
         if (existant) Object.assign(existant, v)
-        else ajouter(t, v)
+        else {
+          const n = ajouter(t, { jeu: 'joue', ...v })
+          if (t === 'presences') annoncePresence(n)
+        }
         prevenir()
         return { data: null, error: null }
       }
@@ -335,6 +349,23 @@ const rpcs: Record<string, (a: Ligne) => unknown> = {
   enregistrer_abonnement: () => null,
   maj_mon_profil: (a) => {
     Object.assign(T('membres').find((m) => m.id === MOI)!, { masquer_bilan: a.p_masquer_bilan })
+  },
+  noter_seance: (a) => {
+    exiger('seances.note')
+    const s = T('seances').find((x) => x.id === a.p_seance)!
+    const note = String(a.p_note ?? '').trim() || null
+    Object.assign(s, { note, note_maj_par: MOI, note_maj_le: maintenant() })
+    if (note) annoncer(`📝 Mot du bureau pour la séance du ${dateFr(s.date)} : ${note.slice(0, 300)}`)
+  },
+  supprimer_seance: (a) => {
+    exiger('seances.exceptionnelles')
+    const s = T('seances').find((x) => x.id === a.p_seance)
+    if (!s) throw new ErreurDemo('Séance introuvable')
+    if (!s.exceptionnelle) throw new ErreurDemo('Seules les séances exceptionnelles se suppriment ; une soirée club s’annule.')
+    db.presences = T('presences').filter((p) => p.seance_id !== s.id)
+    db.ouvertures = T('ouvertures').filter((o) => o.seance_id !== s.id)
+    db.seances = T('seances').filter((x) => x.id !== s.id)
+    annoncer(`🗑️ Séance exceptionnelle du ${dateFr(s.date)} ${String(s.debut).slice(0, 5)}–${String(s.fin).slice(0, 5)} supprimée`)
   },
   j_ouvre_maintenant: (a) => {
     exiger('salle.ouvrir_maintenant')

@@ -9,7 +9,7 @@ interface Props {
   officiel: { debut: number; fin: number }
   moi?: { a: number; d: number } | null
   /** Première arrivée / dernier départ d'un porteur de clé (salle ouverte / fermée) */
-  cles?: { ouverture: number | null; fermeture: number | null }
+  cles?: { ouverture: number | null; fermeture: number | null; nomOuverture?: string | null; nomFermeture?: string | null }
   compact?: boolean
   resume: string
 }
@@ -46,22 +46,22 @@ export default function CourbeAffluence({ tranches, fenetre, echelle, officiel, 
   // n'afficher qu'une heure sur deux si la soirée est longue
   const etiquettes = heures.length > 7 ? heures.filter((_, i) => i % 2 === 0) : heures
 
-  type Marque = { type: 'ouverture' | 'fermeture'; m: number; couleur: string }
+  type Marque = { type: 'ouverture' | 'fermeture'; m: number; couleur: string; nom?: string | null }
   const marques: Marque[] = []
   if (!compact && cles) {
-    if (cles.ouverture !== null) marques.push({ type: 'ouverture', m: cles.ouverture, couleur: '#1E8E4A' })
-    if (cles.fermeture !== null) marques.push({ type: 'fermeture', m: cles.fermeture, couleur: '#C62828' })
+    if (cles.ouverture !== null) marques.push({ type: 'ouverture', m: cles.ouverture, couleur: '#1E8E4A', nom: cles.nomOuverture })
+    if (cles.fermeture !== null) marques.push({ type: 'fermeture', m: cles.fermeture, couleur: '#C62828', nom: cles.nomFermeture })
   }
   const visibles = marques.filter((k) => k.m >= fenetre.t0 && k.m <= fenetre.t1)
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {visibles.length > 0 && (
-        <div style={{ position: 'relative', height: 18, marginLeft: 30 }} aria-hidden="true">
-          {visibles.map(({ type, m, couleur }) => (
+        <div style={{ position: 'relative', height: visibles.length > 1 ? 34 : 18, marginLeft: 30 }} aria-hidden="true">
+          {visibles.map(({ type, m, couleur, nom }) => (
             <span key={type} className="marque-cle"
-              style={{ left: `${(x(m) / W) * 100}%`, color: couleur, transform: `translateX(${x(m) / W > 0.85 ? '-100%' : x(m) / W < 0.15 ? '0' : '-50%'})` }}>
-              🔑 {enTexte(m % 1440)}
+              style={{ left: `${(x(m) / W) * 100}%`, top: type === 'fermeture' && visibles.length > 1 ? 16 : 0, color: couleur, transform: `translateX(${x(m) / W > 0.85 ? '-100%' : x(m) / W < 0.15 ? '0' : '-50%'})` }}>
+              🔑 {enTexte(m % 1440)}{nom ? ` ${nom}` : ''}
             </span>
           ))}
         </div>
@@ -96,7 +96,7 @@ export default function CourbeAffluence({ tranches, fenetre, echelle, officiel, 
         </svg>
       </div>
       {moi && !compact && (
-        <div style={{ position: 'relative', height: 18, marginLeft: 30 }} aria-hidden="true">
+        <div style={{ position: 'relative', height: visibles.length > 1 ? 34 : 18, marginLeft: 30 }} aria-hidden="true">
           <div style={{ position: 'absolute', top: 2, height: 4, left: `${(x(moi.a) / W) * 100}%`, width: `${((x(moi.d) - x(moi.a)) / W) * 100}%`, background: 'var(--marine)', borderRadius: 2 }} />
           <span style={{ position: 'absolute', top: 7, left: `${(x(moi.a) / W) * 100}%`, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' }}>toi</span>
         </div>

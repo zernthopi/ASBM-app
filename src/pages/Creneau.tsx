@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import CourbeAffluence from '../components/CourbeAffluence.tsx'
 import Horloge from '../components/Horloge.tsx'
 import { fenetre as calcFenetre, plagePic, tranches as calcTranches, type Personne } from '../lib/affluence.ts'
 import { config } from '../lib/config.ts'
 import { aujourdhuiParis, enHHMM, enMinutes, enTexte } from '../lib/heures.ts'
-import { fermeur, minutes, nomCourt, ouvreurs, porteurCle, salleOuverte, useSeance, type SeanceComplete } from '../lib/seances.ts'
+import { estInvite, minutes, nomCourt, porteurCle, salleOuverte, useSeance, type SeanceComplete } from '../lib/seances.ts'
 import { useSession } from '../lib/session.tsx'
 import { messageErreur, supabase } from '../lib/supabase.ts'
 
 type Venir = 'oui' | 'peut' | 'non'
+type Jeu = 'joue' | 'entrainement'
 const JOURS_COURTS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam']
 const MOIS_COURTS = ['janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc']
 
@@ -62,6 +63,7 @@ function DetailSeance({ seance, recharger }: { seance: SeanceComplete; recharger
   const [venir, setVenir] = useState<Venir>(mienne ? (mienne.statut === 'oui' ? 'oui' : 'peut') : 'non')
   const [arr, setArr] = useState(mienne ? minutes(mienne.arrivee) : debut)
   const [dep, setDep] = useState(mienne ? minutes(mienne.depart) : fin)
+  const [jeu, setJeu] = useState<Jeu>(mienne?.jeu ?? 'joue')
   const [etat, setEtat] = useState<'' | 'enregistrement' | 'enregistre'>('')
   const [erreur, setErreur] = useState<string | null>(null)
   const aEnregistrer = useRef(false)
@@ -82,6 +84,7 @@ function DetailSeance({ seance, recharger }: { seance: SeanceComplete; recharger
               statut: venir === 'oui' ? 'oui' : 'peut_etre',
               arrivee: enHHMM(arr),
               depart: enHHMM(dep),
+              jeu,
               maj_le: new Date().toISOString(),
             })
       if (error) {
@@ -90,13 +93,17 @@ function DetailSeance({ seance, recharger }: { seance: SeanceComplete; recharger
       } else setEtat('enregistre')
     }, 600)
     return () => clearTimeout(t)
-  }, [venir, arr, dep, membre, seance.id])
+  }, [venir, arr, dep, jeu, membre, seance.id])
 
   const changer = (v: Venir, a = arr, d = dep) => {
     aEnregistrer.current = true
     setVenir(v)
     setArr(a)
     setDep(d)
+  }
+  const changerJeu = (j: Jeu) => {
+    aEnregistrer.current = true
+    setJeu(j)
   }
   const bougerArr = (a: number) => changer(venir, a, dep <= a ? Math.min(MAX, a + 60) : dep)
   const bougerDep = (d: number) => changer(venir, arr >= d ? Math.max(MIN, d - 60) : arr, d)
@@ -118,19 +125,8 @@ function DetailSeance({ seance, recharger }: { seance: SeanceComplete; recharger
     : 'personne d’annoncé pour l’instant'
   const croises = viens ? autres.filter((g) => minutes(g.arrivee) < dep && arr < minutes(g.depart)) : []
 
-  // Clés
-  const liste = ouvreurs(seance)
-  const premier = liste[0] ?? null
-  const ferme = fermeur(seance)
-  const mesCles = seance.ouvertures.filter((o) => o.membre_id === membre?.id)
-  const jOuvre = mesCles.find((o) => o.type !== 'fermeture')
-  const jeFerme = mesCles.find((o) => o.type === 'fermeture')
   const ouverte = salleOuverte(seance, config.cles.ouverture_maintenant_valide_minutes)
-  const heureOuvertureProposee = viens ? Math.min(arr, debut) : debut
-  const heurePremier = premier ? minutes(premier.heure) : null
-  const heureFermeture = ferme ? minutes(ferme.heure) : fin
-  const alerteAvant = viens && (heurePremier === null ? arr < debut : arr < heurePremier) && !jOuvre
-  const alerteApres = viens && dep > heureFermeture && !jeFerme
+  const navigate = useNavigate()
 
   async function action(fn: () => PromiseLike<{ error: unknown }>) {
     setErreur(null)
@@ -138,56 +134,63 @@ function DetailSeance({ seance, recharger }: { seance: SeanceComplete; recharger
     if (error) setErreur(messageErreur(error))
     await recharger() // sans attendre le temps réel
   }
-  const prendre = (type: 'ouverture' | 'fermeture') => {
-    if (!membre) return
-    const heure = type === 'ouverture' ? heureOuvertureProposee : viens ? Math.max(dep, fin) : fin
-    // prendre une clé, c'est venir : on aligne mes horaires
-    if (type === 'ouverture' && (!viens || arr > heure)) changer('oui', heure, Math.max(viens ? dep : fin, heure + 60))
-    if (type === 'fermeture' && (!viens || dep < heure)) changer('oui', viens ? arr : debut, heure)
-    void action(() =>
-      supabase.from('ouvertures').insert({
-        seance_id: seance.id,
-        membre_id: membre.id,
-        type: type === 'fermeture' ? 'fermeture' : liste.length ? 'renfort' : 'ouverture',
-        heure: enHHMM(heure),
-      }),
-    )
-  }
-  const lacher = (idOuverture: number) => void action(() => supabase.from('ouvertures').delete().eq('id', idOuverture))
   const ouvrirMaintenant = () => void action(() => supabase.rpc('j_ouvre_maintenant', { p_seance: seance.id }))
+  async function supprimer() {
+    if (!window.confirm('Supprimer cette séance exceptionnelle ? Les inscrits seront prévenus.')) return
+    setErreur(null)
+    const { error } = await supabase.rpc('supprimer_seance', { p_seance: seance.id })
+    if (error) setErreur(messageErreur(error))
+    else navigate('/agenda')
+  }
 
   // Porteurs de clé : première arrivée (salle ouverte) et dernier départ (fermeture)
   const jeSuisPorteur = porteurCle(membre?.role)
-  const plagesCles = [
-    ...autres.filter((g) => porteurCle(g.membres?.role)).map((g) => ({ a: minutes(g.arrivee), d: minutes(g.depart) })),
-    ...(viens && jeSuisPorteur ? [{ a: arr, d: dep }] : []),
-    ...seance.ouvertures.map((o) => (o.type === 'fermeture' ? { a: null, d: minutes(o.heure) } : { a: minutes(o.heure), d: null })),
+  // (seuls les « oui » comptent : un « peut-être » n'ouvre pas la salle ; les anciennes ouvertures restent prises en compte)
+  type Cle = { a: number | null; d: number | null; nom: string }
+  const plagesCles: Cle[] = [
+    ...autres.filter((g) => porteurCle(g.membres?.role) && g.statut === 'oui').map((g) => ({ a: minutes(g.arrivee), d: minutes(g.depart), nom: nomCourt(g.membres) })),
+    ...(venir === 'oui' && jeSuisPorteur ? [{ a: arr, d: dep, nom: 'toi' }] : []),
+    ...seance.ouvertures.map((o) => (o.type === 'fermeture'
+      ? { a: null, d: minutes(o.heure), nom: nomCourt(o.membres) } : { a: minutes(o.heure), d: null, nom: nomCourt(o.membres) })),
   ]
-  const arrivees = plagesCles.map((c) => c.a).filter((v): v is number => v !== null)
-  const departs = plagesCles.map((c) => c.d).filter((v): v is number => v !== null)
-  const cles = { ouverture: arrivees.length ? Math.min(...arrivees) : null, fermeture: departs.length ? Math.max(...departs) : null }
-
-  const lignesCles = liste.map((o, i) => ({ o, note: i === 0 ? 'ouvre en premier' : 'ouvre en renfort' }))
-  if (ferme) lignesCles.push({ o: ferme, note: 'ferme la salle' })
+  const premiereCle = plagesCles.filter((c) => c.a !== null).sort((x, y) => x.a! - y.a!)[0] ?? null
+  const derniereCle = plagesCles.filter((c) => c.d !== null).sort((x, y) => y.d! - x.d!)[0] ?? null
+  const cles = {
+    ouverture: premiereCle?.a ?? null, fermeture: derniereCle?.d ?? null,
+    nomOuverture: premiereCle?.nom ?? null, nomFermeture: derniereCle?.nom ?? null,
+  }
+  const alerteAvant = viens && !jeSuisPorteur && (cles.ouverture === null ? arr < debut : arr < cles.ouverture)
+  const alerteApres = viens && !jeSuisPorteur && cles.fermeture !== null && dep > cles.fermeture
+  const invites = seance.presences.filter((g) => estInvite(g.membres?.role) && g.membre_id !== membre?.id)
 
   const gens = [...seance.presences]
     .filter((g) => g.membre_id !== membre?.id)
-    .map((g) => ({ id: g.membre_id, nom: nomCourt(g.membres), statut: g.statut, a: minutes(g.arrivee), d: minutes(g.depart), moi: false, cle: porteurCle(g.membres?.role) }))
-  if (viens && membre) gens.push({ id: membre.id, nom: 'Toi', statut: venir === 'oui' ? 'oui' : 'peut_etre', a: arr, d: dep, moi: true, cle: jeSuisPorteur })
+    .map((g) => ({ id: g.membre_id, nom: nomCourt(g.membres), statut: g.statut, a: minutes(g.arrivee), d: minutes(g.depart), moi: false,
+      cle: porteurCle(g.membres?.role), invite: estInvite(g.membres?.role), jeu: g.jeu ?? 'joue' }))
+  if (viens && membre)
+    gens.push({ id: membre.id, nom: 'Toi', statut: venir === 'oui' ? 'oui' : 'peut_etre', a: arr, d: dep, moi: true, cle: jeSuisPorteur, invite: estInvite(membre.role), jeu })
   gens.sort((x, y) => x.a - y.a || x.d - y.d)
   const duree = f.t1 - f.t0
-  const noteDe = (gid: string, statut: string) => {
-    const c = seance.ouvertures.filter((o) => o.membre_id === gid)
-    if (c.some((o) => o.type === 'fermeture') && c.some((o) => o.type !== 'fermeture')) return 'ouvre et ferme'
-    if (c.some((o) => o.type !== 'fermeture')) return `ouvre à ${enTexte(minutes(c.find((o) => o.type !== 'fermeture')!.heure))}`
-    if (c.some((o) => o.type === 'fermeture')) return 'ferme la salle'
-    return statut === 'peut_etre' ? 'peut-être' : ''
-  }
-
   return (
     <>
-      {seance.annulee && <p className="alerte">Séance annulée{seance.note ? ` : ${seance.note}` : '.'}</p>}
-      {!seance.annulee && seance.note && <p className="alerte">{seance.note}</p>}
+      {seance.annulee && <p className="alerte">Séance annulée.</p>}
+      {ouverte && (
+        <div role="status" className="salle-ouverte">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 7.5-2" /></svg>
+          <span style={{ flex: 1 }}>
+            <b>Salle ouverte</b> par {ouverte.membre_id === membre?.id ? 'toi' : nomCourt(ouverte.membres)} à{' '}
+            {new Date(ouverte.ouverte_a!).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })}.
+          </span>
+        </div>
+      )}
+      {invites.length > 0 && !seance.annulee && (
+        <p className="alerte alerte-invite" role="note">
+          👋 <b>Invité{invites.length > 1 ? 's' : ''} à accueillir</b> :{' '}
+          {invites.map((g) => `${nomCourt(g.membres)} (${enTexte(minutes(g.arrivee))}${g.statut === 'peut_etre' ? ', peut-être' : ''})`).join(', ')}.
+          Montre-lui la salle et propose-lui une partie !
+        </p>
+      )}
+      <MotDuBureau seance={seance} recharger={recharger} />
 
       <section className="section">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
@@ -201,8 +204,8 @@ function DetailSeance({ seance, recharger }: { seance: SeanceComplete; recharger
         />
         <span className="discret" style={{ fontSize: 12 }}>
           Pointillés gris : horaires officiels.{' '}
-          {cles.ouverture !== null && <><span style={{ color: '#1E8E4A', fontWeight: 700 }}>🔑 vert</span> : salle ouverte à {enTexte(cles.ouverture)} (1er porteur de clé). </>}
-          {cles.fermeture !== null && <><span style={{ color: '#C62828', fontWeight: 700 }}>🔑 rouge</span> : fermeture à {enTexte(cles.fermeture)} (dernier porteur de clé).</>}
+          {cles.ouverture !== null && <><span style={{ color: '#1E8E4A', fontWeight: 700 }}>🔑 vert</span> : salle ouverte à {enTexte(cles.ouverture)} par {cles.nomOuverture} · </>}
+          {cles.fermeture !== null && <><span style={{ color: '#C62828', fontWeight: 700 }}>🔑 rouge</span> : fermeture à {enTexte(cles.fermeture)} par {cles.nomFermeture}</>}
           {cles.ouverture === null && ' Aucun porteur de clé annoncé pour l’instant.'}
         </span>
         <span style={{ fontSize: 14 }}><b>Pic</b> · {pic}</span>
@@ -228,6 +231,10 @@ function DetailSeance({ seance, recharger }: { seance: SeanceComplete; recharger
         </div>
         {viens && (
           <>
+            <div role="group" aria-label="Pour faire quoi ?" className="choix">
+              <button type="button" aria-pressed={jeu === 'joue'} disabled={!modifiable} onClick={() => changerJeu('joue')}>Je joue</button>
+              <button type="button" aria-pressed={jeu === 'entrainement'} disabled={!modifiable} onClick={() => changerJeu('entrainement')}>Je m'entraîne, je ne joue pas</button>
+            </div>
             <div className="horloges">
               <Horloge titre="J'arrive à" valeur={arr} min={MIN} max={MAX - PAS} pas={PAS} onChange={bougerArr} />
               <Horloge titre="Je pars à" valeur={dep} min={MIN + PAS} max={MAX} pas={PAS} onChange={bougerDep} />
@@ -240,73 +247,21 @@ function DetailSeance({ seance, recharger }: { seance: SeanceComplete; recharger
         {alerteAvant && (
           <div role="status" className="alerte">
             À {enTexte(arr)}, la salle sera encore fermée :{' '}
-            {premier
-              ? `premier ouvreur prévu à ${enTexte(heurePremier!)} (${nomCourt(premier.membres)}).`
-              : `personne n’a encore pris l’ouverture.`}
-            {peut('cles.prendre') && ' Prends l’ouverture si tu as une clé.'}
+            {cles.ouverture !== null
+              ? `premier porteur de clé à ${enTexte(cles.ouverture)} (${cles.nomOuverture}).`
+              : `aucun porteur de clé n’a encore dit qu’il venait.`}
           </div>
         )}
         {alerteApres && (
           <div role="status" className="alerte">
-            {ferme ? `${nomCourt(ferme.membres)} ferme à ${enTexte(heureFermeture)}.` : `Fermeture prévue à ${enTexte(fin)}.`} Pour rester jusqu’à{' '}
-            {enTexte(dep)}, vois avec {ferme ? 'lui ou elle' : 'un porteur de clé'}{peut('cles.prendre') ? ' ou prends la fermeture' : ''}.
+            Le dernier porteur de clé ({cles.nomFermeture}) part à {enTexte(cles.fermeture!)}. Pour rester jusqu’à {enTexte(dep)}, vois avec lui ou elle.
           </div>
+        )}
+        {jeSuisPorteur && peut('salle.ouvrir_maintenant') && aujourdhui && !seance.annulee && !ouverte && (
+          <button className="bouton bouton-sombre" onClick={ouvrirMaintenant}>🔑 J'ouvre la salle maintenant</button>
         )}
         <span className="enregistre" aria-live="polite">
           {etat === 'enregistrement' ? 'Enregistrement…' : etat === 'enregistre' ? 'Enregistré ✓' : passee ? 'Séance passée.' : ''}
-        </span>
-      </section>
-
-      <section className="section">
-        <h2 className="dsp">Les clés</h2>
-        {ouverte && (
-          <div role="status" className="salle-ouverte">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 7.5-2" /></svg>
-            <span style={{ flex: 1 }}>
-              <b>Salle ouverte</b> par {ouverte.membre_id === membre?.id ? 'toi' : nomCourt(ouverte.membres)} à{' '}
-              {new Date(ouverte.ouverte_a!).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })}.
-            </span>
-          </div>
-        )}
-        <div>
-          {!premier && !seance.annulee && (
-            <div className="ligne-cle alerte" style={{ padding: '4px 10px' }}>
-              <span className="dsp" style={{ color: 'inherit' }}>{enTexte(debut)}</span>
-              <span style={{ flex: 1, fontSize: 14 }}><b>Ouverture</b> · personne pour l'instant</span>
-            </div>
-          )}
-          {lignesCles.map(({ o, note }) => (
-            <div key={o.id} className="ligne-cle">
-              <span className="dsp">{enTexte(minutes(o.heure))}</span>
-              <span style={{ flex: 1, fontSize: 14, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                <b>{o.membre_id === membre?.id ? 'Toi' : nomCourt(o.membres)}</b>
-                {note === 'ouvre en premier' ? <span className="badge">{note}</span> : <span>· {note}</span>}
-              </span>
-              {o.membre_id === membre?.id && modifiable && (
-                <button className="bouton-icone" aria-label="Me retirer" onClick={() => lacher(o.id)}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-        {peut('cles.prendre') && modifiable && (!jOuvre || !jeFerme) && (
-          <div style={{ display: 'flex', gap: 8 }}>
-            {!jOuvre && liste.length < config.cles.ouvreurs_max_par_seance && (
-              <button className="bouton bouton-sombre" style={{ flex: 1, fontSize: 17 }} onClick={() => prendre('ouverture')}>
-                J'ouvre à {enTexte(heureOuvertureProposee)}
-              </button>
-            )}
-            {!ferme && (
-              <button className="bouton bouton-contour" style={{ flex: 1, fontSize: 17 }} onClick={() => prendre('fermeture')}>Je ferme</button>
-            )}
-          </div>
-        )}
-        {peut('salle.ouvrir_maintenant') && aujourdhui && !seance.annulee && !ouverte && (
-          <button className="bouton bouton-sombre" onClick={ouvrirMaintenant}>J'ouvre la salle maintenant</button>
-        )}
-        <span className="discret" style={{ fontSize: 12 }}>
-          Boutons réservés aux porteurs de clés. Plusieurs personnes peuvent s'inscrire pour ouvrir, chacune à son heure.
         </span>
       </section>
 
@@ -317,7 +272,11 @@ function DetailSeance({ seance, recharger }: { seance: SeanceComplete; recharger
           <div key={g.id} className="personne">
             <div className="personne-ligne">
               <span style={{ fontSize: 14, fontWeight: 700 }}>{g.nom}{g.cle && <span className="cle-tag" title="Porteur de clé" aria-label="porteur de clé"> 🔑</span>}</span>
-              <span className="note">{noteDe(g.id, g.statut)}</span>
+              {g.invite && <span className="pastille-invite">invité · à accueillir</span>}
+              <span className="note">
+                {g.jeu === 'entrainement' ? 's’entraîne seul' : 'joue'}
+                {g.statut === 'peut_etre' ? ' · peut-être' : ''}
+              </span>
               <span className="plage">{enTexte(g.a)} – {enTexte(g.d)}</span>
             </div>
             <div className="frise" aria-hidden="true">
@@ -333,7 +292,51 @@ function DetailSeance({ seance, recharger }: { seance: SeanceComplete; recharger
           </div>
         ))}
       </section>
+      {seance.exceptionnelle && peut('seances.exceptionnelles') && (
+        <button className="bouton bouton-contour bouton-danger" onClick={() => void supprimer()}>Supprimer cette séance exceptionnelle</button>
+      )}
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
     </>
+  )
+}
+
+/** Mot du bureau : annonce avant la séance (ex. invité à accueillir), retour après. Seul le bureau l'écrit. */
+function MotDuBureau({ seance, recharger }: { seance: SeanceComplete; recharger: () => Promise<void> }) {
+  const { peut } = useSession()
+  const [edition, setEdition] = useState(false)
+  const [texte, setTexte] = useState(seance.note ?? '')
+  const [erreur, setErreur] = useState<string | null>(null)
+  const peutEcrire = peut('seances.note')
+  if (!seance.note && !peutEcrire) return null
+  async function enregistrer() {
+    setErreur(null)
+    const { error } = await supabase.rpc('noter_seance', { p_seance: seance.id, p_note: texte })
+    if (error) return setErreur(messageErreur(error))
+    setEdition(false)
+    await recharger()
+  }
+  const passee = seance.date < aujourdhuiParis()
+  return (
+    <section className="section mot-bureau" aria-label="Mot du bureau">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+        <h2 className="dsp">📝 Mot du bureau</h2>
+        {peutEcrire && !edition && (
+          <button className="petit-bouton" onClick={() => { setTexte(seance.note ?? ''); setEdition(true) }}>{seance.note ? 'Modifier' : passee ? 'Ajouter un retour' : 'Ajouter'}</button>
+        )}
+      </div>
+      {!edition && seance.note && <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{seance.note}</p>}
+      {!edition && !seance.note && <p className="discret" style={{ margin: 0, fontSize: 13 }}>Une annonce pour cette séance (invité à accueillir, consigne…) ou un retour après coup. Visible par tous, publiée dans Général.</p>}
+      {edition && (
+        <div className="formulaire">
+          <textarea className="champ" aria-label="Mot du bureau" maxLength={1000} rows={4} value={texte} onChange={(e) => setTexte(e.target.value)}
+            placeholder={passee ? 'Retour sur la séance : présents, ambiance, matériel…' : 'Ex. une invitée vient à 19 h, accueillez-la !'} />
+          <div className="actions">
+            <button type="button" className="bouton bouton-contour" onClick={() => setEdition(false)}>Annuler</button>
+            <button type="button" className="bouton" onClick={() => void enregistrer()}>Enregistrer</button>
+          </div>
+        </div>
+      )}
+      {erreur && <p className="erreur">{erreur}</p>}
+    </section>
   )
 }

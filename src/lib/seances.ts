@@ -10,6 +10,8 @@ export interface PresenceComplete {
   statut: Statut
   arrivee: string
   depart: string
+  /** « joue » : vient faire des parties ; « entrainement » : s'entraîne seul */
+  jeu?: 'joue' | 'entrainement'
   membres: Gens | null // null : ancien membre (masqué de l'annuaire)
 }
 export interface Ouverture {
@@ -28,13 +30,14 @@ export interface SeanceComplete {
   exceptionnelle: boolean
   annulee: boolean
   note: string | null
+  note_maj_le?: string | null
   presences: PresenceComplete[]
   ouvertures: Ouverture[]
 }
 
 export const CHAMPS_SEANCE =
-  'id, date, debut, fin, exceptionnelle, annulee, note, ' +
-  'presences(membre_id, statut, arrivee, depart, membres(prenom, nom, role)), ' +
+  'id, date, debut, fin, exceptionnelle, annulee, note, note_maj_le, ' +
+  'presences(membre_id, statut, arrivee, depart, jeu, membres(prenom, nom, role)), ' +
   'ouvertures(id, membre_id, type, heure, ouverte_a, membres(prenom, nom, role))'
 
 /** « Sophie Lambert » → « Sophie L. » */
@@ -76,6 +79,7 @@ export function useSeance(id: number) {
       .channel(`seance-${id}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'presences', filter: `seance_id=eq.${id}` }, () => void charger())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'ouvertures', filter: `seance_id=eq.${id}` }, () => void charger())
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'seances', filter: `id=eq.${id}` }, () => void charger())
       .subscribe()
     return () => {
       void supabase.removeChannel(canal)
@@ -87,3 +91,30 @@ export function useSeance(id: number) {
 
 /** Porteur de clé : rôle autorisé à prendre les clés (asbm.config.yaml, droit cles.prendre) */
 export const porteurCle = (role: string | null | undefined) => !!role && (config.droits['cles.prendre'] as string[]).includes(role)
+
+/** Invité (rôle sans licence, séances d'essai) : à accueillir à la séance */
+export const estInvite = (role: string | null | undefined) => role === 'invite'
+
+/** Invités annoncés (oui ou peut-être) sur une séance */
+export const invitesAttendus = (ps: { statut: Statut; membres: Gens | null }[]) => ps.filter((p) => estInvite(p.membres?.role))
+
+/** Première arrivée et dernier départ des porteurs de clé (« oui » seulement ; anciennes ouvertures comprises) */
+export function clesDe(s: {
+  presences: { membre_id: string; statut: Statut; arrivee: string; depart: string; membres?: Gens | null }[]
+  ouvertures?: { type: string; heure: string; membres?: Gens | null }[]
+}) {
+  type Cle = { m: number; nom: string }
+  const arrivees: Cle[] = []
+  const departs: Cle[] = []
+  for (const p of s.presences)
+    if (p.statut === 'oui' && porteurCle(p.membres?.role)) {
+      arrivees.push({ m: minutes(p.arrivee), nom: nomCourt(p.membres ?? null) })
+      departs.push({ m: minutes(p.depart), nom: nomCourt(p.membres ?? null) })
+    }
+  for (const o of s.ouvertures ?? [])
+    (o.type === 'fermeture' ? departs : arrivees).push({ m: minutes(o.heure), nom: nomCourt(o.membres ?? null) })
+  return {
+    ouverture: arrivees.sort((a, b) => a.m - b.m)[0] ?? null,
+    fermeture: departs.sort((a, b) => b.m - a.m)[0] ?? null,
+  }
+}

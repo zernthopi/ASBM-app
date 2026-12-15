@@ -6,6 +6,7 @@ import { courbeAffluence, couleurAffluence, pic } from '../lib/affluence.ts'
 import { aujourdhuiParis, dateLongue, enMinutes, enTexte } from '../lib/heures.ts'
 import { estInstallee, estIOS, useInstallation } from '../lib/installation.ts'
 import { useSession } from '../lib/session.tsx'
+import { clesDe, invitesAttendus, type Gens } from '../lib/seances.ts'
 import { dimanche, libelleGenre, useAutres, type AutreRendezVous } from '../lib/agenda.ts'
 import { messageErreur, supabase } from '../lib/supabase.ts'
 
@@ -16,14 +17,15 @@ interface SeanceListe {
   fin: string
   exceptionnelle: boolean
   annulee: boolean
-  presences: { membre_id: string; statut: 'oui' | 'peut_etre'; arrivee: string; depart: string }[]
-  ouvertures: { type: string; heure: string; ouverte_a: string | null }[]
+  note: string | null
+  presences: { membre_id: string; statut: 'oui' | 'peut_etre'; arrivee: string; depart: string; membres: Gens | null }[]
+  ouvertures: { type: string; heure: string; ouverte_a: string | null; membres: Gens | null }[]
 }
 
 const hhmm = (t: string) => t.slice(0, 5)
 
 export default function Accueil() {
-  const { membre } = useSession()
+  const { membre, peut } = useSession()
   const installation = useInstallation()
   const [seances, setSeances] = useState<SeanceListe[] | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
@@ -31,7 +33,7 @@ export default function Accueil() {
   useEffect(() => {
     supabase
       .from('seances')
-      .select('id, date, debut, fin, exceptionnelle, annulee, presences(membre_id, statut, arrivee, depart), ouvertures(type, heure, ouverte_a)')
+      .select('id, date, debut, fin, exceptionnelle, annulee, note, presences(membre_id, statut, arrivee, depart, membres(prenom, nom, role)), ouvertures(type, heure, ouverte_a, membres(prenom, nom, role))')
       .gte('date', aujourdhuiParis())
       .order('date')
       .order('debut')
@@ -46,7 +48,8 @@ export default function Accueil() {
   const [tournoi, setTournoi] = useState<{ id: number; titre: string; date: string; lieu: string } | null>(null)
   useEffect(() => {
     if (!moduleActif('vie_du_club') || !membre) return
-    void supabase.from('taches').select('id, titre').eq('statut', 'prise').eq('pris_par', membre.id).limit(5)
+    if (peut('taches.prendre'))
+      void supabase.from('taches').select('id, titre').eq('statut', 'prise').eq('pris_par', membre.id).limit(5)
       .then(({ data }) => setMesTaches((data ?? []) as { id: number; titre: string }[]))
     void supabase.from('evenements').select('id, titre, date, lieu').in('type', ['tournoi_officiel', 'tournoi_amical'])
       .gte('date', aujourdhuiParis()).eq('annule', false).order('date').limit(1)
@@ -123,7 +126,7 @@ export default function Accueil() {
           )
           const p = pic(points)
           const moi = s.presences.find((x) => x.membre_id === membre?.id)
-          const ouvreur = s.ouvertures.filter((o) => o.type !== 'fermeture').sort((a, b) => a.heure.localeCompare(b.heure))[0]
+          const cles = clesDe(s)
           const [, mois, jour] = s.date.split('-')
           return (
             <Link key={s.id} to={`/seance/${s.id}`} className="carte" style={{ textDecoration: 'none', color: 'inherit' }}>
@@ -137,6 +140,10 @@ export default function Accueil() {
                     {s.annulee ? 'Annulée' : `${enTexte(enMinutes(hhmm(s.debut)))} – ${enTexte(enMinutes(hhmm(s.fin)))}`}
                     {s.exceptionnelle && ' · séance exceptionnelle'}
                   </div>
+                  {invitesAttendus(s.presences).length > 0 && !s.annulee && (
+                    <span className="pastille-invite" style={{ display: 'inline-block', margin: '4px 0' }}>👋 invité à accueillir</span>
+                  )}
+                  {s.note && <div className="discret">📝 {s.note}</div>}
                   <div className="discret">
                     {s.presences.filter((x) => x.statut === 'oui').length} viennent
                     {s.presences.some((x) => x.statut === 'peut_etre') &&
@@ -149,8 +156,10 @@ export default function Accueil() {
                 <span style={{ width: `${Math.min(100, ((p?.valeur ?? 0) / max) * 100)}%`, background: couleurAffluence(p?.valeur ?? 0, echelle) }} />
               </div>
               {!s.annulee && (
-                <p className={ouvreur ? 'discret' : 'alerte'} style={{ margin: '8px 0 0' }}>
-                  {ouvreur ? `Clé : ouverture prévue à ${enTexte(enMinutes(hhmm(ouvreur.heure)))}` : 'Personne n’a encore pris l’ouverture.'}
+                <p className={cles.ouverture ? 'discret' : 'alerte'} style={{ margin: '8px 0 0' }}>
+                  {cles.ouverture
+                    ? `🔑 ${cles.ouverture.nom} ouvre à ${enTexte(cles.ouverture.m)}${cles.fermeture ? ` · ${cles.fermeture.nom} ferme à ${enTexte(cles.fermeture.m)}` : ''}`
+                    : 'Aucun porteur de clé annoncé pour l’instant.'}
                 </p>
               )}
             </Link>

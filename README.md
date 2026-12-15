@@ -48,7 +48,7 @@ Settings › Secrets and variables › Actions :
 Ensuite, chaque modification fusionnée sur `main` déploie la base (migrations + config) puis l'appli.
 
 ### 4. Notifications push
-1. Générer les clés (une fois, sur ton ordinateur) : `npx @pushforge/builder generate-vapid-keys`.
+1. Générer les clés (une fois, sur ton ordinateur) : `npx @pushforge/builder vapid`.
    Garde la clé privée (JSON) pour toi : elle ne va jamais dans le dépôt.
 2. GitHub › Variables : `VAPID_PUBLIC_KEY` = clé publique.
 3. Supabase › Edge Functions › Secrets :

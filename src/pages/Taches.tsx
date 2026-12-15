@@ -49,6 +49,13 @@ export default function Taches() {
         : t.statut === 'faite',
   )
   const nbMiennes = taches.filter((t) => t.statut === 'prise' && t.pris_par === membre?.id).length
+  if (!peut('taches.prendre'))
+    return (
+      <div className="ecran">
+        <EnTete titre="Tâches" />
+        <main className="contenu"><p className="alerte" role="alert">Tu n'as pas accès aux tâches : elles sont réservées aux membres du club.</p></main>
+      </div>
+    )
 
   const agir = async (fn: string, id: number) => {
     if (await tenter(() => supabase.rpc(fn, { p_tache: id }), setErreur)) await recharger()

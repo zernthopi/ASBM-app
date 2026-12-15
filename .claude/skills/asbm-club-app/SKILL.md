@@ -44,7 +44,9 @@ Président (unique, ne se transmet que par lui ; tout, tournois officiels) › B
 
 **Licences** : types `tarifs.licences` + `salle` ; `valider_licence` (droit `licences.ecrire`) met `fin_adhesion` à la fin de saison (31/08). Rôles de `acces.roles_soumis_licence` : si `fin_adhesion` est passée, `a_le_droit` renvoie faux et l'appli affiche « Licence à renouveler ». `fin_adhesion` vide = pas encore validé = pas bloqué.
 
-**Clés sur la courbe** : porteur de clé = rôle du droit `cles.prendre` (🔑 à côté du nom) ; trait vert pointillé à la première arrivée d'un porteur (salle ouverte), trait rouge au dernier départ (fermeture).
+**Clés sur la courbe** : plus de rubrique « Les clés ». Porteur de clé = rôle du droit `cles.prendre` (🔑 à côté du nom) ; trait vert pointillé à la première arrivée d'un porteur venant « oui » (salle ouverte), trait rouge au dernier départ (fermeture), avec le nom. Les alertes « aucune clé annoncée » (`alertes_cles`) regardent ces présences. Un porteur présent le jour même peut encore signaler « J'ouvre la salle maintenant » (notification salle ouverte).
+
+**Séances** : chaque présence dit « je joue » ou « je m'entraîne, je ne joue pas » (`presences.jeu`). Mot du bureau (`seances.note`, 1000 car., `noter_seance`, droit `seances.note`) : annonce avant, retour après ; publié dans Général. Le bureau supprime une séance exceptionnelle (`supprimer_seance` : inscrits prévenus, annonce) ; une soirée club s'annule. Invités (rôle `invite`) : pastille « invité · à accueillir », bandeau sur la séance, badge dans l'agenda et à l'accueil, annonce dans Général ; pas d'accès aux tâches. Présences des porteurs de clé et des invités annoncées dans Général (`annonce_presence`), pas celles des autres.
 
 **Tournois** : l'inscription officielle reste sur Coral ; l'appli dit « J'y vais » (interne), annonces partenaire + covoiturage (+ hébergement, resto si extérieur).
 

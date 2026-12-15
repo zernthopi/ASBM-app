@@ -22,6 +22,7 @@ export const ConfigSchema = z
       adresse_salle: z.string(),
       email_contact: z.string(),
       site_web: z.string().url(),
+      regles_itsf: z.string().url(),
       saison_debut: z.string().regex(/^\d{2}-\d{2}$/),
     }),
     roles: z.record(id, z.object({ libelle: z.string(), unique: z.boolean().optional() })),

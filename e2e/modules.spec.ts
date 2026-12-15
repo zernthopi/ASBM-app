@@ -155,7 +155,8 @@ test('membres : décompte par rôle et par licence (clé et bureau compris)', as
   await expect(page.locator('.liste > .ligne')).toHaveCount(3)
 })
 
-test('club : lien vers le site de l’ASBM', async ({ page }) => {
+test('club : liens vers le site de l’ASBM et les règles ITSF', async ({ page }) => {
   await page.goto('/#/club')
+  await expect(page.getByRole('link', { name: /Règles officielles ITSF/ })).toHaveAttribute('href', 'https://tablesoccer.org/rules')
   await expect(page.getByRole('link', { name: /Site de l'ASBM/ })).toHaveAttribute('href', 'https://asbm13.github.io')
 })

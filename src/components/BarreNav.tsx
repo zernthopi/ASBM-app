@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import { moduleActif } from '../lib/config.ts'
+import { useSession } from '../lib/session.tsx'
 
 const icones: Record<string, string> = {
   accueil: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
@@ -11,11 +12,12 @@ const icones: Record<string, string> = {
 }
 
 export default function BarreNav() {
+  const { peut } = useSession()
   const liens = [
     { a: '/', nom: 'Accueil', icone: 'accueil', visible: true },
     { a: '/agenda', nom: 'Agenda', icone: 'agenda', visible: moduleActif('soirees') },
     { a: '/salon', nom: 'Salon', icone: 'salon', visible: moduleActif('vie_du_club') },
-    { a: '/taches', nom: 'Tâches', icone: 'taches', visible: moduleActif('vie_du_club') },
+    { a: '/taches', nom: 'Tâches', icone: 'taches', visible: moduleActif('vie_du_club') && peut('taches.prendre') },
     { a: '/club', nom: 'Club', icone: 'club', visible: true },
     { a: '/parametres', nom: 'Paramètres', icone: 'parametres', visible: true },
   ].filter((l) => l.visible)

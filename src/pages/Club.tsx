@@ -32,6 +32,10 @@ export default function Club() {
             <Lien to="/idees" titre="Boîte à idées" />
           </>
         )}
+        <a href={config.club.regles_itsf} target="_blank" rel="noopener" className="lien-carte">
+          <span>Règles officielles ITSF<span className="discret" style={{ display: 'block', fontWeight: 400 }}>Dernière version, sur le site de la fédération internationale</span></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+        </a>
         <a href={config.club.site_web} target="_blank" rel="noopener" className="lien-carte">
           <span>Site de l'{config.club.nom_court}<span className="discret" style={{ display: 'block', fontWeight: 400 }}>{config.club.site_web.replace(/^https?:\/\//, '')}</span></span>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>

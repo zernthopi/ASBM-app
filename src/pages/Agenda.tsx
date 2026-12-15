@@ -4,7 +4,7 @@ import CourbeAffluence from '../components/CourbeAffluence.tsx'
 import { fenetre, tranches } from '../lib/affluence.ts'
 import { config } from '../lib/config.ts'
 import { aujourdhuiParis, enTexte } from '../lib/heures.ts'
-import { CHAMPS_SEANCE, fermeur, minutes, nomCourt, ouvreurs, versPersonnes, type SeanceComplete } from '../lib/seances.ts'
+import { CHAMPS_SEANCE, type SeanceComplete, clesDe, invitesAttendus, minutes, versPersonnes } from '../lib/seances.ts'
 import { useSession } from '../lib/session.tsx'
 import { messageErreur, supabase } from '../lib/supabase.ts'
 import { titreCourt } from './Creneau.tsx'
@@ -98,14 +98,14 @@ export default function Agenda() {
               }
               const s = el.s
               const titre = titreCourt(s.date).replace(/ \S+$/, '')
-              const premier = ouvreurs(s)[0]
-              const ferme = fermeur(s)
+              const cles = clesDe(s)
+              const nbInvites = invitesAttendus(s.presences).length
               if (s.date < auj)
                 return (
                   <Link key={s.id} to={`/seance/${s.id}`} className="carte-seance passee">
                     <span className="dsp" style={{ fontSize: 18, width: 64 }}>{titre}</span>
                     <span className="discret" style={{ flex: 1 }}>
-                      Terminé · {s.presences.length} venus{premier ? ` · ouvert par ${nomCourt(premier.membres)}` : ''}
+                      Terminé · {s.presences.length} venus{cles.ouverture ? ` · ouvert par ${cles.ouverture.nom}` : ''}{s.note ? ' · 📝' : ''}
                     </span>
                   </Link>
                 )
@@ -124,13 +124,18 @@ export default function Agenda() {
                       {s.annulee ? 'Annulée' : s.presences.length ? `${s.presences.length} annoncé${s.presences.length > 1 ? 's' : ''}` : 'personne pour l’instant'}
                     </span>
                   </div>
-                  {s.exceptionnelle && <span className="badge" style={{ alignSelf: 'flex-start' }}>Séance exceptionnelle</span>}
-                  {s.note && <span className="discret">{s.note}</span>}
+                  {(s.exceptionnelle || nbInvites > 0) && (
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      {s.exceptionnelle && <span className="badge">Séance exceptionnelle</span>}
+                      {nbInvites > 0 && !s.annulee && <span className="pastille-invite">👋 {nbInvites > 1 ? `${nbInvites} invités` : 'invité'} à accueillir</span>}
+                    </div>
+                  )}
+                  {s.note && <span className="discret">📝 {s.note}</span>}
                   {!s.annulee && (
-                    <div className={`info-cle${premier ? '' : ' a-prendre'}`}>
+                    <div className={`info-cle${cles.ouverture ? '' : ' a-prendre'}`}>
                       <span style={{ flex: 1 }}>
-                        {premier ? <><b>{premier.membre_id === membre?.id ? 'Toi' : nomCourt(premier.membres)}</b> ouvre à {enTexte(minutes(premier.heure))}</> : <b>Ouverture à prendre</b>}
-                        {ferme ? <> · <b>{ferme.membre_id === membre?.id ? 'Toi' : nomCourt(ferme.membres)}</b> ferme</> : ''}
+                        {cles.ouverture ? <>🔑 <b>{cles.ouverture.nom}</b> ouvre à {enTexte(cles.ouverture.m)}</> : <b>Aucune clé annoncée</b>}
+                        {cles.fermeture ? <> · <b>{cles.fermeture.nom}</b> ferme à {enTexte(cles.fermeture.m)}</> : ''}
                       </span>
                     </div>
                   )}
