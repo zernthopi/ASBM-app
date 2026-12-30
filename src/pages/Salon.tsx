@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import EnTete from '../components/EnTete.tsx'
@@ -141,10 +142,11 @@ function FilCanal({ id, peutEcrire }: { id: string; peutEcrire: boolean }) {
     const debut = avant.length - enCours[1]!.length
     const nouveau = `${texte.slice(0, debut)}${f.identifiant} ${texte.slice(curseur)}`
     const pos = debut + f.identifiant.length + 1
-    setTexte(nouveau)
+    // tout de suite (et non à l'image suivante) : sinon le curseur recule sous les doigts si on tape vite
+    flushSync(() => { setTexte(nouveau); setChoix(0) })
+    champ.current?.focus()
+    champ.current?.setSelectionRange(pos, pos)
     setCurseur(-1)
-    setChoix(0)
-    requestAnimationFrame(() => { champ.current?.focus(); champ.current?.setSelectionRange(pos, pos) })
   }
 
   // Mentions : @prenom.nom (identifiant) ou @Prénom, affichées « @Prénom Nom » ; mises en avant si c'est moi
