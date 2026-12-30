@@ -35,7 +35,7 @@ test('notifications : un push réveille l’appli fermée (service worker arrêt
 test('notifications : aide si rien ne s’affiche appli fermée', async ({ page }) => {
   await page.goto('/#/parametres')
   await page.getByText('Rien ne s’affiche quand l’appli est fermée ?').click()
-  await expect(page.getByText(/Sans restriction|Concentration/)).toBeVisible()
+  await expect(page.getByText(/Sans restriction|Concentration/).first()).toBeVisible()
 })
 
 test('notifications : les messages d’un canal se regroupent, et rien si le canal est à l’écran', async ({ page, context, browserName, baseURL }) => {

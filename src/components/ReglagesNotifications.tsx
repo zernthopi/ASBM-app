@@ -4,7 +4,7 @@ import { config, moduleActif } from '../lib/config.ts'
 import { enMinutes, enTexte } from '../lib/heures.ts'
 import { activerPush, desactiverPush, etatPush, type EtatPush } from '../lib/push.ts'
 import { estIOS } from '../lib/installation.ts'
-import { lireReception, verdictTest, type EnvoiTest, type Verdict } from '../lib/testPush.ts'
+import { lireReception, resumeReception, verdictTest, type EnvoiTest, type Verdict } from '../lib/testPush.ts'
 import { useSession } from '../lib/session.tsx'
 import { messageErreur, supabase } from '../lib/supabase.ts'
 
@@ -36,6 +36,7 @@ export default function ReglagesNotifications() {
       .then(({ data }) => setPrefs(Object.fromEntries((data ?? []).map((p: { type: string; actif: boolean }) => [p.type, p.actif]))))
   }, [])
 
+  const [derniere, setDerniere] = useState<string | null>(null)
   const [verdict, setVerdict] = useState<Verdict>(null)
 
   // Résultat du dernier test (moins d'un jour), relu quand on revient dans l'appli
@@ -45,6 +46,7 @@ export default function ReglagesNotifications() {
       const { data } = await supabase.from('file_notifications').select('id, statut, cree_le').eq('type', 'test')
         .gte('cree_le', new Date(Date.now() - 86_400_000).toISOString()).order('id', { ascending: false }).limit(1)
       setVerdict(verdictTest(((data ?? []) as EnvoiTest[])[0] ?? null, await lireReception()))
+      setDerniere(resumeReception(await lireReception('autre')))
     }
     void lire()
     const minuterie = setInterval(() => void lire(), 10_000)
@@ -106,6 +108,7 @@ export default function ReglagesNotifications() {
               {verdict.etat === 'ok' ? '✓ ' : ''}{verdict.texte}
             </p>
           )}
+          {derniere && <p className="discret" style={{ margin: 0 }}>{derniere}</p>}
         </>
       )}
       <details open={verdict?.etat === 'retard' || verdict?.etat === 'bloque'} className="aide-notifications">
@@ -117,10 +120,11 @@ export default function ReglagesNotifications() {
           </ol>
         ) : (
           <ol>
-            <li>Réglages → Applications → Chrome → Batterie : choisis « Sans restriction ». Fais pareil pour ASBM si elle est dans la liste.</li>
-            <li>Xiaomi, Oppo, OnePlus, Realme, Huawei : autorise aussi le « Lancement automatique » de Chrome.</li>
-            <li>Réglages → Applications → Chrome → Notifications : tout doit être activé.</li>
-            <li>Coupe l’économie d’énergie et ne fais pas « Forcer l’arrêt » de Chrome.</li>
+            <li>Règle les deux applis, <b>ASBM et Chrome</b> : Chrome reçoit la notification, ASBM l’affiche.</li>
+            <li>Réglages → Applications → ASBM → Batterie : « Sans restriction ». Pareil pour Chrome.</li>
+            <li>Réglages → Applications → ASBM → Notifications : tout doit être activé. Pareil pour Chrome.</li>
+            <li>Xiaomi, Oppo, OnePlus, Realme, Vivo, Huawei : autorise le « Lancement automatique » pour les deux.</li>
+            <li>Dans les applis récentes, verrouille ASBM et Chrome (cadenas) au lieu de les balayer, et coupe l’économie d’énergie.</li>
           </ol>
         )}
         <p>Si tu as installé l’appli avec un autre navigateur, fais-le pour ce navigateur. Puis relance un test.</p>
