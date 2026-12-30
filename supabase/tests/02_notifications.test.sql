@@ -16,7 +16,7 @@ insert into public.presences (seance_id, membre_id, statut, arrivee, depart)
 -- Défauts du fichier config
 select ok(public.veut_notification('30000000-0000-0000-0000-0000000000c1', 'ouverture_a_prendre'), 'clé : alerte d''ouverture par défaut');
 select ok(not public.veut_notification('30000000-0000-0000-0000-0000000000c2', 'ouverture_a_prendre'), 'licencié : pas d''alerte de clé');
-select ok(not public.veut_notification('30000000-0000-0000-0000-0000000000c2', 'salon_tout'), 'salon : tous les messages désactivé par défaut');
+select ok(public.veut_notification('30000000-0000-0000-0000-0000000000c2', 'salon_tout'), 'salon : tous les messages par défaut');
 
 -- Préférences et abonnement
 set local role authenticated;

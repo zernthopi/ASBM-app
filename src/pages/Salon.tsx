@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import EnTete from '../components/EnTete.tsx'
 import { useAnnuaire } from '../lib/annuaire.ts'
+import { effacerNotificationsCanal } from '../lib/push.ts'
 import { nomAffiche } from '../lib/noms.ts'
 import { config } from '../lib/config.ts'
 import { dateHeure } from '../lib/format.ts'
@@ -69,6 +70,21 @@ function FilCanal({ id, peutEcrire }: { id: string; peutEcrire: boolean }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `canal=eq.${id}` }, () => void charger())
       .subscribe()
     return () => void supabase.removeChannel(abonnement)
+  }, [id])
+  useEffect(() => {
+    const lu = () => { if (document.visibilityState === 'visible') void effacerNotificationsCanal(id) }
+    lu()
+    document.addEventListener('visibilitychange', lu)
+    return () => document.removeEventListener('visibilitychange', lu)
+  }, [id, messages])
+  useEffect(() => {
+    // le service worker demande si ce canal est sous les yeux avant d'afficher une notification (public/sw-push.js)
+    const repondre = (e: MessageEvent) => {
+      if (e.data?.type === 'canal-affiche') e.ports[0]?.postMessage(document.visibilityState === 'visible' && e.data.url === `/salon/${id}`)
+    }
+    navigator.serviceWorker?.addEventListener('message', repondre)
+    navigator.serviceWorker?.startMessages()
+    return () => navigator.serviceWorker?.removeEventListener('message', repondre)
   }, [id])
   useEffect(() => {
     // bas de page (et non dernier message) : la zone de saisie et le menu recouvrent le bas de l'écran

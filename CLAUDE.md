@@ -49,6 +49,8 @@ PGURL=postgresql://postgres@localhost:54329/postgres scripts/db/test-local.sh   
 
 - [x] Push appli fermée (30/12) : abonnement perdu ou fait avec une ancienne clé VAPID recréé à l'ouverture (`src/lib/push.ts`), « Tester appli fermée » dans Paramètres (`tester_notification`, réception notée par `public/sw-push.js`, verdict `src/lib/testPush.ts`), aide batterie Android / Concentration iPhone
 
-Tests : 183 pgTAP (droits, licences, salon, séances, annonces, modération, RGPD), 20 Vitest, 38 parcours Playwright (mode démo ; calendriers FFBF / ITSF fictifs via `e2e/competitions-fixture.ts`).
+- [x] Prévenir comme WhatsApp (30/12) : messages du salon (`salon_tout`) et annonces « clés et séances » (`annonces_salle`) notifiés par défaut, autres annonces au choix (`annonces_club`) ; type déduit par `_type_annonce` ; une notification regroupée par canal (`public/sw-push.js`) ; carte « Active les notifications » à l'accueil ; décompte des membres joignables (`membres_notifies`) ; envoi en parallèle
+
+Tests : 198 pgTAP (droits, licences, salon, séances, annonces, modération, RGPD), 20 Vitest, 40 parcours Playwright (mode démo ; calendriers FFBF / ITSF fictifs via `e2e/competitions-fixture.ts`).
 Connexion (02/12) : plus d'e-mail ni de SMTP ; identifiant `prenom.nom` + code à 6 chiffres donné par le bureau ; anciens comptes : e-mail complet comme identifiant.
 Pistes : classements FFBF, annulation de séance avec notification, rappel des bénévoles (evenements.rappel_benevoles_jours_avant), rappel des tâches (taches.rappel_tache_prise_heures_avant) — les réglages existent déjà dans la config.

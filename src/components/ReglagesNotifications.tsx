@@ -10,10 +10,13 @@ import { messageErreur, supabase } from '../lib/supabase.ts'
 
 const TYPES: { type: string; libelle: string; visible: () => boolean }[] = [
   { type: 'salle_ouverte', libelle: 'La salle vient d’ouvrir', visible: () => moduleActif('soirees') },
+  { type: 'annonces_salle', libelle: 'Clés et séances : qui a la clé, annulations, cours', visible: () => moduleActif('soirees') },
   { type: 'ouverture_a_prendre', libelle: 'Aucune clé annoncée pour une séance (porteurs de clés)', visible: () => moduleActif('soirees') },
   { type: 'seance_modifiee', libelle: 'Une séance où je viens est supprimée', visible: () => moduleActif('soirees') },
   { type: 'salon_mention', libelle: 'On me cite dans le salon', visible: () => moduleActif('vie_du_club') },
   { type: 'salon_tout', libelle: 'Tous les messages du salon', visible: () => moduleActif('vie_du_club') },
+  { type: 'evenement_nouveau', libelle: 'Nouveau tournoi ou évènement', visible: () => moduleActif('vie_du_club') },
+  { type: 'annonces_club', libelle: 'Autres annonces : tâches, covoiturage, inscriptions…', visible: () => moduleActif('vie_du_club') },
   { type: 'tache_rappel', libelle: 'Rappel des tâches que j’ai prises', visible: () => moduleActif('vie_du_club') },
   { type: 'signalement_nouveau', libelle: 'Nouveau signalement (bureau)', visible: () => moduleActif('vie_du_club') },
 ]

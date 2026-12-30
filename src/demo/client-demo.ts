@@ -349,6 +349,7 @@ const rpcs: Record<string, (a: Ligne) => unknown> = {
   mes_droits: () => [...mesDroits()],
   saison_courante: () => saison,
   enregistrer_abonnement: () => null,
+  membres_notifies: () => { exiger('membres.inviter'); return T('membres').filter((m) => !['m3', 'm7'].includes(m.id)).map((m) => m.id) },
   tester_notification: () => ajouter('file_notifications', { type: 'test', statut: 'a_envoyer', cree_le: maintenant() }).id,
   maj_mon_profil: (a) => {
     Object.assign(T('membres').find((m) => m.id === MOI)!, { masquer_bilan: a.p_masquer_bilan })

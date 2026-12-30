@@ -199,7 +199,9 @@ notifications:
     ouverture_a_prendre: [president, bureau, cle_salle]
     salle_ouverte:       [tous]
     salon_mention:       [tous]
-    salon_tout:          []
+    salon_tout:          [tous]    # chaque message du salon, comme un groupe WhatsApp (chacun peut couper)
+    annonces_salle:      [tous]    # clés, séances exceptionnelles ou annulées, cours, mot du bureau
+    annonces_club:       []        # le reste des annonces automatiques : tâches, covoiturage, inscriptions, idées…
     tache_rappel:        [tous]
     signalement_nouveau: [president, bureau]
     evenement_nouveau:   [tous]

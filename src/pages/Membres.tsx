@@ -52,6 +52,8 @@ function roleSelonLicence(type: string | null | undefined, roleActuel?: string) 
 export default function Membres() {
   const { peut, membre: moi } = useSession()
   const liste = useDonnees<Membre[]>(() => supabase.rpc('liste_membres'))
+  const notifies = useDonnees<string[]>(() => supabase.rpc('membres_notifies'))
+  const joignable = (m: Membre) => !notifies.donnees || notifies.donnees.includes(m.id)
   const [ouvert, setOuvert] = useState<string | null>(null)
   const [filtre, setFiltre] = useState('tous')
   const [inviter, setInviter] = useState(false)
@@ -65,6 +67,7 @@ export default function Membres() {
   const visibles = membres.filter((m) =>
     filtre === 'tous' ? m.actif
       : filtre === 'inactifs' ? !m.actif
+      : filtre === 'sans-notif' ? m.actif && !joignable(m)
         : filtre.startsWith('lic:') ? licencies.includes(m) && m.type_licence === filtre.slice(4)
           : m.actif && m.role === filtre)
   const recharger = async () => { await liste.recharger(); await chargerAnnuaire(true) }
@@ -93,6 +96,15 @@ export default function Membres() {
         </div>
         {enEssai > 0 && <p className="discret" style={{ margin: 0, fontSize: 13 }}>+ {enEssai} en essai ({config.invites.seances_essai} séances), non compté{enEssai > 1 ? 's' : ''} dans les licenciés.</p>}
         {aRenouveler > 0 && <p className="discret" style={{ margin: 0, fontSize: 13 }}>{aRenouveler} licence{aRenouveler > 1 ? 's' : ''} échue{aRenouveler > 1 ? 's' : ''}, non comptée{aRenouveler > 1 ? 's' : ''}.</p>}
+        {notifies.donnees && (
+          <button className="lien-carte" style={{ font: 'inherit', textAlign: 'left', cursor: 'pointer', width: '100%' }} aria-pressed={filtre === 'sans-notif'}
+            onClick={() => setFiltre(filtre === 'sans-notif' ? 'tous' : 'sans-notif')}>
+            <span>🔔 {actifs.filter(joignable).length} sur {actifs.length} reçoivent les notifications
+              <span className="discret" style={{ display: 'block', fontWeight: 400 }}>
+                {filtre === 'sans-notif' ? 'Liste de ceux qui ne les ont pas activées · tout afficher' : 'Voir ceux qui ne les ont pas activées'}
+              </span></span>
+          </button>
+        )}
         <div className="actions">
           <button className="petit-bouton plein" onClick={() => setInviter(!inviter)}>+ Ajouter un membre</button>
           <button className="petit-bouton" aria-pressed={filtre === 'inactifs'} onClick={() => setFiltre(filtre === 'inactifs' ? 'tous' : 'inactifs')}>Anciens</button>

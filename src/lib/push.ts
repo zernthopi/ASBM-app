@@ -25,6 +25,9 @@ const CLE_CHOIX = 'asbm-push'
 const lireChoix = () => { try { return localStorage.getItem(CLE_CHOIX) } catch { return null } }
 const noterChoix = (v: 'oui' | 'non') => { try { localStorage.setItem(CLE_CHOIX, v) } catch { /* navigation privée */ } }
 
+/** Ce téléphone a coupé les notifications exprès : ne plus les proposer */
+export const pushRefuse = () => lireChoix() === 'non'
+
 /** Abonnement valable de ce téléphone : recréé s'il a disparu ou s'il a été fait avec une ancienne clé du club */
 async function abonner(reg: ServiceWorkerRegistration) {
   const cle = versUint8(cleVapid!)
@@ -70,6 +73,16 @@ export async function rafraichirPush() {
     noterChoix('oui')
   } catch {
     /* rien : réessayé à la prochaine ouverture */
+  }
+}
+
+/** Retire de l'écran les notifications d'un canal qu'on est en train de lire (même étiquette que public/sw-push.js) */
+export async function effacerNotificationsCanal(canal: string) {
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration()
+    for (const n of (await reg?.getNotifications({ tag: `asbm-salon-${canal}` })) ?? []) n.close()
+  } catch {
+    /* notifications indisponibles sur cet appareil */
   }
 }
 

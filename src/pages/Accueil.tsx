@@ -9,6 +9,7 @@ import { estInstallee, estIOS, useInstallation } from '../lib/installation.ts'
 import { useSession } from '../lib/session.tsx'
 import { clesDe, invitesAttendus, versPersonnes, type Gens } from '../lib/seances.ts'
 import { dimanche, horaire, libelleGenre, useAutres, type AutreRendezVous } from '../lib/agenda.ts'
+import InviteNotifications from '../components/InviteNotifications.tsx'
 import LienRdv from '../components/LienRdv.tsx'
 import { chargerCompetitions, libelleCategorie, tournoisAgenda } from '../lib/competitions.ts'
 import { messageErreur, supabase } from '../lib/supabase.ts'
@@ -96,6 +97,7 @@ export default function Accueil() {
             Ajoute l'appli à ton écran d'accueil pour recevoir les notifications →
           </Link>
         )}
+        <InviteNotifications />
         {mesTaches.length > 0 && (
           <Link to="/taches" className="lien-carte">
             <span>Mes tâches en cours · {mesTaches.length}
