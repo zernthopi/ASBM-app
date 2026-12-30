@@ -20,6 +20,24 @@ export async function etatPush(): Promise<EtatPush> {
   return abo && Notification.permission === 'granted' ? 'actif' : 'a-activer'
 }
 
+// Choix de ce téléphone : permet de recréer un abonnement perdu sans réabonner quelqu'un qui a désactivé
+const CLE_CHOIX = 'asbm-push'
+const lireChoix = () => { try { return localStorage.getItem(CLE_CHOIX) } catch { return null } }
+const noterChoix = (v: 'oui' | 'non') => { try { localStorage.setItem(CLE_CHOIX, v) } catch { /* navigation privée */ } }
+
+/** Abonnement valable de ce téléphone : recréé s'il a disparu ou s'il a été fait avec une ancienne clé du club */
+async function abonner(reg: ServiceWorkerRegistration) {
+  const cle = versUint8(cleVapid!)
+  const abo = await reg.pushManager.getSubscription()
+  if (abo) {
+    const sienne = abo.options.applicationServerKey
+    if (!sienne || memesOctets(new Uint8Array(sienne), cle)) return abo
+    await abo.unsubscribe()
+  }
+  return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cle })
+}
+const memesOctets = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((x, i) => x === b[i])
+
 async function enregistrer(abo: PushSubscription) {
   const j = abo.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } }
   const { error } = await supabase.rpc('enregistrer_abonnement', {
@@ -37,27 +55,26 @@ export async function activerPush(): Promise<EtatPush> {
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') return permission === 'denied' ? 'refuse' : 'a-activer'
   const reg = await navigator.serviceWorker.ready
-  const abo =
-    (await reg.pushManager.getSubscription()) ??
-    (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: versUint8(cleVapid!) }))
-  await enregistrer(abo)
+  await enregistrer(await abonner(reg))
+  noterChoix('oui')
   return 'actif'
 }
 
-/** À chaque ouverture : renouvelle l'abonnement (iOS en perd parfois). Silencieux en cas d'échec. */
+/** À chaque ouverture : renouvelle l'abonnement, et le recrée si le téléphone l'a perdu. Silencieux en cas d'échec. */
 export async function rafraichirPush() {
   try {
-    if ((await etatPush()) !== 'actif') return
-    const reg = await navigator.serviceWorker.ready
-    let abo = await reg.pushManager.getSubscription()
-    if (!abo) abo = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: versUint8(cleVapid!) })
-    await enregistrer(abo)
+    const etat = await etatPush()
+    const perdu = etat === 'a-activer' && Notification.permission === 'granted' && lireChoix() === 'oui'
+    if (etat !== 'actif' && !perdu) return
+    await enregistrer(await abonner(await navigator.serviceWorker.ready))
+    noterChoix('oui')
   } catch {
     /* rien : réessayé à la prochaine ouverture */
   }
 }
 
 export async function desactiverPush() {
+  noterChoix('non')
   const reg = await navigator.serviceWorker.ready
   const abo = await reg.pushManager.getSubscription()
   if (abo) {

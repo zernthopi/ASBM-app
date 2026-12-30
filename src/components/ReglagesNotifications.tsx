@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { config, moduleActif } from '../lib/config.ts'
 import { enMinutes, enTexte } from '../lib/heures.ts'
 import { activerPush, desactiverPush, etatPush, type EtatPush } from '../lib/push.ts'
+import { estIOS } from '../lib/installation.ts'
+import { lireReception, verdictTest, type EnvoiTest, type Verdict } from '../lib/testPush.ts'
 import { useSession } from '../lib/session.tsx'
 import { messageErreur, supabase } from '../lib/supabase.ts'
 
@@ -30,6 +32,30 @@ export default function ReglagesNotifications() {
       .select('type, actif')
       .then(({ data }) => setPrefs(Object.fromEntries((data ?? []).map((p: { type: string; actif: boolean }) => [p.type, p.actif]))))
   }, [])
+
+  const [verdict, setVerdict] = useState<Verdict>(null)
+
+  // Résultat du dernier test (moins d'un jour), relu quand on revient dans l'appli
+  useEffect(() => {
+    if (etat !== 'actif') return
+    const lire = async () => {
+      const { data } = await supabase.from('file_notifications').select('id, statut, cree_le').eq('type', 'test')
+        .gte('cree_le', new Date(Date.now() - 86_400_000).toISOString()).order('id', { ascending: false }).limit(1)
+      setVerdict(verdictTest(((data ?? []) as EnvoiTest[])[0] ?? null, await lireReception()))
+    }
+    void lire()
+    const minuterie = setInterval(() => void lire(), 10_000)
+    const retour = () => { if (document.visibilityState === 'visible') void lire() }
+    document.addEventListener('visibilitychange', retour)
+    return () => { clearInterval(minuterie); document.removeEventListener('visibilitychange', retour) }
+  }, [etat])
+
+  async function tester() {
+    setErreur(null)
+    const { data, error } = await supabase.rpc('tester_notification')
+    if (error) setErreur(messageErreur(error))
+    else setVerdict(verdictTest({ id: data as number, statut: 'a_envoyer', cree_le: new Date().toISOString() }, null))
+  }
 
   const actif = (t: string) => prefs[t] ?? (membre ? (parDefaut[t] ?? []).includes(membre.role) : false)
 
@@ -69,6 +95,33 @@ export default function ReglagesNotifications() {
           <button className="lien-bouton" onClick={() => void desactiverPush().then(() => setEtat('a-activer'))}>Désactiver</button>
         </p>
       )}
+      {etat === 'actif' && (
+        <>
+          <button className="bouton bouton-contour" disabled={verdict?.etat === 'attente'} onClick={() => void tester()}>Tester appli fermée</button>
+          {verdict && (
+            <p role="status" className={verdict.etat === 'ok' || verdict.etat === 'attente' ? 'discret' : 'alerte'} style={{ margin: 0 }}>
+              {verdict.etat === 'ok' ? '✓ ' : ''}{verdict.texte}
+            </p>
+          )}
+        </>
+      )}
+      <details open={verdict?.etat === 'retard' || verdict?.etat === 'bloque'} className="aide-notifications">
+        <summary>Rien ne s’affiche quand l’appli est fermée ?</summary>
+        {estIOS() ? (
+          <ol>
+            <li>Réglages → Notifications → ASBM : autorise les notifications, avec écran verrouillé et sons.</li>
+            <li>Réglages → Concentration : vérifie qu’aucun mode ne les masque.</li>
+          </ol>
+        ) : (
+          <ol>
+            <li>Réglages → Applications → Chrome → Batterie : choisis « Sans restriction ». Fais pareil pour ASBM si elle est dans la liste.</li>
+            <li>Xiaomi, Oppo, OnePlus, Realme, Huawei : autorise aussi le « Lancement automatique » de Chrome.</li>
+            <li>Réglages → Applications → Chrome → Notifications : tout doit être activé.</li>
+            <li>Coupe l’économie d’énergie et ne fais pas « Forcer l’arrêt » de Chrome.</li>
+          </ol>
+        )}
+        <p>Si tu as installé l’appli avec un autre navigateur, fais-le pour ce navigateur. Puis relance un test.</p>
+      </details>
       {TYPES.filter((t) => t.visible()).map((t) => (
         <label key={t.type} className="interrupteur">
           <span>{t.libelle}</span>

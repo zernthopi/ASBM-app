@@ -326,3 +326,7 @@ details.ligne > summary::-webkit-details-marker { display: none; }
 .orga-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .orga-liste li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--trait); }
 .orga-liste li:last-child { border-bottom: 0; }
+.aide-notifications { font-size: 14px; }
+.aide-notifications summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--bleu); cursor: pointer; }
+.aide-notifications ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.aide-notifications p { margin: 8px 0 0; }

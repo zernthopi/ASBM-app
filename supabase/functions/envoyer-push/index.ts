@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
   // Lot réservé en base (bail de 2 min) : un appel déclenché par l'ajout d'une notification
   // et l'appel de secours de chaque minute ne peuvent pas envoyer la même deux fois.
   const { data: file, error } = await db.rpc('reserver_notifications', { p_lot: LOT }) as {
-    data: { id: number; membre_id: string; titre: string; corps: string; url: string | null; essais: number }[] | null; error: { message: string } | null }
+    data: { id: number; membre_id: string; type: string; titre: string; corps: string; url: string | null; essais: number }[] | null; error: { message: string } | null }
   if (error) return new Response(error.message, { status: 500 })
   if (!file?.length) return Response.json({ envoyees: 0 })
 
@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
           privateJWK,
           subscription: { endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } },
           message: {
-            payload: { titre: n.titre, corps: n.corps, url: n.url, id: n.id },
+            payload: { titre: n.titre, corps: n.corps, url: n.url, id: n.id, type: n.type, envoye: Date.now() },
             adminContact,
             options: { ttl: 6 * 3600, urgency: 'high' },
           },
