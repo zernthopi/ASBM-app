@@ -218,7 +218,8 @@ select.champ { appearance: auto; }
 .message .meta { font-size: 12px; color: var(--doux); }
 .mention { font-weight: 700; color: var(--bleu); }
 .message.moi .mention { color: var(--ciel-clair); }
-.composer { position: sticky; bottom: calc(var(--nav) + env(safe-area-inset-bottom)); background: var(--surface); padding: 8px 0; display: flex; gap: 8px; }
+/* sticky sert aussi de repère aux suggestions @ : ne pas remplacer par relative ; marge négative = marge basse de .contenu */
+.composer { position: sticky; bottom: calc(var(--nav) + env(safe-area-inset-bottom)); margin-bottom: -16px; background: var(--surface); padding: 8px 0; display: flex; gap: 8px; }
 .composer textarea { flex: 1; min-height: 44px; max-height: 120px; }
 .tableau { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--blanc); }
 .tableau th, .tableau td { padding: 8px; border-bottom: 1px solid #e1ebf3; text-align: left; }
@@ -305,7 +306,6 @@ details.ligne > summary::-webkit-details-marker { display: none; }
 .mention-moi { background: var(--ambre, #f0b429); color: #2b1d00; border-radius: 4px; padding: 0 3px; }
 .message.moi .mention-moi { color: #2b1d00; }
 .message.pour-moi .bulle { border: 2px solid var(--ambre, #f0b429); box-shadow: 0 0 0 3px rgb(240 180 41 / .18); }
-.composer { position: relative; }
 .suggestions { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 5; list-style: none; margin: 0; padding: 4px;
   background: var(--blanc); border: 1px solid var(--trait); border-radius: 12px; box-shadow: 0 6px 20px rgb(11 29 58 / .18); }
 .suggestions button { display: flex; gap: 8px; align-items: baseline; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; background: none; text-align: left; font: inherit; border-radius: 8px; cursor: pointer; }

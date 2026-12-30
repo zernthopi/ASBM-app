@@ -58,7 +58,6 @@ function FilCanal({ id, peutEcrire }: { id: string; peutEcrire: boolean }) {
   const [choix, setChoix] = useState(0)
   const champ = useRef<HTMLTextAreaElement>(null)
   const [erreur, setErreur] = useState<string | null>(null)
-  const fin = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const charger = () =>
@@ -72,7 +71,8 @@ function FilCanal({ id, peutEcrire }: { id: string; peutEcrire: boolean }) {
     return () => void supabase.removeChannel(abonnement)
   }, [id])
   useEffect(() => {
-    fin.current?.scrollIntoView({ block: 'end' })
+    // bas de page (et non dernier message) : la zone de saisie et le menu recouvrent le bas de l'écran
+    if (messages) window.scrollTo(0, document.documentElement.scrollHeight)
   }, [messages?.length])
 
   async function envoyer(e?: FormEvent) {
@@ -180,7 +180,6 @@ function FilCanal({ id, peutEcrire }: { id: string; peutEcrire: boolean }) {
             </div>
           )
         })}
-        <div ref={fin} />
       </div>
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
       {peutEcrire ? (
