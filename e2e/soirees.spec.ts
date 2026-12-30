@@ -9,7 +9,7 @@ test('agenda : les soirées à venir, leur clé, invité et mot du bureau', asyn
   await expect(page.getByText('Semaine prochaine').or(page.getByText('Cette semaine')).first()).toBeVisible()
   await expect(page.getByText('Aucune clé annoncée').first()).toBeVisible()
   const premiere = page.locator('a.carte-seance:not(.passee):not([class*=rdv-])').first()
-  await expect(premiere).toContainText('Karim B. ouvre à 19 h')
+  await expect(premiere).toContainText('Karim Benali ouvre à 19 h')
   await expect(premiere.locator('.pastille-invite')).toContainText('invité à accueillir')
   await expect(premiere).toContainText('📝 Léa vient')
 })
@@ -32,7 +32,7 @@ test('créneau (licencié) : je viens 17 h 15 – 23 h pour m’entraîner, aler
   await expect(page.getByRole('group', { name: /Je pars à 23 h 00/ })).toBeVisible()
   await expect(page.getByText('Enregistré ✓')).toBeVisible()
   // avant le premier porteur de clé et après le dernier : deux alertes
-  await expect(page.getByText(/la salle sera encore fermée : premier porteur de clé à 19 h \(Karim B\.\)/)).toBeVisible()
+  await expect(page.getByText(/la salle sera encore fermée : premier porteur de clé à 19 h \(Karim Benali\)/)).toBeVisible()
   await expect(page.getByText(/Pour rester jusqu’à 23 h/)).toBeVisible()
   await expect(page.locator('.personne', { hasText: 'Toi' })).toContainText('s’entraîne seul')
   await expect(page.locator('.personne', { hasText: 'Nico' })).toContainText('s’entraîne seul')
@@ -52,7 +52,7 @@ test('créneau (porteur de clé) : je viens tôt, la courbe me montre comme ouvr
 test('créneau : invité à accueillir et mot du bureau', async ({ page }) => {
   await page.goto('/#/agenda')
   await page.locator('a.carte-seance:not(.passee):not([class*=rdv-])').first().click()
-  await expect(page.getByRole('note').filter({ hasText: 'Invité à accueillir' })).toContainText('Léa P.')
+  await expect(page.getByRole('note').filter({ hasText: 'Invité à accueillir' })).toContainText('Léa Petit')
   await expect(page.locator('.personne', { hasText: 'Léa' }).locator('.pastille-invite')).toBeVisible()
   const mot = page.getByRole('region', { name: 'Mot du bureau' })
   await mot.getByRole('button', { name: 'Modifier' }).click()
@@ -100,9 +100,9 @@ test('créneau : clés des porteurs et repères d’ouverture / fermeture sur la
   await expect(page.locator('.personne', { hasText: 'Sophie' }).getByLabel('porteur de clé')).toHaveCount(0)
   await expect(page.locator('path[data-cle="ouverture"]')).toHaveAttribute('stroke-dasharray', '5 3')
   await expect(page.locator('path[data-cle="fermeture"]')).toHaveCount(1)
-  await expect(page.getByText(/salle ouverte à 19 h par Karim B\./)).toBeVisible()
+  await expect(page.getByText(/salle ouverte à 19 h par Karim Benali/)).toBeVisible()
   await expect(page.getByText(/fermeture à 22 h par/)).toBeVisible()
-  await expect(page.locator('.marque-cle').first()).toContainText('Karim B.')
+  await expect(page.locator('.marque-cle').first()).toContainText('Karim Benali')
 })
 
 test('créneau (porteur de clé) : je reste après le dernier autre porteur, pas d’alerte', async ({ page }) => {

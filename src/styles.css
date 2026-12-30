@@ -302,3 +302,27 @@ details.ligne > summary::-webkit-details-marker { display: none; }
 .reseau-rond img { width: 100%; height: 100%; object-fit: contain; }
 .reseau-nom { font-size: 12px; font-weight: 700; }
 .reseau:active { transform: scale(.96); }
+.mention-moi { background: var(--ambre, #f0b429); color: #2b1d00; border-radius: 4px; padding: 0 3px; }
+.message.moi .mention-moi { color: #2b1d00; }
+.message.pour-moi .bulle { border: 2px solid var(--ambre, #f0b429); box-shadow: 0 0 0 3px rgb(240 180 41 / .18); }
+.composer { position: relative; }
+.suggestions { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 5; list-style: none; margin: 0; padding: 4px;
+  background: var(--blanc); border: 1px solid var(--trait); border-radius: 12px; box-shadow: 0 6px 20px rgb(11 29 58 / .18); }
+.suggestions button { display: flex; gap: 8px; align-items: baseline; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; background: none; text-align: left; font: inherit; border-radius: 8px; cursor: pointer; }
+.suggestions li[aria-selected='true'] button, .suggestions button:hover { background: #e8eef6; }
+.commentaire-tache { font-size: 14px; background: #f3f6fa; border-radius: 8px; padding: 6px 10px; white-space: pre-wrap; }
+/* Organigramme */
+.organigramme { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.orga-niveau { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding: 10px 0; position: relative; }
+.orga-niveau + .orga-niveau::before { content: ''; position: absolute; top: -6px; left: 50%; width: 2px; height: 16px; background: var(--trait); }
+.orga-niveau h2 { margin: 0; font-size: 15px; color: var(--doux); text-transform: uppercase; letter-spacing: .04em; }
+.orga-gens { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.orga-carte { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 130px; padding: 8px 12px; border-radius: var(--rayon); background: var(--blanc); border: 1px solid var(--trait); }
+.orga-president .orga-carte { background: var(--marine); color: var(--blanc); border-color: var(--marine); }
+.orga-president .orga-licence { color: var(--ciel-clair); }
+.orga-nom { font-weight: 700; }
+.orga-licence { font-size: 12px; color: var(--doux); }
+.orga-licences h3 { margin: 0 0 4px; font-size: 16px; }
+.orga-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.orga-liste li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--trait); }
+.orga-liste li:last-child { border-bottom: 0; }

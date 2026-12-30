@@ -1,3 +1,4 @@
+import { nomAffiche } from './noms.ts'
 import { config } from './config.ts'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase, messageErreur } from './supabase.ts'
@@ -41,7 +42,8 @@ export const CHAMPS_SEANCE =
   'ouvertures(id, membre_id, type, heure, ouverte_a, membres(prenom, nom, role))'
 
 /** « Sophie Lambert » → « Sophie L. » */
-export const nomCourt = (g: Gens | null) => (g ? `${g.prenom} ${g.nom.charAt(0).toUpperCase()}.` : 'Ancien membre')
+/** Nom affiché d'une personne (Prénom Nom) */
+export const nomCourt = (g: Gens | null) => nomAffiche(g)
 
 export const minutes = (t: string) => enMinutes(t.slice(0, 5))
 

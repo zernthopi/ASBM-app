@@ -68,7 +68,7 @@ export const ConfigSchema = z
       durees_minutes: z.array(z.number().int().min(5).max(1440)).min(1),
       rappel_tache_prise_heures_avant: z.number().min(0),
     }),
-    acces: z.object({ roles_soumis_licence: listeRoles }),
+    acces: z.object({ roles_soumis_licence: listeRoles, statuts: listeRoles, role_par_licence: z.object({ essai: id, salle: id, defaut: id }) }),
     signalements: z.object({
       gravites: z.array(id).min(1),
       votes_pour_remonter: z.number().int().min(1),
@@ -146,6 +146,8 @@ export const ConfigSchema = z
       ctx.addIssue({ code: 'custom', path: ['affluence', 'echelle'], message: 'paliers croissants attendus' })
     // Droits indispensables : le code s'appuie sur ces noms
     verifier(c.acces.roles_soumis_licence, ['acces', 'roles_soumis_licence'])
+    verifier(c.acces.statuts, ['acces', 'statuts'])
+    verifier(Object.values(c.acces.role_par_licence), ['acces', 'role_par_licence'])
     if (!c.salon.canaux.some((k) => k.id === c.salon.canal_annonces))
       ctx.addIssue({ code: 'custom', path: ['salon', 'canal_annonces'], message: 'doit être un des canaux' })
     const typesLicence = new Set(c.tarifs.licences.map((l) => l.id))

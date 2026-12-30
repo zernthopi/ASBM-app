@@ -12,7 +12,7 @@ type Cfg = {
   tarifs: { licences: { id: string; libelle: string }[] }
   club: { saison_debut: string }
   roles: Record<string, { unique?: boolean; libelle: string }>
-  acces: { roles_soumis_licence: string[] }
+  acces: { roles_soumis_licence: string[]; statuts: string[]; role_par_licence: Record<string, string> }
   salon: { canal_annonces: string; canaux: { id: string; libelle: string; lire: string[]; ecrire: string[]; licences?: string[] }[] }
 }
 const config = brut as unknown as Cfg
@@ -59,7 +59,7 @@ const slug = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u
 // [id, prénom, nom, rôle, licence] ; Sophie a une licence échue l'an dernier ? non : elle est à jour (sinon pas d'accès)
 const membres: [string, string, string, string, string | null][] = [
   [MOI, 'Thomas', 'Démo', ROLE, 'competition'], ['m1', 'Sophie', 'Lambert', 'licencie', 'competition'], ['m2', 'Karim', 'Benali', 'cle_salle', 'loisir'],
-  ['m3', 'Léa', 'Petit', 'invite', null], ['m4', 'Marc', 'Durand', 'bureau', 'competition'], ['m5', 'Nico', 'Thomas', 'licencie', 'loisir'],
+  ['m3', 'Léa', 'Petit', 'invite', 'essai'], ['m4', 'Marc', 'Durand', 'bureau', 'competition'], ['m5', 'Nico', 'Thomas', 'licencie', 'loisir'],
   ['m6', 'Julie', 'Roux', ROLE === 'president' ? 'bureau' : 'president', 'loisir'], ['m7', 'Paul', 'Garcia', 'adherent', 'salle'],
   ['m8', 'Hugo', 'Martin', ROLE === 'informatique' ? 'licencie' : 'informatique', 'decouverte'],
 ]
@@ -117,7 +117,8 @@ for (const [ordre, [id, libelle]] of ([['nettoyage', 'Nettoyage'], ['courses', '
   ['administratif', 'Administratif'], ['bricolage', 'Bricolage']] as const).entries())
   ajouter('categories_taches', { id, libelle, ordre: ordre + 1, actif: true })
 const tacheDemo = (titre: string, categorie: string, duree: number | null, extra: Ligne = {}) =>
-  ajouter('taches', { titre, categorie, description: null, echeance: null, evenement_id: null, statut: 'libre', pris_par: null, fait_le: null, duree_minutes: duree, ...extra })
+  ajouter('taches', { titre, categorie, description: null, echeance: null, evenement_id: null, statut: 'libre', pris_par: null, fait_le: null, duree_minutes: duree,
+    cree_par: 'm4', commentaire: null, ...extra })
 tacheDemo('Racheter des gobelets', 'courses', 30, { echeance: decaler(5) })
 tacheDemo('Nettoyer les barres des tables 1 à 4', 'nettoyage', 45, { description: 'Dégraissant dans le placard' })
 tacheDemo('Courses pour l’Open', 'courses', 60, { description: 'Chips, gâteaux, eau', echeance: decaler(11), evenement_id: evtOpen.id, statut: 'prise', pris_par: 'm6' })
@@ -164,7 +165,7 @@ const peutCanal = (m: Ligne, canal: string, mode: 'lire' | 'ecrire') => {
 }
 const nomCourt = (id: string | null) => {
   const g = id ? gens(id) : null
-  return g ? `${g.prenom} ${g.nom.charAt(0)}.` : 'Quelqu’un'
+  return g ? `${g.prenom} ${g.nom}` : 'Quelqu’un'
 }
 const dateFr = (iso: string) => iso.split('-').reverse().slice(0, 2).join('/')
 /** Annonce automatique dans le canal Général (comme les triggers de la base) */
@@ -385,9 +386,18 @@ const rpcs: Record<string, (a: Ligne) => unknown> = {
   finir_tache: (a) => {
     exiger('taches.prendre')
     const t = tache(a.p_tache)
-    if (t.statut === 'prise' && t.pris_par !== MOI) throw new ErreurDemo('Cette tâche est prise par quelqu’un d’autre.')
-    Object.assign(t, { statut: 'faite', pris_par: t.pris_par ?? MOI, fait_le: maintenant(), duree_minutes: a.p_duree_minutes ?? t.duree_minutes })
-    annoncer(`✅ Tâche finie par ${nomCourt(MOI)} : ${t.titre}${t.duree_minutes ? ` (${t.duree_minutes} min)` : ''}`)
+    const par = a.p_par ?? MOI
+    if (t.statut === 'prise' && t.pris_par !== MOI && t.pris_par !== par && !mesDroits().has('taches.creer'))
+      throw new ErreurDemo('Cette tâche est prise par quelqu’un d’autre.')
+    Object.assign(t, { statut: 'faite', pris_par: par, fait_le: maintenant(), duree_minutes: a.p_duree_minutes ?? t.duree_minutes })
+    annoncer(`✅ ${nomCourt(par)} a fini : ${t.titre}${t.duree_minutes ? ` (${t.duree_minutes} min)` : ''}`)
+  },
+  modifier_tache_finie: (a) => {
+    const t = tache(a.p_tache)
+    if (t.statut !== 'faite') throw new ErreurDemo('Tâche finie introuvable')
+    if (!(t.pris_par === MOI || t.cree_par === MOI || mesDroits().has('taches.creer'))) throw new ErreurDemo('Droit insuffisant', '42501')
+    Object.assign(t, { duree_minutes: a.p_duree_minutes, pris_par: a.p_par ?? t.pris_par, commentaire: String(a.p_commentaire ?? '').trim() || null,
+      modifie_par: MOI, modifie_le: maintenant() })
   },
   traiter_signalement: (a) => {
     exiger('signalements.valider')
@@ -436,10 +446,10 @@ const rpcs: Record<string, (a: Ligne) => unknown> = {
   },
   valider_licence: (a) => {
     exiger('licences.ecrire')
-    if (a.p_type !== 'salle' && !config.tarifs.licences.some((l) => l.id === a.p_type)) throw new ErreurDemo(`Type de licence inconnu : ${a.p_type}`)
+    if (!['salle', 'essai'].includes(a.p_type) && !config.tarifs.licences.some((l) => l.id === a.p_type)) throw new ErreurDemo(`Type de licence inconnu : ${a.p_type}`)
     const m = T('membres').find((x) => x.id === a.p_membre)!
     Object.assign(m, { type_licence: a.p_type, fin_adhesion: finAdhesion, actif: true })
-    if (m.role === 'invite') m.role = a.p_type === 'salle' ? 'adherent' : 'licencie'
+    if (!config.acces.statuts.includes(m.role)) m.role = config.acces.role_par_licence[a.p_type] ?? config.acces.role_par_licence.defaut!
     return finAdhesion
   },
   fin_saison: () => finAdhesion,

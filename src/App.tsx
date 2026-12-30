@@ -20,6 +20,7 @@ import Signaler from './pages/Signaler.tsx'
 import Salon from './pages/Salon.tsx'
 import Evenements from './pages/Evenements.tsx'
 import Tournois from './pages/Tournois.tsx'
+import Organigramme from './pages/Organigramme.tsx'
 import Evenement from './pages/Evenement.tsx'
 import Entraide from './pages/Entraide.tsx'
 import Bilan from './pages/Bilan.tsx'
@@ -82,6 +83,7 @@ function Contenu() {
         <Route path="/seance/nouvelle" element={<NouvelleSeance />} />
         <Route path="/seance/:id" element={<Creneau />} />
         <Route path="/tournois" element={<Tournois />} />
+        <Route path="/organigramme" element={<Organigramme />} />
         {moduleActif('vie_du_club') && (
           <>
             <Route path="/salon" element={<Salon />} />

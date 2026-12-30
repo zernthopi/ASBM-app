@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { nomAffiche } from './noms.ts'
 import { supabase } from './supabase.ts'
 
 export interface Fiche { id: string; prenom: string; nom: string; role: string; identifiant: string | null }
@@ -22,7 +23,7 @@ export function useAnnuaire() {
     if (!id) return '—'
     if (moi && id === moi) return 'Toi'
     const f = annuaire.get(id)
-    return f ? `${f.prenom} ${f.nom.charAt(0)}.` : 'Ancien membre'
+    return nomAffiche(f)
   }
   return { annuaire, nom }
 }

@@ -50,6 +50,8 @@ competitions:
 # ---------------------------------------------------------------------
 # Accréditations (ordre = du plus large au plus restreint)
 # ---------------------------------------------------------------------
+# Rôle = statut (président, bureau, responsable informatique, clé de la salle : en plus de la licence)
+#        ou, sans statut, rôle déduit de la licence (acces.role_par_licence) : licencié, adhésion salle, invité / essai
 roles:
   president:   { libelle: "Président",              unique: true }
   bureau:      { libelle: "Bureau" }
@@ -66,6 +68,8 @@ delegations: {}
 # l'accès est coupé au début de la saison suivante (club.saison_debut, le 1er septembre).
 acces:
   roles_soumis_licence: [cle_salle, licencie, adherent]
+  statuts: [president, bureau, informatique, cle_salle]   # statuts donnés par le bureau, non compris dans l'adhésion
+  role_par_licence: { essai: invite, salle: adherent, defaut: licencie }   # rôle d'un membre sans statut selon sa licence
 
 # Matrice des droits : pour chaque droit, les rôles qui l'ont.
 # « tous » = tous les rôles connectés.
@@ -80,7 +84,7 @@ droits:
   # Vie du club
   salon.lire:                 [tous]
   salon.ecrire:               [president, bureau, informatique, cle_salle, licencie, adherent]
-  taches.prendre:             [president, bureau, informatique, cle_salle, licencie, adherent]
+  taches.prendre:             [president, bureau, informatique, cle_salle, licencie]   # ni adhésion salle ni invités
   taches.creer:               [president, bureau]
   taches.categories:          [president, bureau]          # modifier la liste des catégories
   signalements.creer:         [president, bureau, informatique, cle_salle, licencie, adherent]

@@ -24,7 +24,7 @@ select throws_ok($$ update public.presences set jeu = 'sieste' where seance_id =
   '23514', null, 'valeur de jeu inconnue refusée');
 reset role;
 select is((select jeu from public.presences where seance_id = 9801 and membre_id = '90000000-0000-0000-0000-0000000000a2'), 'entrainement', 'jeu enregistré');
-select is((select count(*)::int from public.messages where systeme and texte like '%Lea L.%' and texte not like '%Bienvenue%'), 0, 'présence d''un membre sans clé : pas d''annonce');
+select is((select count(*)::int from public.messages where systeme and texte like '%Lea Licence%' and texte not like '%Bienvenue%'), 0, 'présence d''un membre sans clé : pas d''annonce');
 
 -- ---------- Porteur de clé et invité annoncés ----------
 set local role authenticated;
@@ -34,7 +34,7 @@ select lives_ok($$ insert into public.presences (seance_id, membre_id, statut, a
 reset role;
 update public.annonces_differees set publier_apres = now() - interval '1 minute';
 select public.publier_annonces_differees();
-select is((select count(*)::int from public.messages where systeme and texte like '🔑 Karim C. a la clé%'), 1, 'annonce : porteur de clé');
+select is((select count(*)::int from public.messages where systeme and texte like '🔑 Karim Cle a la clé%'), 1, 'annonce : porteur de clé');
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a4"}';
 select lives_ok($$ insert into public.presences (seance_id, membre_id, statut, arrivee, depart)
@@ -42,7 +42,7 @@ select lives_ok($$ insert into public.presences (seance_id, membre_id, statut, a
 reset role;
 update public.annonces_differees set publier_apres = now() - interval '1 minute';
 select public.publier_annonces_differees();
-select is((select count(*)::int from public.messages where systeme and texte like '👋 Invité à accueillir : Ines I.%'), 1, 'annonce : invité à accueillir');
+select is((select count(*)::int from public.messages where systeme and texte like '👋 Invité à accueillir : Ines Invitee%'), 1, 'annonce : invité à accueillir');
 
 -- ---------- Alertes de clés ----------
 select is((select count(*)::int from public.seances s where s.id = 9801 and exists (

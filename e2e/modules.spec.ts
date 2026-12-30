@@ -44,7 +44,7 @@ test('salon : j’envoie un message avec une mention', async ({ page }) => {
   await page.getByRole('button', { name: 'Envoyer' }).click()
   const bulle = page.locator('.message.moi').last()
   await expect(bulle).toContainText('Ce soir 19 h')
-  await expect(bulle.locator('.mention')).toHaveText(['@karim.benali', '@Sophie'])
+  await expect(bulle.locator('.mention')).toHaveText(['@Karim Benali', '@Sophie Lambert'])
 })
 
 test('salon : quatre canaux, Compétitions réservé aux licences compétition', async ({ page }) => {
@@ -59,7 +59,7 @@ test('salon : quatre canaux, Compétitions réservé aux licences compétition',
 test('membres : le président voit ce que change une accréditation', async ({ page }) => {
   await page.goto('/#/membres')
   await page.getByRole('button', { name: /Sophie Lambert/ }).click()
-  await page.getByRole('radio').nth(3).check() // clé de la salle
+  await page.getByRole('radio', { name: 'Clé de la salle' }).check()
   await expect(page.getByText(/Pourra : prendre les clés/)).toBeVisible()
   await page.getByRole('button', { name: 'Enregistrer' }).click()
   await expect(page.locator('.ligne', { hasText: 'Sophie Lambert' }).locator('.etiquette').first()).toHaveText('Clé de la salle')
@@ -94,7 +94,7 @@ test('responsable informatique : crée des comptes, pas de licences', async ({ p
   await expect(page.getByRole('button', { name: '+ Ajouter un membre' })).toBeVisible()
   await page.getByRole('button', { name: /Sophie Lambert/ }).click()
   await expect(page.getByRole('combobox', { name: 'Type de licence' })).toHaveCount(0)
-  await expect(page.getByRole('radiogroup', { name: 'Accréditation' })).toBeVisible()
+  await expect(page.getByRole('radiogroup', { name: 'Statut' })).toBeVisible()
 })
 
 test('tournoi : ne remplace pas Coral, « J’y vais », partenaire et covoiturage', async ({ page }) => {

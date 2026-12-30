@@ -43,6 +43,7 @@ export default function Club() {
       <div className="contenu">
         {moduleActif('vie_du_club') && (
           <>
+            <Lien to="/organigramme" titre="Organigramme" detail="Bureau, clés et licenciés de la saison" />
             <Lien to="/tournois" titre="Tous les tournois et résultats" detail="Calendriers FFBF et ITSF, résultats des joueurs du club" />
             <Lien to="/evenements" titre="Tournois et évènements du club" detail="Qui y va, partenaires, covoiturage, bénévoles" />
             <Lien to="/entraide" titre="Entraide" detail="Partenaires d'entraînement et covoiturage" />

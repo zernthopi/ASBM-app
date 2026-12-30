@@ -45,6 +45,8 @@ PGURL=postgresql://postgres@localhost:54329/postgres scripts/db/test-local.sh   
 
 - [x] Modération du salon : droit `salon.moderer` (bureau), effacement de n'importe quel message (annonces auto comprises), journalisé
 
-Tests : 159 pgTAP (droits, licences, salon, séances, annonces, modération, RGPD), 14 Vitest, 30 parcours Playwright (mode démo ; calendriers FFBF / ITSF fictifs via `e2e/competitions-fixture.ts`).
+- [x] 30/12 : licence Essai (3 séances, rôle invité) ; statuts (président, bureau, informatique, clé) séparés de la licence (`acces.statuts`, `acces.role_par_licence`) ; tâches cachées à l'adhésion salle ; organigramme dans Club ; noms affichés « Prénom Nom » partout ; salon : suggestions @ et mention surlignée ; tâches : « faite par » au choix et correction des tâches finies (`modifier_tache_finie`, commentaire) ; push immédiats (déclencheur pg_net + `reserver_notifications`)
+
+Tests : 176 pgTAP (droits, licences, salon, séances, annonces, modération, RGPD), 14 Vitest, 35 parcours Playwright (mode démo ; calendriers FFBF / ITSF fictifs via `e2e/competitions-fixture.ts`).
 Connexion (02/12) : plus d'e-mail ni de SMTP ; identifiant `prenom.nom` + code à 6 chiffres donné par le bureau ; anciens comptes : e-mail complet comme identifiant.
 Pistes : classements FFBF, annulation de séance avec notification, rappel des bénévoles (evenements.rappel_benevoles_jours_avant), rappel des tâches (taches.rappel_tache_prise_heures_avant) — les réglages existent déjà dans la config.

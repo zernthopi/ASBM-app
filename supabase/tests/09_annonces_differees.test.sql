@@ -24,7 +24,7 @@ select ok((select publier_apres > now() + interval '4 minutes' from public.annon
 select is(public.publier_annonces_differees(), 0, 'pas avant l''échéance');
 update public.annonces_differees set publier_apres = now() - interval '1 minute';
 select is(public.publier_annonces_differees(), 1, 'une annonce à l''échéance');
-select is((select texte from public.messages where systeme), '🔑 Kim C. a la clé, le ' || public._date_fr(public.maintenant_paris()::date + 2) || ' de 5 h 45 à 8 h',
+select is((select texte from public.messages where systeme), '🔑 Kim Cle a la clé, le ' || public._date_fr(public.maintenant_paris()::date + 2) || ' de 5 h 45 à 8 h',
   'avec la dernière valeur seulement');
 
 -- ajouté puis retiré avant l'échéance : rien
@@ -42,7 +42,7 @@ delete from public.presences where seance_id = 9901;
 reset role;
 update public.annonces_differees set publier_apres = now() - interval '1 minute';
 select is(public.publier_annonces_differees(), 1, 'retrait annoncé');
-select is((select count(*)::int from public.messages where systeme and texte like '🔑 Kim C. ne vient plus%'), 1, '« ne vient plus » publié');
+select is((select count(*)::int from public.messages where systeme and texte like '🔑 Kim Cle ne vient plus%'), 1, '« ne vient plus » publié');
 
 select * from finish();
 rollback;

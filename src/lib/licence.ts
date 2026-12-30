@@ -4,7 +4,8 @@ import type { Membre } from './session.tsx'
 
 /** Libellé d'un type de licence (config tarifs.licences), ou « Adhésion salle » */
 export const libelleLicence = (t: string | null | undefined) =>
-  !t ? 'Pas de licence' : t === 'salle' ? 'Adhésion salle' : config.tarifs.licences.find((l) => l.id === t)?.libelle ?? t
+  !t ? 'Pas de licence' : t === 'salle' ? 'Adhésion salle' : t === 'essai' ? `Essai (${config.invites.seances_essai} séances)`
+    : config.tarifs.licences.find((l) => l.id === t)?.libelle ?? t
 
 /** Le rôle de ce membre dépend-il d'une licence valide ? (config acces.roles_soumis_licence) */
 export const soumisLicence = (role: string) => config.acces.roles_soumis_licence.includes(role)

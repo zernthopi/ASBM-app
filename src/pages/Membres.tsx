@@ -31,7 +31,22 @@ const TYPES_DECOMPTE: [string, string][] = [
   ...config.tarifs.licences.map((l) => [l.id, l.libelle.replace(/^Licence /i, '')] as [string, string]),
   ['salle', 'adhérent'],
 ]
-const TYPES_LICENCE: [string, string][] = [...config.tarifs.licences.map((l) => [l.id, l.libelle] as [string, string]), ['salle', 'Adhésion salle']]
+const TYPES_LICENCE: [string, string][] = [
+  ['essai', `Essai (${config.invites.seances_essai} séances)`],
+  ...config.tarifs.licences.map((l) => [l.id, l.libelle] as [string, string]),
+  ['salle', 'Adhésion salle'],
+]
+/** Statuts donnés par le bureau, en plus de la licence (président, bureau, responsable informatique, clé de la salle) */
+const STATUTS = config.acces.statuts as string[]
+const estStatut = (role: string) => STATUTS.includes(role)
+/** Rôle d'un membre sans statut, d'après sa licence (config acces.role_par_licence) */
+function roleSelonLicence(type: string | null | undefined, roleActuel?: string) {
+  const r = config.acces.role_par_licence
+  if (type === 'essai') return r.essai
+  if (type === 'salle') return r.salle
+  if (type) return r.defaut
+  return roleActuel && !estStatut(roleActuel) ? roleActuel : r.defaut
+}
 
 /** Membres et accès : comptes et codes, accréditations, licences de la saison, code du club. */
 export default function Membres() {
@@ -44,7 +59,8 @@ export default function Membres() {
   const membres = liste.donnees ?? []
   const actifs = membres.filter((m) => m.actif)
   // Licenciés : tous les membres actifs avec une licence en cours, quel que soit leur rôle (clé, bureau…)
-  const licencies = actifs.filter((m) => m.type_licence && !(m.fin_adhesion && m.fin_adhesion < aujourdhuiParis()))
+  const licencies = actifs.filter((m) => m.type_licence && m.type_licence !== 'essai' && !(m.fin_adhesion && m.fin_adhesion < aujourdhuiParis()))
+  const enEssai = actifs.filter((m) => m.type_licence === 'essai' || m.role === 'invite').length
   const aRenouveler = actifs.filter((m) => m.type_licence && m.fin_adhesion && m.fin_adhesion < aujourdhuiParis()).length
   const visibles = membres.filter((m) =>
     filtre === 'tous' ? m.actif
@@ -75,6 +91,7 @@ export default function Membres() {
             </button>
           ))}
         </div>
+        {enEssai > 0 && <p className="discret" style={{ margin: 0, fontSize: 13 }}>+ {enEssai} en essai ({config.invites.seances_essai} séances), non compté{enEssai > 1 ? 's' : ''} dans les licenciés.</p>}
         {aRenouveler > 0 && <p className="discret" style={{ margin: 0, fontSize: 13 }}>{aRenouveler} licence{aRenouveler > 1 ? 's' : ''} échue{aRenouveler > 1 ? 's' : ''}, non comptée{aRenouveler > 1 ? 's' : ''}.</p>}
         <div className="actions">
           <button className="petit-bouton plein" onClick={() => setInviter(!inviter)}>+ Ajouter un membre</button>
@@ -139,7 +156,8 @@ function FicheLicence({ m, apres }: { m: Membre; apres: () => Promise<void> }) {
 }
 
 function FicheAcces({ m, estMoi, apres, setErreur }: { m: Membre; estMoi: boolean; apres: () => Promise<void>; setErreur: (e: string | null) => void }) {
-  const [role, setRole] = useState(m.role)
+  const [statut, setStatut] = useState(estStatut(m.role) ? m.role : '')
+  const role = statut || roleSelonLicence(m.type_licence, m.role)
   const { membre: moi } = useSession()
   const avant = droitsDe(m.role)
   const apresChgt = droitsDe(role)
@@ -157,17 +175,26 @@ function FicheAcces({ m, estMoi, apres, setErreur }: { m: Membre; estMoi: boolea
   }
   return (
     <div className="formulaire" style={{ marginTop: 6 }}>
-      <div role="radiogroup" aria-label="Accréditation" className="liste" style={{ gap: 4 }}>
-        {roles.map(([id, r]) => (
-          <label key={id} className="interrupteur" style={{ minHeight: 40 }}>
-            <span>{r.libelle}</span>
-            <input type="radio" name={`role-${m.id}`} checked={role === id}
-              disabled={(estMoi && !!config.roles[m.role as keyof typeof config.roles]?.unique)
-                || (!!config.roles[m.role as keyof typeof config.roles]?.unique && !estMoi)
-                || (!!r.unique && moi?.role !== id)}
-              onChange={() => setRole(id)} style={{ width: 22, height: 22 }} />
-          </label>
-        ))}
+      <span style={{ fontWeight: 700 }}>Statut <span className="discret" style={{ fontWeight: 400, fontSize: 12 }}>(en plus de la licence)</span></span>
+      <div role="radiogroup" aria-label="Statut" className="liste" style={{ gap: 4 }}>
+        <label className="interrupteur" style={{ minHeight: 40 }}>
+          <span>Aucun <span className="discret" style={{ fontSize: 12 }}>· {libelleRole(roleSelonLicence(m.type_licence, m.role))} selon sa licence</span></span>
+          <input type="radio" name={`statut-${m.id}`} checked={statut === ''} disabled={!!config.roles[m.role as keyof typeof config.roles]?.unique}
+            onChange={() => setStatut('')} style={{ width: 22, height: 22 }} />
+        </label>
+        {STATUTS.map((id) => {
+          const r = config.roles[id as keyof typeof config.roles] as { libelle: string; unique?: boolean }
+          return (
+            <label key={id} className="interrupteur" style={{ minHeight: 40 }}>
+              <span>{r.libelle}</span>
+              <input type="radio" name={`statut-${m.id}`} checked={statut === id}
+                disabled={(estMoi && !!config.roles[m.role as keyof typeof config.roles]?.unique)
+                  || (!!config.roles[m.role as keyof typeof config.roles]?.unique && !estMoi)
+                  || (!!r.unique && moi?.role !== id)}
+                onChange={() => setStatut(id)} style={{ width: 22, height: 22 }} />
+            </label>
+          )
+        })}
       </div>
       {(gagne.length > 0 || perd.length > 0) && (
         <p className="alerte" style={{ margin: 0 }}>
@@ -231,8 +258,9 @@ function NouveauCode({ m, apres }: { m: Membre; apres: () => Promise<void> }) {
 function Invitation({ apres }: { apres: () => Promise<void> }) {
   const [prenom, setPrenom] = useState('')
   const [nom, setNom] = useState('')
-  const [role, setRole] = useState('licencie')
+  const [statut, setStatut] = useState('')
   const [licence, setLicence] = useState(config.tarifs.licences.find((l) => l.id === 'loisir')?.id ?? config.tarifs.licences[0]!.id)
+  const role = statut || roleSelonLicence(licence)
   const [erreur, setErreur] = useState<string | null>(null)
   const [occupe, setOccupe] = useState(false)
   const [resultat, setResultat] = useState<{ identifiant: string; code: string; nom: string } | null>(null)
@@ -257,12 +285,15 @@ function Invitation({ apres }: { apres: () => Promise<void> }) {
         <input className="champ" required placeholder="Prénom" aria-label="Prénom" value={prenom} onChange={(e) => setPrenom(e.target.value)} />
         <input className="champ" required placeholder="Nom" aria-label="Nom" value={nom} onChange={(e) => setNom(e.target.value)} />
       </div>
-      <select className="champ" aria-label="Accréditation" value={role} onChange={(e) => setRole(e.target.value)}>
-        {roles.filter(([id, r]) => !r.unique && id !== 'invite').map(([id, r]) => <option key={id} value={id}>{r.libelle}</option>)}
-      </select>
       <select className="champ" aria-label="Licence" value={licence} onChange={(e) => setLicence(e.target.value)}>
-        {TYPES_LICENCE.map(([id, l]) => <option key={id} value={id}>{l} {saisonCourante()}</option>)}
+        {TYPES_LICENCE.map(([id, l]) => <option key={id} value={id}>{l}{id === 'essai' ? '' : ` ${saisonCourante()}`}</option>)}
         <option value="">Pas de licence</option>
+      </select>
+      <select className="champ" aria-label="Statut" value={statut} onChange={(e) => setStatut(e.target.value)}>
+        <option value="">Aucun statut</option>
+        {STATUTS.filter((id) => !config.roles[id as keyof typeof config.roles]?.unique).map((id) => (
+          <option key={id} value={id}>{config.roles[id as keyof typeof config.roles]?.libelle}</option>
+        ))}
       </select>
       <span className="discret" style={{ fontSize: 12 }}>Pas d'e-mail : l'appli crée un identifiant et un code à 6 chiffres à lui donner en main propre (ou par SMS).</span>
       <button className="bouton" disabled={occupe}>{occupe ? 'Création…' : 'Créer le compte'}</button>
