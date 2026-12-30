@@ -43,7 +43,7 @@ PGURL=postgresql://postgres@localhost:54329/postgres scripts/db/test-local.sh   
 
 - [x] Annonces de présence différées (15/12) : `annonces_differees` + `publier_annonces_differees()` (pg_cron chaque minute), une seule annonce avec la dernière valeur `salon.delai_annonces_minutes` après la dernière modif
 
-- [x] Modération du salon : droit `salon.moderer` (bureau), effacement de n'importe quel message (annonces auto comprises), journalisé
+- [x] Modération du salon : droit `salon.moderer` (bureau), effacement de n'importe quel message (annonces auto comprises), journalisé ; `retirer_message` enlève aussi la mention « message effacé » (journal sans le texte), et un message effacé quitte la file des notifications
 
 - [x] 30/12 : licence Essai (3 séances, rôle invité) ; statuts (président, bureau, informatique, clé) séparés de la licence (`acces.statuts`, `acces.role_par_licence`) ; tâches cachées à l'adhésion salle ; organigramme dans Club ; noms affichés « Prénom Nom » partout ; salon : suggestions @ et mention surlignée ; tâches : « faite par » au choix et correction des tâches finies (`modifier_tache_finie`, commentaire) ; push immédiats (déclencheur pg_net + `reserver_notifications`)
 
@@ -51,6 +51,6 @@ PGURL=postgresql://postgres@localhost:54329/postgres scripts/db/test-local.sh   
 
 - [x] Prévenir comme WhatsApp (30/12) : messages du salon (`salon_tout`) et annonces « clés et séances » (`annonces_salle`) notifiés par défaut, autres annonces au choix (`annonces_club`) ; type déduit par `_type_annonce` ; une notification regroupée par canal (`public/sw-push.js`) ; carte « Active les notifications » à l'accueil ; décompte des membres joignables (`membres_notifies`) ; envoi en parallèle
 
-Tests : 198 pgTAP (droits, licences, salon, séances, annonces, modération, RGPD), 20 Vitest, 40 parcours Playwright (mode démo ; calendriers FFBF / ITSF fictifs via `e2e/competitions-fixture.ts`).
+Tests : 205 pgTAP (droits, licences, salon, séances, annonces, modération, RGPD), 20 Vitest, 40 parcours Playwright (mode démo ; calendriers FFBF / ITSF fictifs via `e2e/competitions-fixture.ts`).
 Connexion (02/12) : plus d'e-mail ni de SMTP ; identifiant `prenom.nom` + code à 6 chiffres donné par le bureau ; anciens comptes : e-mail complet comme identifiant.
 Pistes : classements FFBF, annulation de séance avec notification, rappel des bénévoles (evenements.rappel_benevoles_jours_avant), rappel des tâches (taches.rappel_tache_prise_heures_avant) — les réglages existent déjà dans la config.

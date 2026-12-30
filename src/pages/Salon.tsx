@@ -68,6 +68,8 @@ function FilCanal({ id, peutEcrire }: { id: string; peutEcrire: boolean }) {
     const abonnement = supabase
       .channel(`salon-${id}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `canal=eq.${id}` }, () => void charger())
+      // message retiré par le bureau : les suppressions ne se filtrent pas par canal
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, () => void charger())
       .subscribe()
     return () => void supabase.removeChannel(abonnement)
   }, [id])
@@ -111,6 +113,14 @@ function FilCanal({ id, peutEcrire }: { id: string; peutEcrire: boolean }) {
     const { error } = await supabase.from('messages').update({ supprime: true }).eq('id', m.id)
     if (error) setErreur(messageErreur(error))
     else setMessages((l) => l?.map((x) => (x.id === m.id ? { ...x, supprime: true } : x)) ?? null)
+  }
+
+  /** Bureau : enlève aussi la mention « message effacé » */
+  async function retirer(m: Message) {
+    if (!window.confirm('Retirer aussi « message effacé » ? Il n’en restera rien dans le salon.')) return
+    const { error } = await supabase.rpc('retirer_message', { p_message: m.id })
+    if (error) setErreur(messageErreur(error))
+    else setMessages((l) => l?.filter((x) => x.id !== m.id) ?? null)
   }
 
   // Suggestions en tapant « @ » : membres dont le prénom, le nom ou l'identifiant commence par ce qui suit
@@ -192,6 +202,9 @@ function FilCanal({ id, peutEcrire }: { id: string; peutEcrire: boolean }) {
               <div className="bulle">{m.supprime ? <i>message effacé</i> : rendre(m.texte)}</div>
               {(moi || moderateur) && !m.supprime && (
                 <button className="lien-bouton" style={{ alignSelf: 'flex-end', fontSize: 12 }} onClick={() => effacer(m)}>Effacer</button>
+              )}
+              {moderateur && m.supprime && (
+                <button className="lien-bouton" style={{ alignSelf: 'flex-end', fontSize: 12 }} onClick={() => retirer(m)}>Retirer</button>
               )}
             </div>
           )

@@ -350,6 +350,12 @@ const rpcs: Record<string, (a: Ligne) => unknown> = {
   saison_courante: () => saison,
   enregistrer_abonnement: () => null,
   membres_notifies: () => { exiger('membres.inviter'); return T('membres').filter((m) => !['m3', 'm7'].includes(m.id)).map((m) => m.id) },
+  retirer_message: (a) => {
+    exiger('salon.moderer')
+    const m = T('messages').find((x) => x.id === a.p_message)
+    if (!m?.supprime) throw new ErreurDemo('Efface d’abord ce message.')
+    db.messages = T('messages').filter((x) => x !== m)
+  },
   tester_notification: () => ajouter('file_notifications', { type: 'test', statut: 'a_envoyer', cree_le: maintenant() }).id,
   maj_mon_profil: (a) => {
     Object.assign(T('membres').find((m) => m.id === MOI)!, { masquer_bilan: a.p_masquer_bilan })
